@@ -37,6 +37,15 @@
     <string name="asmaulhusnaExplanation">وضاحت</string>
     <string name="asmaulhusnaMeaning">معنی</string>
     <string name="asmaulhusnaSubtitle">اللہ کے 99 نام</string>
+    <string name="asmaTitle">۹۹ نام</string>
+    <string name="asmaTabFavourites">پسندیدہ</string>
+    <string name="asmaunnabi">اسماء النبی ﷺ</string>
+    <string name="asmaunnabiPicture">اسماء النبی کی تصویر</string>
+    <string name="asmaSearchHint">نام، معنی یا نمبر</string>
+    <string name="asmaNoResults">کوئی نام نہیں ملا</string>
+    <string name="asmaFavouritesEmpty">ابھی کوئی پسندیدہ نام نہیں</string>
+    <string name="asmaFavouritesHint">کوئی نام کھولیں اور دل پر ٹیپ کریں، وہ یہاں آ جائے گا۔</string>
+    <string name="previous">پچھلا</string>
     <string name="asrCalculationMethod">عصر کے حساب کا طریقہ</string>
     <string name="asrMethodHanafi">حنفی</string>
     <string name="asrMethodStandard">شافعی، مالکی، حنبلی</string>
@@ -163,7 +172,8 @@
     <string name="hijriPlus1Day">ایک دن آگے (+1)</string>
     <string name="hijriPlus2Days">دو دن آگے (+2)</string>
     <string name="homeAdFreeMessage">رفیق ایک اشتہارات سے پاک اسلامی ایپ ہے۔ ثواب کمانے اور پوری امت کو فائدہ پہنچانے کے لیے اسے اپنے دوستوں اور خاندان کے ساتھ شیئر کریں۔</string>
-    <string name="homeAllahsNames">اللہ کے نام</string>
+    <string name="homeProphetsNames">نبی ﷺ</string>
+    <string name="homeAllahsNames">اللہ ﷻ</string>
     <string name="homeAyahPicture">آیت کی تصویر</string>
     <string name="homeCalendar">کیلنڈر</string>
     <string name="homeDailyDua">آج کی دعا</string>
@@ -497,4 +507,10 @@
     <string name="volumeNotification">اطلاع وولیم</string>
     <string name="volumeNotificationDesc">معیاری اطلاع وولیم لیول</string>
     <string name="waitingForLocation">مقام کا انتظار ہے...</string>
+    <string name="firstNoteTitle">شروع کرنے سے پہلے ایک گزارش</string>
+    <string name="firstNoteMessage">رفیق کو بڑی احتیاط سے تیار کیا گیا ہے: قرآن اور اس کے تراجم، نماز کے اوقات، اللہ ﷻ اور نبی ﷺ کے نام، اور بہت کچھ۔ پھر بھی ہم سے، یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے، کوئی غلطی رہ گئی ہو سکتی ہے۔ اگر آپ کو کہیں کوئی غلطی نظر آئے تو ہمیں ضرور بتائیں، ہم ان شاء اللہ جلد از جلد اسے درست کریں گے۔</string>
+    <string name="firstNoteDua">اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔</string>
+    <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
+    <string name="firstNoteBegin">شروع کریں</string>
+    <string name="reportMistake">غلطی کی اطلاع دیں</string>
 </resources>

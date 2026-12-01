@@ -37,6 +37,15 @@
     <string name="asmaulhusnaExplanation">Explanation</string>
     <string name="asmaulhusnaMeaning">Meaning</string>
     <string name="asmaulhusnaSubtitle">99 Names of Allah</string>
+    <string name="asmaTitle">99 Names</string>
+    <string name="asmaTabFavourites">Favourites</string>
+    <string name="asmaunnabi">Asma un Nabi ﷺ</string>
+    <string name="asmaunnabiPicture">Asma un Nabi Picture</string>
+    <string name="asmaSearchHint">Name, meaning or number</string>
+    <string name="asmaNoResults">No matching names</string>
+    <string name="asmaFavouritesEmpty">No favourites yet</string>
+    <string name="asmaFavouritesHint">Open a name and tap the heart to keep it here.</string>
+    <string name="previous">Previous</string>
     <string name="asrCalculationMethod">Asr Calculation Method</string>
     <string name="asrMethodHanafi">Hanafi</string>
     <string name="asrMethodStandard">Shafi\'i, Maliki, Hanbali</string>
@@ -163,7 +172,8 @@
     <string name="hijriPlus1Day">One Day Ahead (+1)</string>
     <string name="hijriPlus2Days">Two Days Ahead (+2)</string>
     <string name="homeAdFreeMessage">Rafeeq is an ad-free Islamic app. Share it with your friends and family to earn hasanah and benefit the whole ummah.</string>
-    <string name="homeAllahsNames">Allah\'s Names</string>
+    <string name="homeProphetsNames">Prophet ﷺ</string>
+    <string name="homeAllahsNames">Allah ﷻ</string>
     <string name="homeAyahPicture">Ayah Picture</string>
     <string name="homeCalendar">Calendar</string>
     <string name="homeDailyDua">Daily Dua</string>
@@ -498,4 +508,10 @@
     <string name="volumeNotification">Notification Volume</string>
     <string name="volumeNotificationDesc">Standard notification volume level</string>
     <string name="waitingForLocation">Waiting for location...</string>
+    <string name="firstNoteTitle">A note before you begin</string>
+    <string name="firstNoteMessage">Rafeeq has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ and the Prophet ﷺ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.</string>
+    <string name="firstNoteDua">اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔</string>
+    <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
+    <string name="firstNoteBegin">Begin</string>
+    <string name="reportMistake">Report a mistake</string>
 </resources>

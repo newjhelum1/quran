@@ -120,11 +120,11 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     }
 
     var quran by remember { mutableStateOf(QuranStore.cached) }
-    var names by remember { mutableStateOf(AsmaStore.cached) }
+    var names by remember { mutableStateOf(AsmaStore.cached(route.nabi)) }
     var editions by remember { mutableStateOf<List<Edition>?>(null) }
     LaunchedEffect(Unit) {
         if (asmaNumber != null) {
-            if (names == null) names = AsmaStore.get(context)
+            if (names == null) names = AsmaStore.get(context, route.nabi)
         } else {
             if (quran == null) quran = QuranStore.get(context)
             editions = runCatching { Editions.list() }.getOrNull()
@@ -161,7 +161,7 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(if (asmaNumber != null) R.string.asmaPicture else R.string.homeAyahPicture), onBack = nav::pop) {
+        AppBar(tr(if (asmaNumber == null) R.string.homeAyahPicture else if (route.nabi) R.string.asmaunnabiPicture else R.string.asmaPicture), onBack = nav::pop) {
             Box(Modifier.size(48.dp).pressable(if (sharing) null else ::share, scale = .85f), contentAlignment = Alignment.Center) {
                 if (sharing) Spinner(p.accent, 20.dp, 2.dp) else AppIcon(Glyph.CupertinoShare, p.accent, 24.dp)
             }
@@ -186,12 +186,12 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
                             arabic = asma.name,
                             translation = listOf(asma.meaning(useUrdu), urduText).filter { it.isNotBlank() }.joinToString("\n\n"),
                             translationRtl = useUrdu,
-                            reference = if (useUrdu) "اسماء الحسنیٰ ${localDigits(asma.number.toString(), com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "Asma'ul Husna ${asma.number}",
+                            reference = if (useUrdu) "${if (asma.nabi) "اسماء النبی ﷺ" else "اسماء الحسنیٰ"} ${localDigits(asma.number.toString(), com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "${if (asma.nabi) "Asma un Nabi ﷺ" else "Asma'ul Husna"} ${asma.number}",
                             showArabic = showArabic,
                             showTranslation = showTranslation,
                             loading = false,
                             urduMode = useUrdu,
-                            key = "asma-${asma.number}",
+                            key = asma.ref,
                         )
                     } else if (ayah != null) {
                         val ref = "${ayah.surahNumber}:${ayah.numberInSurah}"

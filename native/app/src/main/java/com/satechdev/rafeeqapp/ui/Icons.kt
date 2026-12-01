@@ -42,6 +42,7 @@ enum class Glyph(internal val fontResource: Int, internal val codePoint: Int) {
     StarBorder(materialIcons, 0xf01cf),
     Share(materialIcons, 0xf378),
     BugReport(materialIcons, 0xef04),
+    Mail(materialIcons, 0xf89b),
     Code(materialIcons, 0xf653),
     PrivacyTip(materialIcons, 0xf2d0),
     Gavel(materialIcons, 0xf0c0),
@@ -113,6 +114,7 @@ enum class Glyph(internal val fontResource: Int, internal val codePoint: Int) {
     QiblaSolid(islamicIcons, 0xe838),
     IslamicCalendar(islamicIcons, 0xe806),
     AllahSolid(islamicIcons, 0xe81f),
+    MuhammadSolid(islamicIcons, 0xe82f),
     KaabaSolid(islamicIcons, 0xe829),
     QuranBookSolid(islamicIcons, 0xe83a),
 }

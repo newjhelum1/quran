@@ -1,0 +1,794 @@
+[
+ {
+  "number": 1,
+  "name": "مُحَمَّد",
+  "transliteration": "Muhammad",
+  "meaning": "The Praised One",
+  "desc": "Praised again and again, by Allah, the angels and the believers. Named in the Quran (3:144, 48:29).",
+  "urduMeaning": "جس کی بار بار تعریف کی جائے"
+ },
+ {
+  "number": 2,
+  "name": "أَحْمَد",
+  "transliteration": "Ahmad",
+  "meaning": "The Most Praiseworthy",
+  "desc": "The one who praises Allah the most; the name Isa (AS) gave in his glad tidings (61:6).",
+  "urduMeaning": "سب سے زیادہ حمد کرنے والا"
+ },
+ {
+  "number": 3,
+  "name": "حَامِد",
+  "transliteration": "Hamid",
+  "meaning": "The Praiser",
+  "desc": "The one who constantly praises his Lord.",
+  "urduMeaning": "حمد کرنے والا"
+ },
+ {
+  "number": 4,
+  "name": "مَحْمُود",
+  "transliteration": "Mahmud",
+  "meaning": "The Praised",
+  "desc": "Praised for his character; promised the Praised Station (17:79).",
+  "urduMeaning": "تعریف کیا ہوا"
+ },
+ {
+  "number": 5,
+  "name": "أَحِيد",
+  "transliteration": "Ahid",
+  "meaning": "The Shield",
+  "desc": "The one who turns his people away from the Fire.",
+  "urduMeaning": "اپنی امت کو آگ سے بچانے والا"
+ },
+ {
+  "number": 6,
+  "name": "وَحِيد",
+  "transliteration": "Wahid",
+  "meaning": "The Unique",
+  "desc": "Without equal among the creation in rank.",
+  "urduMeaning": "یکتا"
+ },
+ {
+  "number": 7,
+  "name": "مَاحِي",
+  "transliteration": "Mahi",
+  "meaning": "The Eraser",
+  "desc": "Through whom Allah erases disbelief (Sahih Muslim 2354).",
+  "urduMeaning": "کفر کو مٹانے والا"
+ },
+ {
+  "number": 8,
+  "name": "حَاشِر",
+  "transliteration": "Hashir",
+  "meaning": "The Gatherer",
+  "desc": "At whose feet people will be gathered on the Day of Judgement (Sahih Muslim 2354).",
+  "urduMeaning": "جس کے قدموں پر لوگ جمع کیے جائیں گے"
+ },
+ {
+  "number": 9,
+  "name": "عَاقِب",
+  "transliteration": "Aqib",
+  "meaning": "The Last",
+  "desc": "After whom there is no prophet (Sahih Muslim 2354).",
+  "urduMeaning": "سب سے آخر میں آنے والا"
+ },
+ {
+  "number": 10,
+  "name": "طٰهٰ",
+  "transliteration": "Taha",
+  "meaning": "Ta Ha",
+  "desc": "Addressed by the opening letters of Surah Ta Ha.",
+  "urduMeaning": "طٰہٰ"
+ },
+ {
+  "number": 11,
+  "name": "يٰس",
+  "transliteration": "Yasin",
+  "meaning": "Ya Sin",
+  "desc": "Addressed by the opening letters of Surah Ya Sin.",
+  "urduMeaning": "یٰس"
+ },
+ {
+  "number": 12,
+  "name": "طَاهِر",
+  "transliteration": "Tahir",
+  "meaning": "The Pure",
+  "desc": "Pure in body, heart and conduct.",
+  "urduMeaning": "پاک"
+ },
+ {
+  "number": 13,
+  "name": "مُطَهَّر",
+  "transliteration": "Mutahhar",
+  "meaning": "The Purified",
+  "desc": "Purified by Allah from every fault.",
+  "urduMeaning": "پاک کیا ہوا"
+ },
+ {
+  "number": 14,
+  "name": "طَيِّب",
+  "transliteration": "Tayyib",
+  "meaning": "The Good",
+  "desc": "Good and wholesome in every way.",
+  "urduMeaning": "پاکیزہ"
+ },
+ {
+  "number": 15,
+  "name": "سَيِّد",
+  "transliteration": "Sayyid",
+  "meaning": "The Master",
+  "desc": "The master of the children of Adam, without pride.",
+  "urduMeaning": "سردار"
+ },
+ {
+  "number": 16,
+  "name": "رَسُول",
+  "transliteration": "Rasul",
+  "meaning": "The Messenger",
+  "desc": "Sent by Allah with a message and a law.",
+  "urduMeaning": "پیغام پہنچانے والا"
+ },
+ {
+  "number": 17,
+  "name": "نَبِيّ",
+  "transliteration": "Nabi",
+  "meaning": "The Prophet",
+  "desc": "Informed by Allah with revelation.",
+  "urduMeaning": "غیب کی خبریں دینے والا"
+ },
+ {
+  "number": 18,
+  "name": "رَسُولُ الرَّحْمَة",
+  "transliteration": "Rasul ur-Rahmah",
+  "meaning": "Messenger of Mercy",
+  "desc": "Sent as a mercy to all the worlds (21:107).",
+  "urduMeaning": "رحمت کا رسول"
+ },
+ {
+  "number": 19,
+  "name": "قَيِّم",
+  "transliteration": "Qayyim",
+  "meaning": "The Upright",
+  "desc": "Upright himself and setting others upright.",
+  "urduMeaning": "سیدھا اور درست"
+ },
+ {
+  "number": 20,
+  "name": "جَامِع",
+  "transliteration": "Jami'",
+  "meaning": "The Gatherer of Good",
+  "desc": "In whom every kind of good was brought together.",
+  "urduMeaning": "تمام خوبیوں کو جمع کرنے والا"
+ },
+ {
+  "number": 21,
+  "name": "مُقْتَفِي",
+  "transliteration": "Muqtafi",
+  "meaning": "The Follower",
+  "desc": "Who followed in the footsteps of the prophets before him.",
+  "urduMeaning": "پچھلے نبیوں کی پیروی کرنے والا"
+ },
+ {
+  "number": 22,
+  "name": "مُقَفِّي",
+  "transliteration": "Muqaffi",
+  "meaning": "The Last in Succession",
+  "desc": "The last of the prophets to come (Sahih Muslim 2355).",
+  "urduMeaning": "سب نبیوں کے بعد آنے والا"
+ },
+ {
+  "number": 23,
+  "name": "رَسُولُ الْمَلَاحِم",
+  "transliteration": "Rasul ul-Malahim",
+  "meaning": "Messenger of Struggle",
+  "desc": "Who strove in the path of Allah.",
+  "urduMeaning": "جہاد کا رسول"
+ },
+ {
+  "number": 24,
+  "name": "رَسُولُ الرَّاحَة",
+  "transliteration": "Rasul ur-Rahah",
+  "meaning": "Messenger of Ease",
+  "desc": "Who brought ease and relief to people.",
+  "urduMeaning": "راحت کا رسول"
+ },
+ {
+  "number": 25,
+  "name": "كَامِل",
+  "transliteration": "Kamil",
+  "meaning": "The Perfect",
+  "desc": "Complete in character and conduct.",
+  "urduMeaning": "کامل"
+ },
+ {
+  "number": 26,
+  "name": "إِكْلِيل",
+  "transliteration": "Iklil",
+  "meaning": "The Crown",
+  "desc": "The crown of the prophets.",
+  "urduMeaning": "تاج"
+ },
+ {
+  "number": 27,
+  "name": "مُدَّثِّر",
+  "transliteration": "Muddaththir",
+  "meaning": "The Cloaked One",
+  "desc": "Addressed in Surah Al-Muddaththir (74:1).",
+  "urduMeaning": "چادر اوڑھنے والا"
+ },
+ {
+  "number": 28,
+  "name": "مُزَّمِّل",
+  "transliteration": "Muzzammil",
+  "meaning": "The Wrapped One",
+  "desc": "Addressed in Surah Al-Muzzammil (73:1).",
+  "urduMeaning": "کپڑا لپیٹنے والا"
+ },
+ {
+  "number": 29,
+  "name": "عَبْدُ الله",
+  "transliteration": "Abdullah",
+  "meaning": "Servant of Allah",
+  "desc": "Called Allah's servant in the Quran (72:19).",
+  "urduMeaning": "اللہ کا بندہ"
+ },
+ {
+  "number": 30,
+  "name": "حَبِيبُ الله",
+  "transliteration": "Habibullah",
+  "meaning": "Beloved of Allah",
+  "desc": "Loved by Allah above all creation.",
+  "urduMeaning": "اللہ کا محبوب"
+ },
+ {
+  "number": 31,
+  "name": "صَفِيُّ الله",
+  "transliteration": "Safiyyullah",
+  "meaning": "Chosen of Allah",
+  "desc": "Chosen and purified by Allah.",
+  "urduMeaning": "اللہ کا چنا ہوا"
+ },
+ {
+  "number": 32,
+  "name": "نَجِيُّ الله",
+  "transliteration": "Najiyyullah",
+  "meaning": "Confidant of Allah",
+  "desc": "Who spoke privately with his Lord.",
+  "urduMeaning": "اللہ سے سرگوشی کرنے والا"
+ },
+ {
+  "number": 33,
+  "name": "كَلِيمُ الله",
+  "transliteration": "Kalimullah",
+  "meaning": "Who Spoke with Allah",
+  "desc": "Who was spoken to by Allah on the Night Journey.",
+  "urduMeaning": "اللہ سے کلام کرنے والا"
+ },
+ {
+  "number": 34,
+  "name": "خَاتَمُ الْأَنْبِيَاء",
+  "transliteration": "Khatam ul-Anbiya",
+  "meaning": "Seal of the Prophets",
+  "desc": "After whom no prophet will come (33:40).",
+  "urduMeaning": "سب نبیوں کے آخر"
+ },
+ {
+  "number": 35,
+  "name": "خَاتَمُ الرُّسُل",
+  "transliteration": "Khatam ur-Rusul",
+  "meaning": "Seal of the Messengers",
+  "desc": "The last of all the messengers.",
+  "urduMeaning": "سب رسولوں کے آخر"
+ },
+ {
+  "number": 36,
+  "name": "مُحْيِي",
+  "transliteration": "Muhyi",
+  "meaning": "The Reviver",
+  "desc": "Who brought hearts to life with guidance.",
+  "urduMeaning": "زندگی بخشنے والا"
+ },
+ {
+  "number": 37,
+  "name": "مُنْجِي",
+  "transliteration": "Munji",
+  "meaning": "The Rescuer",
+  "desc": "Through whom people are saved from the Fire.",
+  "urduMeaning": "نجات دینے والا"
+ },
+ {
+  "number": 38,
+  "name": "مُذَكِّر",
+  "transliteration": "Mudhakkir",
+  "meaning": "The Reminder",
+  "desc": "Sent to remind (88:21).",
+  "urduMeaning": "نصیحت کرنے والا"
+ },
+ {
+  "number": 39,
+  "name": "نَاصِر",
+  "transliteration": "Nasir",
+  "meaning": "The Helper",
+  "desc": "Who helps the truth and its people.",
+  "urduMeaning": "مدد کرنے والا"
+ },
+ {
+  "number": 40,
+  "name": "مَنْصُور",
+  "transliteration": "Mansur",
+  "meaning": "The Victorious",
+  "desc": "Helped and made victorious by Allah.",
+  "urduMeaning": "مدد کیا ہوا"
+ },
+ {
+  "number": 41,
+  "name": "نَبِيُّ الرَّحْمَة",
+  "transliteration": "Nabiyy ur-Rahmah",
+  "meaning": "Prophet of Mercy",
+  "desc": "Named so in Sahih Muslim 2355.",
+  "urduMeaning": "رحمت والے نبی"
+ },
+ {
+  "number": 42,
+  "name": "نَبِيُّ التَّوْبَة",
+  "transliteration": "Nabiyy ut-Tawbah",
+  "meaning": "Prophet of Repentance",
+  "desc": "Through whom the door of repentance was opened wide (Sahih Muslim 2355).",
+  "urduMeaning": "توبہ والے نبی"
+ },
+ {
+  "number": 43,
+  "name": "حَرِيصٌ عَلَيْكُم",
+  "transliteration": "Harisun Alaykum",
+  "meaning": "Deeply Concerned for You",
+  "desc": "Anxious for the good of his people (9:128).",
+  "urduMeaning": "تمہاری بھلائی کے بہت خواہش مند"
+ },
+ {
+  "number": 44,
+  "name": "مَعْلُوم",
+  "transliteration": "Ma'lum",
+  "meaning": "The Well-Known",
+  "desc": "Known in the earlier scriptures.",
+  "urduMeaning": "جانا پہچانا"
+ },
+ {
+  "number": 45,
+  "name": "شَهِير",
+  "transliteration": "Shahir",
+  "meaning": "The Renowned",
+  "desc": "Famous in the heavens and on earth.",
+  "urduMeaning": "مشہور"
+ },
+ {
+  "number": 46,
+  "name": "شَاهِد",
+  "transliteration": "Shahid",
+  "meaning": "The Witness",
+  "desc": "Sent as a witness (33:45).",
+  "urduMeaning": "گواہی دینے والا"
+ },
+ {
+  "number": 47,
+  "name": "شَهِيد",
+  "transliteration": "Shahid",
+  "meaning": "The Testifier",
+  "desc": "Who will testify over his people (2:143).",
+  "urduMeaning": "گواہ"
+ },
+ {
+  "number": 48,
+  "name": "مَشْهُود",
+  "transliteration": "Mashhud",
+  "meaning": "The Witnessed",
+  "desc": "Whose truth is witnessed.",
+  "urduMeaning": "جس کی گواہی دی گئی"
+ },
+ {
+  "number": 49,
+  "name": "بَشِير",
+  "transliteration": "Bashir",
+  "meaning": "Bearer of Good News",
+  "desc": "Bringing glad tidings of Paradise (34:28).",
+  "urduMeaning": "خوشخبری دینے والا"
+ },
+ {
+  "number": 50,
+  "name": "مُبَشِّر",
+  "transliteration": "Mubashshir",
+  "meaning": "Giver of Glad Tidings",
+  "desc": "Giving glad tidings to the believers (33:45).",
+  "urduMeaning": "بشارت دینے والا"
+ },
+ {
+  "number": 51,
+  "name": "نَذِير",
+  "transliteration": "Nadhir",
+  "meaning": "The Warner",
+  "desc": "Warning of the punishment (34:28).",
+  "urduMeaning": "ڈرانے والا"
+ },
+ {
+  "number": 52,
+  "name": "مُنْذِر",
+  "transliteration": "Mundhir",
+  "meaning": "The Admonisher",
+  "desc": "Sent to warn (13:7).",
+  "urduMeaning": "خبردار کرنے والا"
+ },
+ {
+  "number": 53,
+  "name": "نُور",
+  "transliteration": "Nur",
+  "meaning": "The Light",
+  "desc": "A light that has come from Allah (5:15).",
+  "urduMeaning": "نور"
+ },
+ {
+  "number": 54,
+  "name": "سِرَاج",
+  "transliteration": "Siraj",
+  "meaning": "The Lamp",
+  "desc": "A lamp spreading light (33:46).",
+  "urduMeaning": "چراغ"
+ },
+ {
+  "number": 55,
+  "name": "مِصْبَاح",
+  "transliteration": "Misbah",
+  "meaning": "The Lantern",
+  "desc": "A lantern of guidance.",
+  "urduMeaning": "روشن چراغ"
+ },
+ {
+  "number": 56,
+  "name": "هُدًى",
+  "transliteration": "Huda",
+  "meaning": "The Guidance",
+  "desc": "In whom guidance is found.",
+  "urduMeaning": "ہدایت"
+ },
+ {
+  "number": 57,
+  "name": "مَهْدِيّ",
+  "transliteration": "Mahdi",
+  "meaning": "The Rightly Guided",
+  "desc": "Guided by Allah.",
+  "urduMeaning": "ہدایت یافتہ"
+ },
+ {
+  "number": 58,
+  "name": "مُنِير",
+  "transliteration": "Munir",
+  "meaning": "The Illuminating",
+  "desc": "A light-giving lamp (33:46).",
+  "urduMeaning": "روشن کرنے والا"
+ },
+ {
+  "number": 59,
+  "name": "دَاعِي",
+  "transliteration": "Da'i",
+  "meaning": "The Caller",
+  "desc": "Calling to Allah by His permission (33:46).",
+  "urduMeaning": "اللہ کی طرف بلانے والا"
+ },
+ {
+  "number": 60,
+  "name": "مَدْعُوّ",
+  "transliteration": "Mad'uww",
+  "meaning": "The Called",
+  "desc": "Called by Allah to His presence.",
+  "urduMeaning": "بلایا ہوا"
+ },
+ {
+  "number": 61,
+  "name": "مُجِيب",
+  "transliteration": "Mujib",
+  "meaning": "The Responder",
+  "desc": "Who answers those who call on him.",
+  "urduMeaning": "جواب دینے والا"
+ },
+ {
+  "number": 62,
+  "name": "مُجَاب",
+  "transliteration": "Mujab",
+  "meaning": "The Answered",
+  "desc": "Whose prayers are answered.",
+  "urduMeaning": "جس کی دعا قبول ہو"
+ },
+ {
+  "number": 63,
+  "name": "حَفِيّ",
+  "transliteration": "Hafiyy",
+  "meaning": "The Gracious",
+  "desc": "Kind and caring towards his people.",
+  "urduMeaning": "مہربان"
+ },
+ {
+  "number": 64,
+  "name": "عَفُوّ",
+  "transliteration": "'Afuww",
+  "meaning": "The Pardoner",
+  "desc": "Who forgives those who wrong him.",
+  "urduMeaning": "معاف کرنے والا"
+ },
+ {
+  "number": 65,
+  "name": "وَلِيّ",
+  "transliteration": "Waliyy",
+  "meaning": "The Friend",
+  "desc": "Close friend and guardian of the believers (33:6).",
+  "urduMeaning": "دوست"
+ },
+ {
+  "number": 66,
+  "name": "حَقّ",
+  "transliteration": "Haqq",
+  "meaning": "The Truth",
+  "desc": "Who came with the truth.",
+  "urduMeaning": "حق"
+ },
+ {
+  "number": 67,
+  "name": "قَوِيّ",
+  "transliteration": "Qawiyy",
+  "meaning": "The Strong",
+  "desc": "Strong in faith and in obeying his Lord.",
+  "urduMeaning": "طاقتور"
+ },
+ {
+  "number": 68,
+  "name": "أَمِين",
+  "transliteration": "Amin",
+  "meaning": "The Trustworthy",
+  "desc": "Known as the Trustworthy even before prophethood.",
+  "urduMeaning": "امانت دار"
+ },
+ {
+  "number": 69,
+  "name": "مَأْمُون",
+  "transliteration": "Ma'mun",
+  "meaning": "The Trusted",
+  "desc": "Trusted with the revelation.",
+  "urduMeaning": "جس پر بھروسا کیا جائے"
+ },
+ {
+  "number": 70,
+  "name": "كَرِيم",
+  "transliteration": "Karim",
+  "meaning": "The Noble",
+  "desc": "A noble messenger (69:40).",
+  "urduMeaning": "عزت والا"
+ },
+ {
+  "number": 71,
+  "name": "مُكَرَّم",
+  "transliteration": "Mukarram",
+  "meaning": "The Honoured",
+  "desc": "Honoured by Allah.",
+  "urduMeaning": "عزت دیا ہوا"
+ },
+ {
+  "number": 72,
+  "name": "مَكِين",
+  "transliteration": "Makin",
+  "meaning": "The Firmly Established",
+  "desc": "Of high standing with Allah (81:20).",
+  "urduMeaning": "مرتبے والا"
+ },
+ {
+  "number": 73,
+  "name": "مَتِين",
+  "transliteration": "Matin",
+  "meaning": "The Firm",
+  "desc": "Firm and steadfast in his mission.",
+  "urduMeaning": "مضبوط"
+ },
+ {
+  "number": 74,
+  "name": "مُبِين",
+  "transliteration": "Mubin",
+  "meaning": "The Clear",
+  "desc": "Who made the message clear (43:29).",
+  "urduMeaning": "واضح کرنے والا"
+ },
+ {
+  "number": 75,
+  "name": "مُؤَمِّل",
+  "transliteration": "Mu'ammil",
+  "meaning": "The Hope",
+  "desc": "In whom the hope of the believers lies.",
+  "urduMeaning": "جس سے امیدیں وابستہ ہوں"
+ },
+ {
+  "number": 76,
+  "name": "وَصُول",
+  "transliteration": "Wasul",
+  "meaning": "The Joiner of Ties",
+  "desc": "Who kept the ties of kinship.",
+  "urduMeaning": "رشتے جوڑنے والا"
+ },
+ {
+  "number": 77,
+  "name": "ذُو قُوَّة",
+  "transliteration": "Dhu Quwwah",
+  "meaning": "Possessor of Strength",
+  "desc": "Given strength by his Lord.",
+  "urduMeaning": "قوت والا"
+ },
+ {
+  "number": 78,
+  "name": "ذُو حُرْمَة",
+  "transliteration": "Dhu Hurmah",
+  "meaning": "Possessor of Sanctity",
+  "desc": "Whose honour is sacred.",
+  "urduMeaning": "حرمت والا"
+ },
+ {
+  "number": 79,
+  "name": "ذُو مَكَانَة",
+  "transliteration": "Dhu Makanah",
+  "meaning": "Possessor of Rank",
+  "desc": "Of high rank with Allah.",
+  "urduMeaning": "مقام والا"
+ },
+ {
+  "number": 80,
+  "name": "ذُو عِزّ",
+  "transliteration": "Dhu 'Izz",
+  "meaning": "Possessor of Honour",
+  "desc": "Honoured by Allah.",
+  "urduMeaning": "عزت والا"
+ },
+ {
+  "number": 81,
+  "name": "ذُو فَضْل",
+  "transliteration": "Dhu Fadl",
+  "meaning": "Possessor of Grace",
+  "desc": "Given grace above all.",
+  "urduMeaning": "فضیلت والا"
+ },
+ {
+  "number": 82,
+  "name": "مُطَاع",
+  "transliteration": "Muta'",
+  "meaning": "The Obeyed",
+  "desc": "Whom the believers obey (4:80).",
+  "urduMeaning": "جس کی اطاعت کی جائے"
+ },
+ {
+  "number": 83,
+  "name": "مُطِيع",
+  "transliteration": "Muti'",
+  "meaning": "The Obedient",
+  "desc": "Perfectly obedient to his Lord.",
+  "urduMeaning": "اطاعت کرنے والا"
+ },
+ {
+  "number": 84,
+  "name": "قَدَمُ صِدْق",
+  "transliteration": "Qadamu Sidq",
+  "meaning": "Footing of Truth",
+  "desc": "The firm footing of the believers with their Lord (10:2).",
+  "urduMeaning": "سچائی کا قدم"
+ },
+ {
+  "number": 85,
+  "name": "رَحْمَة",
+  "transliteration": "Rahmah",
+  "meaning": "The Mercy",
+  "desc": "A mercy to the worlds (21:107).",
+  "urduMeaning": "رحمت"
+ },
+ {
+  "number": 86,
+  "name": "بُشْرَى",
+  "transliteration": "Bushra",
+  "meaning": "The Glad Tidings",
+  "desc": "The glad tidings of Isa (AS).",
+  "urduMeaning": "خوشخبری"
+ },
+ {
+  "number": 87,
+  "name": "غَوْث",
+  "transliteration": "Ghawth",
+  "meaning": "The Succour",
+  "desc": "Who comes to the aid of his people.",
+  "urduMeaning": "فریاد رس"
+ },
+ {
+  "number": 88,
+  "name": "غَيْث",
+  "transliteration": "Ghayth",
+  "meaning": "The Rain",
+  "desc": "Whose blessings fall like rain.",
+  "urduMeaning": "بارش"
+ },
+ {
+  "number": 89,
+  "name": "غِيَاث",
+  "transliteration": "Ghiyath",
+  "meaning": "The Relief",
+  "desc": "A relief for those in distress.",
+  "urduMeaning": "مدد"
+ },
+ {
+  "number": 90,
+  "name": "نِعْمَةُ الله",
+  "transliteration": "Ni'matullah",
+  "meaning": "Blessing of Allah",
+  "desc": "Allah's blessing upon mankind.",
+  "urduMeaning": "اللہ کی نعمت"
+ },
+ {
+  "number": 91,
+  "name": "هَدِيَّةُ الله",
+  "transliteration": "Hadiyyatullah",
+  "meaning": "Gift of Allah",
+  "desc": "Allah's gift to the worlds.",
+  "urduMeaning": "اللہ کا تحفہ"
+ },
+ {
+  "number": 92,
+  "name": "عُرْوَةٌ وُثْقَى",
+  "transliteration": "'Urwatun Wuthqa",
+  "meaning": "The Firmest Handhold",
+  "desc": "Holding to him is holding to the firmest handhold.",
+  "urduMeaning": "مضبوط سہارا"
+ },
+ {
+  "number": 93,
+  "name": "صِرَاطُ الله",
+  "transliteration": "Siratullah",
+  "meaning": "Path of Allah",
+  "desc": "The way to Allah.",
+  "urduMeaning": "اللہ کا راستہ"
+ },
+ {
+  "number": 94,
+  "name": "صِرَاطٌ مُسْتَقِيم",
+  "transliteration": "Siratun Mustaqim",
+  "meaning": "The Straight Path",
+  "desc": "Who shows the straight path (42:52).",
+  "urduMeaning": "سیدھا راستہ"
+ },
+ {
+  "number": 95,
+  "name": "ذِكْرُ الله",
+  "transliteration": "Dhikrullah",
+  "meaning": "Remembrance of Allah",
+  "desc": "A reminder of Allah.",
+  "urduMeaning": "اللہ کا ذکر"
+ },
+ {
+  "number": 96,
+  "name": "سَيْفُ الله",
+  "transliteration": "Sayfullah",
+  "meaning": "Sword of Allah",
+  "desc": "The sword of truth against falsehood.",
+  "urduMeaning": "اللہ کی تلوار"
+ },
+ {
+  "number": 97,
+  "name": "مُصْطَفَى",
+  "transliteration": "Mustafa",
+  "meaning": "The Chosen",
+  "desc": "Chosen by Allah from all creation.",
+  "urduMeaning": "چنا ہوا"
+ },
+ {
+  "number": 98,
+  "name": "مُجْتَبَى",
+  "transliteration": "Mujtaba",
+  "meaning": "The Selected",
+  "desc": "Selected by Allah.",
+  "urduMeaning": "منتخب"
+ },
+ {
+  "number": 99,
+  "name": "مُخْتَار",
+  "transliteration": "Mukhtar",
+  "meaning": "The Preferred",
+  "desc": "Preferred by Allah above all.",
+  "urduMeaning": "پسندیدہ"
+ }
+]

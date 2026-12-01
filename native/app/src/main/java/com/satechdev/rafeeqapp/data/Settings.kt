@@ -60,6 +60,7 @@ object Settings {
     private const val USER_LOCATION = "prefs.user_location"
     private const val QURAN_VIEW = "quran_view_settings"
     private const val BOOKMARKS = "ayah_bookmarks"
+    private const val ASMA_FAVOURITES = "asma_favourites"
 
     // Defaults are the Flutter app's (lib/core/app_settings_notifier.dart and
     // lib/ui/prayer_times/prayer_times_settings.dart).
@@ -88,6 +89,9 @@ object Settings {
     var quranView by mutableStateOf(QuranViewSettings()); private set
     @set:JvmName("assignBookmarks")
     var bookmarks by mutableStateOf(emptyList<Bookmark>()); private set
+    /** Favourite names, oldest first: "a12" is Allah's 12th name, "n5" the Prophet's ﷺ 5th. */
+    @set:JvmName("assignAsmaFavourites")
+    var asmaFavourites by mutableStateOf(emptyList<String>()); private set
 
     private lateinit var app: Context
 
@@ -124,6 +128,7 @@ object Settings {
         }
         quranView = parseQuranView(json(QURAN_VIEW))
         bookmarks = PrefsList.decode(prefs.getString(k(BOOKMARKS), null)).mapNotNull(Bookmark::of)
+        asmaFavourites = PrefsList.decode(prefs.getString(k(ASMA_FAVOURITES), null))
     }
 
     // --- Quran ---
@@ -153,6 +158,15 @@ object Settings {
         val mark = Bookmark(surah, ayah)
         bookmarks = if (mark in bookmarks) bookmarks - mark else bookmarks + mark
         prefs.edit().putString(k(BOOKMARKS), PrefsList.encode(bookmarks.map { it.key })).apply()
+    }
+
+    // --- Asma ul Husna / Asma un Nabi ---
+
+    fun isAsmaFavourite(ref: String) = ref in asmaFavourites
+
+    fun toggleAsmaFavourite(ref: String) {
+        asmaFavourites = if (ref in asmaFavourites) asmaFavourites - ref else asmaFavourites + ref
+        prefs.edit().putString(k(ASMA_FAVOURITES), PrefsList.encode(asmaFavourites)).apply()
     }
 
     private fun parseQuranView(j: JSONObject): QuranViewSettings {

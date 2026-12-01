@@ -1,0 +1,65 @@
+package com.satechdev.rafeeqapp.data
+
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.google.firebase.FirebaseApp
+import com.google.firebase.remoteconfig.ConfigUpdate
+import com.google.firebase.remoteconfig.ConfigUpdateListener
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigException
+import com.google.firebase.remoteconfig.remoteConfigSettings
+
+/**
+ * Features switched on or off from Firebase Remote Config, without an update.
+ *
+ * Offline first: the last value we heard is kept on the phone and used straight
+ * away at launch, so the screen never waits for the network or flickers. With no
+ * internet nothing changes; the next time the phone is online the new value is
+ * fetched and applied (live, if the app is open). A phone that has never been
+ * online uses the default.
+ *
+ * Debug builds have no Firebase, so there everything is on for testing.
+ */
+object Features {
+    /** Remote Config key: true shows the Prophet's ﷺ 99 names. */
+    const val ASMA_UN_NABI = "asma_un_nabi_enabled"
+
+    private const val PREFS = "features"
+
+    /** Show the Prophet's ﷺ 99 names. On by default; set false in the console to hide them. */
+    var asmaUnNabi by mutableStateOf(true); private set
+
+    fun init(context: Context) {
+        val app = context.applicationContext
+        val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val debug = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        asmaUnNabi = debug || prefs.getBoolean(ASMA_UN_NABI, true)
+        if (debug || FirebaseApp.getApps(app).isEmpty()) return
+
+        // Nothing here may ever stop the app: any failure keeps the last value.
+        runCatching {
+            val config = FirebaseRemoteConfig.getInstance()
+            config.setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = 3600 })
+            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to true))
+            fun apply() {
+                runCatching {
+                    val on = config.getBoolean(ASMA_UN_NABI)
+                    asmaUnNabi = on
+                    prefs.edit().putBoolean(ASMA_UN_NABI, on).apply()
+                }
+            }
+            // Only a successful fetch changes anything; offline, the stored value stays.
+            config.fetchAndActivate().addOnSuccessListener { apply() }
+            // Changes made in the console reach open apps without a restart.
+            config.addOnConfigUpdateListener(object : ConfigUpdateListener {
+                override fun onUpdate(update: ConfigUpdate) {
+                    if (ASMA_UN_NABI in update.updatedKeys) config.activate().addOnSuccessListener { apply() }
+                }
+                override fun onError(error: FirebaseRemoteConfigException) = Unit
+            })
+        }
+    }
+}

@@ -109,6 +109,7 @@ import com.satechdev.rafeeqapp.screens.PlayerPlace
 import com.satechdev.rafeeqapp.screens.SixteenLineIndexScreen
 import com.satechdev.rafeeqapp.screens.SixteenLineScreen
 import com.satechdev.rafeeqapp.screens.OnboardingScreen
+import com.satechdev.rafeeqapp.screens.FirstLaunchNote
 import com.satechdev.rafeeqapp.screens.CalculationMethodScreen
 import com.satechdev.rafeeqapp.screens.CityPickerScreen
 import com.satechdev.rafeeqapp.screens.CountryPickerScreen
@@ -120,6 +121,7 @@ import com.satechdev.rafeeqapp.screens.TimeFormatScreen
 import com.satechdev.rafeeqapp.screens.LanguageScreen
 import com.satechdev.rafeeqapp.screens.ThemeScreen
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.SheetBlur.sheetBlur
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.LocalPalette
 import com.satechdev.rafeeqapp.ui.LocalUiFont
@@ -164,7 +166,7 @@ sealed interface Route {
     data object QuranSettings : Route { override val key = "quran-settings" }
     data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
-    data object AsmaList : Route { override val key = "asma" }
+    data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
     data object Namaz : Route { override val key = "namaz" }
     data class Legal(val document: LegalDocument) : Route { override val key = "legal-${document.key}" }
     data object About : Route { override val key = "about" }
@@ -175,11 +177,12 @@ sealed interface Route {
     data object Version : Route { override val key = "version" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
-    data class AsmaDetail(val index: Int) : Route { override val key = "asma-$index" }
+    /** [refs] are AsmaName.ref, the list to swipe through; [hero] the tab it was opened from. */
+    data class AsmaDetail(val refs: List<String>, val index: Int, val hero: String) : Route { override val key = "asma-$hero-${refs.getOrNull(index)}" }
     data object ChooseReciter : Route { override val key = "choose-reciter" }
     /** [forPicture]: the choice is for the Ayah Picture, not the reader's setting. */
     data class TranslationPicker(val forPicture: Boolean = false) : Route { override val key = "translation-picker-$forPicture" }
-    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah-$asma" }
+    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null, val nabi: Boolean = false) : Route { override val key = "ayah-picture-$surah-$ayah-$asma-$nabi" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
@@ -350,7 +353,7 @@ fun AppRoot() {
                 },
         ) {
             Box(
-                Modifier.fillMaxSize().drawWithContent {
+                Modifier.fillMaxSize().sheetBlur().drawWithContent {
                     layer.record { this@drawWithContent.drawContent() }
                     drawLayer(layer)
                 },
@@ -403,7 +406,7 @@ fun AppRoot() {
                                         Route.QuranSettings -> QuranSettingsScreen()
                                         Route.AyahFocus -> AyahFocusScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
-                                        Route.AsmaList -> AsmaListScreen()
+                                        is Route.AsmaList -> AsmaListScreen(route.nabi)
                                         Route.Namaz -> NamazScreen()
                                         is Route.Legal -> LegalScreen(route.document)
                                         Route.About -> AboutScreen()
@@ -414,7 +417,7 @@ fun AppRoot() {
                                         Route.Version -> VersionScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()
-                                        is Route.AsmaDetail -> AsmaDetailScreen(route.index)
+                                        is Route.AsmaDetail -> AsmaDetailScreen(route)
                                         Route.ChooseReciter -> ChooseReciterScreen()
                                         is Route.TranslationPicker -> TranslationPickerScreen(route.forPicture)
                                         is Route.AyahPicture -> AyahPictureScreen(route)
@@ -458,7 +461,9 @@ fun AppRoot() {
             // The player floats over pushed screens; the tabs and the reader place it themselves.
             val top = nav.stack.last()
             val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.AyahFocus || top == Route.Onboarding || top == Route.SixteenLine || top is Route.SixteenLineIndex
-            MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter), overlay = true, show = !ownSlot)
+            MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
+
+            FirstLaunchNote(onHome = top == Route.Shell)
 
             UpdateReadyDialog()
             ToastHost(Modifier.align(Alignment.BottomCenter))
