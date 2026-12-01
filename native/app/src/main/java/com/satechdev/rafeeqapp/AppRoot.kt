@@ -175,11 +175,12 @@ sealed interface Route {
     data object Version : Route { override val key = "version" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
-    data class AsmaDetail(val index: Int) : Route { override val key = "asma-$index" }
+    /** [refs] are AsmaName.ref, the list to swipe through; [hero] the tab it was opened from. */
+    data class AsmaDetail(val refs: List<String>, val index: Int, val hero: String) : Route { override val key = "asma-$hero-${refs.getOrNull(index)}" }
     data object ChooseReciter : Route { override val key = "choose-reciter" }
     /** [forPicture]: the choice is for the Ayah Picture, not the reader's setting. */
     data class TranslationPicker(val forPicture: Boolean = false) : Route { override val key = "translation-picker-$forPicture" }
-    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah-$asma" }
+    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null, val nabi: Boolean = false) : Route { override val key = "ayah-picture-$surah-$ayah-$asma-$nabi" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
@@ -414,7 +415,7 @@ fun AppRoot() {
                                         Route.Version -> VersionScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()
-                                        is Route.AsmaDetail -> AsmaDetailScreen(route.index)
+                                        is Route.AsmaDetail -> AsmaDetailScreen(route)
                                         Route.ChooseReciter -> ChooseReciterScreen()
                                         is Route.TranslationPicker -> TranslationPickerScreen(route.forPicture)
                                         is Route.AyahPicture -> AyahPictureScreen(route)

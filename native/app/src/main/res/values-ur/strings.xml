@@ -37,6 +37,16 @@
     <string name="asmaulhusnaExplanation">وضاحت</string>
     <string name="asmaulhusnaMeaning">معنی</string>
     <string name="asmaulhusnaSubtitle">اللہ کے 99 نام</string>
+    <string name="asmaTitle">۹۹ نام</string>
+    <string name="asmaTabAllah">اللہ</string>
+    <string name="asmaTabNabi">نبی ﷺ</string>
+    <string name="asmaTabFavourites">پسندیدہ</string>
+    <string name="asmaunnabi">اسماء النبی ﷺ</string>
+    <string name="asmaunnabiSubtitle">نبی ﷺ کے ۹۹ نام</string>
+    <string name="asmaunnabiPicture">اسماء النبی کی تصویر</string>
+    <string name="asmaFavouritesEmpty">ابھی کوئی پسندیدہ نام نہیں</string>
+    <string name="asmaFavouritesHint">کوئی نام کھولیں اور دل پر ٹیپ کریں، وہ یہاں آ جائے گا۔</string>
+    <string name="previous">پچھلا</string>
     <string name="asrCalculationMethod">عصر کے حساب کا طریقہ</string>
     <string name="asrMethodHanafi">حنفی</string>
     <string name="asrMethodStandard">شافعی، مالکی، حنبلی</string>
@@ -163,7 +173,7 @@
     <string name="hijriPlus1Day">ایک دن آگے (+1)</string>
     <string name="hijriPlus2Days">دو دن آگے (+2)</string>
     <string name="homeAdFreeMessage">رفیق ایک اشتہارات سے پاک اسلامی ایپ ہے۔ ثواب کمانے اور پوری امت کو فائدہ پہنچانے کے لیے اسے اپنے دوستوں اور خاندان کے ساتھ شیئر کریں۔</string>
-    <string name="homeAllahsNames">اللہ کے نام</string>
+    <string name="homeAllahsNames">۹۹ نام</string>
     <string name="homeAyahPicture">آیت کی تصویر</string>
     <string name="homeCalendar">کیلنڈر</string>
     <string name="homeDailyDua">آج کی دعا</string>
