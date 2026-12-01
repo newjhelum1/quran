@@ -70,7 +70,7 @@ See [CHANGELOG.md](CHANGELOG.md) for recorded Android build notes, and [`docs/re
 
 ## Tech Stack
 
-Rafeeq 2.0 and later is a native Android app in [`native/`](native). The original Flutter app (`lib/`, `android/`, `ios/`) stays in the repository next to it; see [`docs/native-plan.md`](docs/native-plan.md) for how the two relate.
+Rafeeq 2.0 and later is a native Android app in [`native/`](native). The original Flutter app (1.x) is no longer in the tree; it is in the git history up to commit `fb1b0b1`. [`docs/native-plan.md`](docs/native-plan.md) records how the native app was ported from it.
 
 **Android app (`native/`, on Google Play)**
 
@@ -80,15 +80,7 @@ Rafeeq 2.0 and later is a native Android app in [`native/`](native). The origina
 - **Monitoring:** Firebase Analytics and Crashlytics (release builds only)
 - **Updates:** Google Play in-app updates
 
-**Flutter app (`lib/`)**
-
-- **Framework:** Flutter (Dart ≥ 3.10), Riverpod + Hooks
-- **Local Storage:** SQLite (sqflite) and Shared Preferences
-- **Audio:** just_audio
-- **Prayer Times & Location:** adhan, Geolocator
-- **Updates:** Shorebird code push
-
-Both apps share the Quran text, fonts and legal pages in [`assets/`](assets).
+The Quran text, fonts and legal pages are in [`assets/`](assets), shared by the app and the website.
 
 ---
 
@@ -96,7 +88,7 @@ Both apps share the Quran text, fonts and legal pages in [`assets/`](assets).
 
 ### Fonts
 
-The 16 Line Quran is drawn with QuranWBW's IndoPak font, AlQuran Neo v5.x. Rafeeq has their written permission to use it, but not to share it, so it is not in this repository. Any font at its path lets the apps build; the Quran text only shows correctly with the real one, which you can request from QuranWBW (quranwbw@gmail.com) for your own project:
+The 16 Line Quran is drawn with QuranWBW's IndoPak font, AlQuran Neo v5.x. Rafeeq has their written permission to use it, but not to share it, so it is not in this repository. Any font at its path lets the app build; the Quran text only shows correctly with the real one, which you can request from QuranWBW (quranwbw@gmail.com) for your own project:
 
 ```bash
 cp assets/fonts/JameelNooriNastaleeq.ttf assets/fonts/AlQuranNeo5x3-Arabic.ttf
@@ -113,25 +105,6 @@ cd native
 ```
 
 Signed Play builds come from GitHub Actions: raising `versionCode` in `native/app/build.gradle.kts` on `main` (or running **Android release build** by hand) builds the AAB, APK and R8 mapping, saved to Google Play as a production draft (notes from `docs/release/<version>-whats-new.md`). The artifact is deleted once Play has the build, and kept if the upload fails. Rolling the draft out is done by hand in Play Console.
-
-### Flutter app
-
-The Firebase config files are not committed. Register the Android app (`com.satechdev.rafeeqapp`, plus `com.satechdev.rafeeqapp.debug` for debug builds) and the iOS app (`com.satechdev.rafeeqapp`) in your own Firebase project, then place the downloaded files at:
-
-- `android/app/google-services.json`
-- `ios/Runner/GoogleService-Info.plist`
-
-```bash
-flutter pub get
-flutter run
-```
-
-Before opening a pull request that touches the Flutter app, make sure both of these pass:
-
-```bash
-flutter analyze
-flutter test
-```
 
 ---
 

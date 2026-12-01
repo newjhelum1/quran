@@ -1,3 +1,0 @@
-# Release Notes
-- Updated the Asmaul Husna View
-- Added Namaz Mutarjam With Arabic and Urdu

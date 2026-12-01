@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Strings only the native app has. The rest come from lib/l10n (strings.xml). -->
+<!-- Strings added in the native app. The ones carried over from the Flutter app are in strings.xml. -->
 <resources>
     <string name="settingsNotificationSubtitle">Prayer reminders and notification settings</string>
     <string name="settingsQuranViewSubtitle">Script, font size, translation &amp; recitation settings</string>
