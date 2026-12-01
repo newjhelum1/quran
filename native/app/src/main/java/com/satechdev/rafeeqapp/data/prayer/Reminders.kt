@@ -49,13 +49,24 @@ object Reminders {
     private const val EXTRA_CHANNEL = "channel"
     private const val EXTRA_ID = "id"
 
-    /** Reschedules when anything that changes the times has changed since last time (or always, with [force]). */
+    /**
+     * Reschedules when anything that changes the times has changed since last
+     * time (or always, with [force]), then redraws the live notification.
+     */
     fun schedule(context: Context, force: Boolean = false) {
         val app = context.applicationContext
+        try {
+            scheduleReminders(app, force)
+        } finally {
+            LivePrayer.render(app)
+        }
+    }
+
+    private fun scheduleReminders(app: Context, force: Boolean) {
         clearFlutterAlarms(app)
         val location = Settings.location ?: return
         val prefs = prefs(app)
-        val signature = signature(location)
+        val signature = signature(app, location)
         if (!force && prefs.getString(SIGNATURE, null) == signature) return
 
         cancelAll(app)
@@ -65,6 +76,8 @@ object Reminders {
             return
         }
         createChannels(app)
+        // The day muted from the live notification ("Mute Today") gets no azans.
+        val muted = LivePrayer.mutedDate(app)
         val now = System.currentTimeMillis()
         val today = LocalDate.now()
         for (day in 0 until DAYS) {
@@ -75,6 +88,7 @@ object Reminders {
             fun add(key: NotifKey, at: Long) {
                 val time = at - settings.timing.minutesEarlier * 60_000L
                 if (time < now || !settings.isEnabled(key)) return
+                if (key.isDailyPrayer && time.local().toLocalDate() == muted) return
                 val id = day * 10 + key.ordinal
                 val local = time.local()
                 alarm(app, id, time, title(key, Settings.language, local), body(Settings.language), channelFor(settings.sound(key), settings.volume(key)))
@@ -271,14 +285,14 @@ object Reminders {
     private fun prefs(context: Context) = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
 
     /** Location, method, timing, language, today's times and the date: anything that changes what is scheduled. */
-    private fun signature(location: UserLocation): String {
+    private fun signature(app: Context, location: UserLocation): String {
         val today = LocalDate.now()
         val times = prayerTimes(location, today, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
         val n = Settings.notifications
         return listOf(
             location.latitude, location.longitude, Settings.calcMethod.stored, Settings.asrMethod.stored,
             Settings.highLatitude.stored, n.timing.stored, Settings.language.code, Settings.hijriCorrection.stored,
-            n.enabled.toString(), n.sounds.toString(), n.volumes.toString(),
+            n.enabled.toString(), n.sounds.toString(), n.volumes.toString(), LivePrayer.mutedDate(app),
             times.fajr, times.sunrise, times.dhuhr, times.asr, times.maghrib, times.isha, today,
         ).joinToString("|")
     }

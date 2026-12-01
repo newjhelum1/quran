@@ -12,6 +12,7 @@ import com.satechdev.rafeeqapp.data.quran.Bookmark
 import com.satechdev.rafeeqapp.data.quran.PrefsList
 import com.satechdev.rafeeqapp.data.quran.QuranViewSettings
 import com.satechdev.rafeeqapp.data.prayer.HighLatitude
+import com.satechdev.rafeeqapp.data.prayer.LivePrayer
 import com.satechdev.rafeeqapp.data.prayer.NotifKey
 import com.satechdev.rafeeqapp.data.prayer.NotificationSettings
 import com.satechdev.rafeeqapp.data.prayer.NotificationSound
@@ -78,6 +79,9 @@ object Settings {
     var timeFormat by mutableStateOf(TimeFormat.TwelveHour); private set
     @set:JvmName("assignNotifications")
     var notifications by mutableStateOf(NotificationSettings()); private set
+    /** The ongoing live prayer notification (LivePrayer); on unless turned off. */
+    @set:JvmName("assignLiveNotification")
+    var liveNotification by mutableStateOf(true); private set
     @set:JvmName("assignLocation")
     var location by mutableStateOf<UserLocation?>(null); private set
     @set:JvmName("assignQuranView")
@@ -106,6 +110,7 @@ object Settings {
             highLatitude = HighLatitude.of(it.optString("highLatitudeAdjustment"))
             timeFormat = TimeFormat.of(it.optString("timeFormat"))
             notifications = parseNotifications(it)
+            liveNotification = it.optBoolean("liveNotificationEnabled", true)
         }
         location = json(USER_LOCATION).takeIf { it.has("latitude") }?.let {
             UserLocation(
@@ -216,6 +221,13 @@ object Settings {
     fun setTimeFormat(value: TimeFormat) {
         timeFormat = value
         update(PRAYER_SETTINGS) { put("timeFormat", value.stored) }
+        if (::app.isInitialized) LivePrayer.render(app)
+    }
+
+    fun setLiveNotification(enabled: Boolean) {
+        liveNotification = enabled
+        update(PRAYER_SETTINGS) { put("liveNotificationEnabled", enabled) }
+        if (::app.isInitialized) LivePrayer.render(app)
     }
 
     fun setNotificationEnabled(key: NotifKey, enabled: Boolean) {

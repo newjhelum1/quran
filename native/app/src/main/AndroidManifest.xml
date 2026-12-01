@@ -59,6 +59,8 @@
         </provider>
 
         <receiver android:name=".data.prayer.ReminderReceiver" android:exported="false" />
+        <!-- The live prayer notification's alarms and its Mute / Unmute button. -->
+        <receiver android:name=".data.prayer.LivePrayerReceiver" android:exported="false" />
         <receiver android:name=".data.prayer.RescheduleReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

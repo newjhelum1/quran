@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="live_prayer_highlight">#1FFFFFFF</color>
+    <color name="live_prayer_neutral">#FFB8C4C4</color>
+    <!-- Hijri date, Rafeeq gold. -->
+    <color name="live_prayer_gold">#D9B865</color>
+    <!-- Prayers that have already passed today. -->
+    <color name="live_prayer_past_text">#73FFFFFF</color>
+</resources>

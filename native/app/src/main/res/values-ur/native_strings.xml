@@ -12,4 +12,16 @@
     <string name="release200DesignBody">• 16 سطری قرآن میں صفحے نرمی سے پلٹتے ہیں\n• ڈارک موڈ میں پڑھی جانے والی آیت زیادہ صاف نظر آتی ہے\n• نیچے کی بار اب ٹھوس ہے، اور ہجری کیلنڈر میں سوائپ کر کے مہینے بدلیں</string>
     <string name="release200EnhancementsBody">• لوکیشن اب جلدی ملتی ہے، گھر کے اندر اور اندازاً لوکیشن پر بھی\n• رفیق سیٹ اپ کرتے وقت لوکیشن کا انتظار نہیں کرنا پڑتا\n• روکی گئی تلاوت وہیں سے شروع ہوتی ہے جہاں رکی تھی\n• ہماری تمام ایپس اب \"کے بارے میں\" میں، اور ایپ کا سائز بہت کم</string>
     <string name="release200BugFixesBody">• نیچے والے بار کے آئیکن کٹے ہوئے نظر آنے کا مسئلہ ٹھیک\n• لوکیشن کبھی کبھار اپڈیٹ نہ ہونے کا مسئلہ ٹھیک\n• ہجری تصحیح اب کیلنڈر کی تاریخوں پر بھی لاگو ہوتی ہے\n• اور بہت سی چھوٹی اصلاحات</string>
+    <!-- Live prayer notification -->
+    <string name="livePrayerNotification">نماز کی لائیو اطلاع</string>
+    <string name="livePrayerNotificationDescription">اگلی نماز اور باقی وقت اطلاعات میں دکھائیں، ساتھ آج کی اذان بند کرنے کا بٹن</string>
+    <string name="liveChannelName">نماز کا لائیو وقت</string>
+    <string name="liveChannelDescription">اگلی نماز اور باقی وقت دکھاتا ہے</string>
+    <string name="liveSince">%1$s %2$s سے</string>
+    <string name="liveRemaining">باقی</string>
+    <string name="liveMuteToday">آج اذان بند کریں</string>
+    <string name="liveMuteTomorrow">کل اذان بند کریں</string>
+    <string name="liveUnmute">اذان دوبارہ آن کریں</string>
+    <string name="liveMutedToday">آج اذان بند</string>
+    <string name="liveMutedTomorrow">کل اذان بند</string>
 </resources>

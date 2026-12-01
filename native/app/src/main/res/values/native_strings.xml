@@ -13,4 +13,16 @@
     <string name="release200DesignBody">• Smooth page turns in the 16 Line Quran\n• A clearer highlight for the ayah being recited in dark mode\n• A solid bottom bar, and swipe between months in the Hijri calendar</string>
     <string name="release200EnhancementsBody">• Your location is found faster, even indoors and with approximate location\n• Setting up Rafeeq no longer waits for your location\n• Paused recitation resumes where it stopped\n• All our apps in About, and a much smaller download</string>
     <string name="release200BugFixesBody">• Fixed bottom bar icons looking cut off\n• Fixed location sometimes not updating\n• The Hijri correction now moves the calendar\'s dates too\n• Many smaller fixes</string>
+    <!-- Live prayer notification -->
+    <string name="livePrayerNotification">Live prayer notification</string>
+    <string name="livePrayerNotificationDescription">Keeps the next prayer and a countdown in your notifications, with a button to mute today\'s Azan</string>
+    <string name="liveChannelName">Live prayer countdown</string>
+    <string name="liveChannelDescription">Shows the next prayer and the time left</string>
+    <string name="liveSince">Since %1$s %2$s</string>
+    <string name="liveRemaining">REMAINING</string>
+    <string name="liveMuteToday">Mute Today</string>
+    <string name="liveMuteTomorrow">Mute Tomorrow</string>
+    <string name="liveUnmute">Unmute Azan</string>
+    <string name="liveMutedToday">Azan muted today</string>
+    <string name="liveMutedTomorrow">Azan muted tomorrow</string>
 </resources>

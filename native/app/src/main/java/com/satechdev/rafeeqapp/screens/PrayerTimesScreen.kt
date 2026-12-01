@@ -304,6 +304,20 @@ private fun rememberNotificationToggle(): (NotifKey, Boolean) -> Unit {
     }
 }
 
+/** Turns the live prayer notification on or off, asking for notification permission (Android 13+) first. */
+@Composable
+private fun rememberLiveNotificationToggle(): (Boolean) -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) Settings.setLiveNotification(true)
+    }
+    return { on ->
+        val needsPermission = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else Settings.setLiveNotification(on)
+    }
+}
+
 private fun soundTitle(language: AppLanguage) = if (language == AppLanguage.Urdu) "آواز" else "Sound"
 private fun timingTitle(language: AppLanguage) = if (language == AppLanguage.Urdu) "اطلاع کا وقت" else "Notification Time"
 private fun timingLabel(timing: NotificationTiming, language: AppLanguage): String {
@@ -316,6 +330,7 @@ private fun timingLabel(timing: NotificationTiming, language: AppLanguage): Stri
 fun NotificationSettingsScreen() {
     val nav = LocalNavigator.current
     val toggle = rememberNotificationToggle()
+    val liveToggle = rememberLiveNotificationToggle()
     val language = Settings.language
     val settings = Settings.notifications
     val all = NotifKey.entries.all(settings::isEnabled)
@@ -328,6 +343,13 @@ fun NotificationSettingsScreen() {
                 }
                 Spacer(Modifier.height(8.dp))
                 SettingsCard(Glyph.Schedule, timingTitle(language), timingLabel(settings.timing, language)) { nav.push(Route.NotificationTiming) }
+                Spacer(Modifier.height(8.dp))
+                SettingsCard(
+                    Glyph.AccessTime,
+                    tr(R.string.livePrayerNotification),
+                    tr(R.string.livePrayerNotificationDescription),
+                    switch = Settings.liveNotification,
+                ) { liveToggle(!Settings.liveNotification) }
                 Spacer(Modifier.height(16.dp))
                 Txt(tr(R.string.prayerAndFastingReminders), style(15.sp, palette.title, FontWeight.SemiBold))
                 Spacer(Modifier.height(8.dp))
