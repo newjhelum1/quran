@@ -1,5 +1,9 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.StatusBar
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.geometry.Offset
 
 import com.satechdev.rafeeqapp.data.Countdown
@@ -155,9 +159,25 @@ fun HomeScreen() {
         }
     }
 
+    // While the sky shows, the app bar and status bar take its night colour,
+    // easing back to the theme as the banner folds away.
+    val night by animateFloatAsState(if (countdown != null) 1f - folded / bannerPx else 0f, tween(AppMotion.FAST), label = "night")
+    val nightBar = night > .5f
+    SideEffect { StatusBar.night = nightBar }
+    DisposableEffect(Unit) { onDispose { StatusBar.night = false } }
+
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.appTitle), divider = countdown == null) {
-            LocationPill(location?.city ?: location?.country ?: tr(R.string.locationNotSet)) { nav.push(Route.Location) }
+        AppBar(
+            tr(R.string.appTitle),
+            divider = countdown == null,
+            background = lerp(p.background, NightSkyTop, night),
+            content = lerp(p.title, NightInk, night),
+        ) {
+            LocationPill(
+                location?.city ?: location?.country ?: tr(R.string.locationNotSet),
+                ink = lerp(p.title, NightInk, night),
+                fill = lerp(p.card.copy(alpha = .7f), Color.White.copy(alpha = .12f), night),
+            ) { nav.push(Route.Location) }
             Spacer(Modifier.width(12.dp))
         }
         AnimatedVisibility(countdown != null, enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.easeOut)) + fadeIn(), exit = shrinkVertically() + fadeOut()) {
@@ -246,19 +266,20 @@ fun HomeScreen() {
 
 /** The location chip in the home and prayer times app bars. */
 @Composable
-internal fun LocationPill(label: String, onClick: () -> Unit) {
+internal fun LocationPill(label: String, ink: Color? = null, fill: Color? = null, onClick: () -> Unit) {
     val p = palette
+    val fg = ink ?: p.title
     Row(
         Modifier
             .pressable(onClick)
             .clip(RoundedCornerShape(32.dp))
-            .background(p.card.copy(alpha = .7f))
+            .background(fill ?: p.card.copy(alpha = .7f))
             .padding(start = 10.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AppIcon(Glyph.Location, p.title, 16.dp)
+        AppIcon(Glyph.Location, fg, 16.dp)
         Spacer(Modifier.width(4.dp))
-        Txt(label, style(13.sp, p.title, FontWeight.Medium, family = AppFonts.sans), Modifier.widthIn(max = 145.dp), maxLines = 1)
+        Txt(label, style(13.sp, fg, FontWeight.Medium, family = AppFonts.sans), Modifier.widthIn(max = 145.dp), maxLines = 1)
     }
 }
 

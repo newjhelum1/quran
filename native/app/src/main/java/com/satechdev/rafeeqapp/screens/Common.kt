@@ -65,9 +65,17 @@ val ScreenBottomPadding = 60.dp
  * arrow when [onBack] is set, the title and a hairline below.
  */
 @Composable
-fun AppBar(title: String, onBack: (() -> Unit)? = null, divider: Boolean = true, actions: @Composable RowScope.() -> Unit = {}) {
+fun AppBar(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    divider: Boolean = true,
+    background: Color? = null,
+    content: Color? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     val p = palette
-    Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
+    val ink = content ?: p.title
+    Column(Modifier.fillMaxWidth().background(background ?: p.background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
@@ -75,12 +83,12 @@ fun AppBar(title: String, onBack: (() -> Unit)? = null, divider: Boolean = true,
                     Modifier.size(56.dp).pressable(onBack, scale = .9f),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
+                    AppIcon(Glyph.ArrowBack, ink, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
                 }
             } else {
                 Spacer(Modifier.width(12.dp))
             }
-            Txt(title, style(18.sp, p.title, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
+            Txt(title, style(18.sp, ink, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
             actions()
         }
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))

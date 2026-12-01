@@ -1,6 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -36,10 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.TransformOrigin
@@ -67,13 +68,16 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** The banner's full height; Home folds it away as the list scrolls. */
-val CountdownHeight: Dp = 172.dp
+val CountdownHeight: Dp = 124.dp
 
-private val skyTop = Color(0xFF0C1A36)
+/** The top of the sky; the app bar takes this colour above the banner. */
+val NightSkyTop = Color(0xFF0C1A36)
+private val skyTop = NightSkyTop
 private val skyMid = Color(0xFF1D2C55)
 private val skyBottom = Color(0xFF3A3560)
 private val moonGold = Color(0xFFF6DC9B)
-private val ink = Color(0xFFFBEBC4)
+val NightInk = Color(0xFFFBEBC4)
+private val ink = NightInk
 private val inkSoft = Color(0xFFE9CF93)
 private val lanternGold = Color(0xFFC9A75A)
 private val lanternLine = Color(0xFFB88E3E)
@@ -105,24 +109,30 @@ fun CountdownBanner(state: Countdown.State, second: Int, modifier: Modifier = Mo
             .background(Brush.verticalGradient(0f to skyTop, .6f to skyMid, 1f to skyBottom)),
     ) {
         // Stars and the crescent, redrawn each frame without recomposing.
-        Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+        Canvas(Modifier.fillMaxSize()) {
             val t = if (still) .25f else time
             stars.forEach { s ->
                 val tw = .5f + .5f * sin((t * 4 + s.phase) * 2 * PI).toFloat()
-                drawCircle(Color.White.copy(alpha = .2f + .8f * tw), s.size.dp.toPx() * (.7f + .5f * tw), Offset(s.x * size.width, s.y * size.height))
+                drawCircle(Color.White.copy(alpha = (.2f + .8f * tw) * .5f), s.size.dp.toPx() * (.7f + .5f * tw), Offset(s.x * size.width, s.y * size.height))
             }
-            val r = 18.dp.toPx()
-            val c = Offset(if (rtl) 40.dp.toPx() else size.width - 40.dp.toPx(), 34.dp.toPx())
+            val r = 14.dp.toPx()
+            val c = Offset(if (rtl) 32.dp.toPx() else size.width - 32.dp.toPx(), 30.dp.toPx())
             drawCircle(Brush.radialGradient(listOf(moonGold.copy(alpha = .35f), Color.Transparent), c, r * 2.4f), r * 2.4f, c)
-            drawCircle(moonGold, r, c)
-            // A waxing crescent: cut the dark part away.
-            drawCircle(Color.Black, r * .92f, c + Offset(-r * .48f, -r * .22f), blendMode = BlendMode.Clear)
+            // A waxing crescent: the moon's disc minus an offset disc, so the glow behind stays whole.
+            val crescent = Path().apply {
+                op(
+                    Path().apply { addOval(Rect(c, r)) },
+                    Path().apply { addOval(Rect(c + Offset(-r * .48f, -r * .22f), r * .92f)) },
+                    PathOperation.Difference,
+                )
+            }
+            drawPath(crescent, moonGold)
         }
         Lantern(
             Modifier
                 .align(if (rtl) Alignment.TopEnd else Alignment.TopStart)
-                .padding(horizontal = 14.dp)
-                .size(40.dp, 100.dp)
+                .padding(horizontal = 12.dp)
+                .size(30.dp, 76.dp)
                 .graphicsLayer {
                     rotationZ = if (still) 0f else swing
                     transformOrigin = TransformOrigin(.5f, 0f)
@@ -131,7 +141,7 @@ fun CountdownBanner(state: Countdown.State, second: Int, modifier: Modifier = Mo
         )
 
         Column(
-            Modifier.fillMaxWidth().padding(start = 52.dp, end = 52.dp, top = 54.dp),
+            Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal = 44.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val title = when (state.occasion.kind) {
@@ -141,11 +151,10 @@ fun CountdownBanner(state: Countdown.State, second: Int, modifier: Modifier = Mo
             }
             val left = state.left
             if (left == null) {
-                Spacer(Modifier.height(14.dp))
                 Txt(tr(title), style(30.sp, ink, FontWeight.SemiBold, align = TextAlign.Center).merge(glowText), Modifier.fillMaxWidth())
             } else {
                 Txt(tr(title).uppercase(), style(11.sp, inkSoft, FontWeight.Medium, align = TextAlign.Center).copy(letterSpacing = 1.6.sp), Modifier.alpha(.9f))
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 val secs = left.seconds
                 val colon by animateFloatAsState(if (second % 2 == 0 || still) .6f else .15f, tween(300), label = "colon")
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.Center) {
@@ -174,9 +183,12 @@ private fun TimePart(value: Long, label: Int, still: Boolean, pad: Boolean = tru
         AnimatedContent(
             text,
             transitionSpec = {
-                if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                else (slideInVertically(tween(450, easing = AppMotion.easeOut)) { it } + fadeIn(tween(450))) togetherWith
-                    (slideOutVertically(tween(450, easing = AppMotion.easeOut)) { -it } + fadeOut(tween(300)))
+                // No clipping, so the numbers' glow is never cut into a box while rolling.
+                (
+                    if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                    else (slideInVertically(tween(450, easing = AppMotion.easeOut)) { it } + fadeIn(tween(450))) togetherWith
+                        (slideOutVertically(tween(450, easing = AppMotion.easeOut)) { -it } + fadeOut(tween(300)))
+                    ).using(SizeTransform(clip = false))
             },
             label = "roll",
         ) { Txt(it, style(30.sp, ink, FontWeight.SemiBold).merge(glowText), maxLines = 1) }

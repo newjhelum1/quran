@@ -266,6 +266,11 @@ val LocalThemeReveal = compositionLocalOf<(ThemeMode) -> Unit> { { Settings.setT
 
 // ---------- Toast ----------
 
+/** True while a screen paints a dark night sky under the status bar (Home's countdown). */
+object StatusBar {
+    var night by mutableStateOf(false)
+}
+
 object Toast {
     var message by mutableStateOf<String?>(null); private set
     var id by mutableIntStateOf(0); private set
@@ -277,10 +282,11 @@ object Toast {
 @Composable
 private fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
+    val night = StatusBar.night
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark
+            isAppearanceLightStatusBars = !dark && !night
             isAppearanceLightNavigationBars = !dark
         }
     }
