@@ -113,8 +113,8 @@ fun CountdownBanner(state: Countdown.State, second: Int, modifier: Modifier = Mo
             val t = if (still) .25f else time
             stars.forEach { s ->
                 val tw = .5f + .5f * sin((t * 4 + s.phase) * 2 * PI).toFloat()
-                // Twinkle from nothing up to 40%, never full.
-                drawCircle(Color.White.copy(alpha = .4f * tw), s.size.dp.toPx() * (.7f + .5f * tw), Offset(s.x * size.width, s.y * size.height))
+                // A faint twinkle: from nothing up to 20%.
+                drawCircle(Color.White.copy(alpha = .2f * tw), s.size.dp.toPx() * (.7f + .5f * tw), Offset(s.x * size.width, s.y * size.height))
             }
             val r = 14.dp.toPx()
             val c = Offset(if (rtl) 32.dp.toPx() else size.width - 32.dp.toPx(), 30.dp.toPx())
