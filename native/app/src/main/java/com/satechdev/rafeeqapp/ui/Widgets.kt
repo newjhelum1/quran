@@ -1,5 +1,17 @@
 package com.satechdev.rafeeqapp.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalInspectionMode
+import kotlinx.coroutines.delay
 import android.provider.Settings.Global
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.LinearEasing
@@ -139,3 +151,37 @@ fun quranStyle(size: TextUnit, color: Color, align: TextAlign = TextAlign.Unspec
     letterSpacing = 0.em,
     textAlign = align,
 )
+
+/** Fades and lifts its content into place once, after [delayMs] (from 99 Names). */
+@Composable
+fun Reveal(delayMs: Int = 0, offset: Dp = 18.dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val still = reducedMotion() || LocalInspectionMode.current
+    val t = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (t.value < 1f) {
+            delay(delayMs.toLong())
+            t.animateTo(1f, tween(520, easing = AppMotion.easeOut))
+        }
+    }
+    Box(modifier.graphicsLayer {
+        alpha = t.value
+        translationY = offset.toPx() * (1 - t.value)
+    }) { content() }
+}
+
+/** Swaps its content with a short vertical slide and fade when [value] changes (from 99 Names). */
+@Composable
+fun <T> Swap(value: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    AnimatedContent(
+        value,
+        modifier,
+        transitionSpec = {
+            (slideInVertically(tween(AppMotion.FAST, easing = AppMotion.easeOut)) { it / 2 } +
+                fadeIn(tween(AppMotion.FAST))) togetherWith
+                (slideOutVertically(tween(AppMotion.FAST, easing = AppMotion.easeOut)) { -it / 2 } +
+                    fadeOut(tween(AppMotion.FAST / 2)))
+        },
+        contentAlignment = Alignment.Center,
+        label = "swap",
+    ) { content(it) }
+}
