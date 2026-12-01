@@ -43,6 +43,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.satechdev.rafeeqapp.screens.Splash
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -253,6 +255,9 @@ val LocalThemeReveal = compositionLocalOf<(ThemeMode) -> Unit> { { Settings.setT
 /** True while a screen paints a dark night sky under the status bar (Home's countdown). */
 object StatusBar {
     var night by mutableStateOf(false)
+
+    /** True while the launch splash's green is behind the bars. */
+    var splash by mutableStateOf(false)
 }
 
 object Toast {
@@ -267,11 +272,12 @@ object Toast {
 private fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
     val night = StatusBar.night
+    val splash = StatusBar.splash
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark && !night
-            isAppearanceLightNavigationBars = !dark
+            isAppearanceLightStatusBars = !dark && !night && !splash
+            isAppearanceLightNavigationBars = !dark && !splash
         }
     }
 }
@@ -447,6 +453,10 @@ fun AppRoot() {
 
             FirstLaunchNote(onHome = top == Route.Shell)
             SheetHost()
+
+            // The launch splash, once per start of the app (not on rotation).
+            var splashing by rememberSaveable { mutableStateOf(true) }
+            if (splashing) Splash(toHome = top == Route.Shell) { splashing = false }
 
             UpdateReadyDialog()
             ToastHost(Modifier.align(Alignment.BottomCenter))

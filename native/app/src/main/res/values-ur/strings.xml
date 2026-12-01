@@ -523,4 +523,7 @@
     <string name="countdownMinutes">منٹ</string>
     <string name="countdownSeconds">سیکنڈ</string>
     <string name="ourAppsSubtitle">سیزن کی ایپس اور گیمز</string>
+    <string name="splashTagline">رفیق: قرآن اور نماز کے اوقات</string>
+    <string name="splashVersion">ورژن %1$s</string>
+    <string name="poweredBySazen">Powered by Sazen</string>
 </resources>
