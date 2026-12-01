@@ -85,15 +85,12 @@ import com.satechdev.rafeeqapp.screens.QuranSectionPickerScreen
 import com.satechdev.rafeeqapp.screens.ReaderScreen
 import com.satechdev.rafeeqapp.screens.AyahFocusScreen
 import com.satechdev.rafeeqapp.data.Analytics
-import com.satechdev.rafeeqapp.screens.AboutScreen
 import com.satechdev.rafeeqapp.screens.UpdateReadyDialog
 import com.satechdev.rafeeqapp.screens.DeveloperPanelScreen
 import com.satechdev.rafeeqapp.screens.DeveloperPrefsScreen
 import com.satechdev.rafeeqapp.screens.LicenceDetailScreen
 import com.satechdev.rafeeqapp.screens.LicencesScreen
 import com.satechdev.rafeeqapp.screens.AsmaDetailScreen
-import com.satechdev.rafeeqapp.screens.LegalDocument
-import com.satechdev.rafeeqapp.screens.LegalScreen
 import com.satechdev.rafeeqapp.screens.VersionScreen
 import com.satechdev.rafeeqapp.screens.AyahPictureScreen
 import com.satechdev.rafeeqapp.screens.PictureAyahPickerScreen
@@ -114,13 +111,8 @@ import com.satechdev.rafeeqapp.screens.CalculationMethodScreen
 import com.satechdev.rafeeqapp.screens.CityPickerScreen
 import com.satechdev.rafeeqapp.screens.CountryPickerScreen
 import com.satechdev.rafeeqapp.screens.LocationScreen
-import com.satechdev.rafeeqapp.screens.HighLatitudeRuleScreen
-import com.satechdev.rafeeqapp.screens.HijriCorrectionScreen
-import com.satechdev.rafeeqapp.screens.JuristicMethodScreen
-import com.satechdev.rafeeqapp.screens.TimeFormatScreen
-import com.satechdev.rafeeqapp.screens.LanguageScreen
-import com.satechdev.rafeeqapp.screens.ThemeScreen
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.SheetHost
 import com.satechdev.rafeeqapp.ui.SheetBlur.sheetBlur
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.LocalPalette
@@ -145,13 +137,7 @@ sealed interface Route {
     val key: String
     data object Shell : Route { override val key = "shell" }
     data object Onboarding : Route { override val key = "onboarding" }
-    data object Theme : Route { override val key = "theme" }
-    data object Language : Route { override val key = "language" }
     data object CalculationMethod : Route { override val key = "calculation-method" }
-    data object JuristicMethod : Route { override val key = "juristic-method" }
-    data object HighLatitudeRule : Route { override val key = "high-latitude-rule" }
-    data object HijriCorrection : Route { override val key = "hijri-correction" }
-    data object TimeFormat : Route { override val key = "time-format" }
     data object Location : Route { override val key = "location" }
     data object CountryPicker : Route { override val key = "country-picker" }
     data object CityPicker : Route { override val key = "city-picker" }
@@ -168,8 +154,6 @@ sealed interface Route {
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
     data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
     data object Namaz : Route { override val key = "namaz" }
-    data class Legal(val document: LegalDocument) : Route { override val key = "legal-${document.key}" }
-    data object About : Route { override val key = "about" }
     data object Licences : Route { override val key = "licences" }
     data class LicenceDetail(val index: Int) : Route { override val key = "licence-$index" }
     data object DeveloperPanel : Route { override val key = "developer" }
@@ -396,13 +380,7 @@ fun AppRoot() {
                                     when (route) {
                                         Route.Shell -> AppShell()
                                         Route.Onboarding -> OnboardingScreen()
-                                        Route.Theme -> ThemeScreen()
-                                        Route.Language -> LanguageScreen()
                                         Route.CalculationMethod -> CalculationMethodScreen()
-                                        Route.JuristicMethod -> JuristicMethodScreen()
-                                        Route.HighLatitudeRule -> HighLatitudeRuleScreen()
-                                        Route.HijriCorrection -> HijriCorrectionScreen()
-                                        Route.TimeFormat -> TimeFormatScreen()
                                         Route.Location -> LocationScreen()
                                         Route.CountryPicker -> CountryPickerScreen()
                                         Route.CityPicker -> CityPickerScreen()
@@ -414,8 +392,6 @@ fun AppRoot() {
                                         Route.HijriCalendar -> HijriCalendarScreen()
                                         is Route.AsmaList -> AsmaListScreen(route.nabi)
                                         Route.Namaz -> NamazScreen()
-                                        is Route.Legal -> LegalScreen(route.document)
-                                        Route.About -> AboutScreen()
                                         Route.Licences -> LicencesScreen()
                                         is Route.LicenceDetail -> LicenceDetailScreen(route.index)
                                         Route.DeveloperPanel -> DeveloperPanelScreen()
@@ -470,6 +446,7 @@ fun AppRoot() {
             MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
 
             FirstLaunchNote(onHome = top == Route.Shell)
+            SheetHost()
 
             UpdateReadyDialog()
             ToastHost(Modifier.align(Alignment.BottomCenter))

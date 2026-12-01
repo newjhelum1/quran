@@ -523,4 +523,5 @@
     <string name="countdownHours">Hours</string>
     <string name="countdownMinutes">Min</string>
     <string name="countdownSeconds">Sec</string>
+    <string name="ourAppsSubtitle">Apps and games by Sazen</string>
 </resources>

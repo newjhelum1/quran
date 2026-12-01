@@ -32,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -148,4 +149,30 @@ fun AppSheet(visible: Boolean, onDismiss: () -> Unit, dismissible: Boolean = tru
             )
         }
     }
+}
+
+/**
+ * A sheet any screen can open. AppRoot hosts it above everything (the tabs
+ * and the bottom bar too), so the whole app blurs behind it.
+ */
+object Sheets {
+    internal var content by mutableStateOf<(@Composable ColumnScope.() -> Unit)?>(null)
+        private set
+
+    fun show(content: @Composable ColumnScope.() -> Unit) {
+        this.content = content
+    }
+
+    fun close() {
+        content = null
+    }
+}
+
+/** Shows [Sheets]' current sheet, keeping the last one on screen while it slides away. */
+@Composable
+fun SheetHost() {
+    val current = Sheets.content
+    val last = remember { mutableStateOf(current) }
+    if (current != null) last.value = current
+    AppSheet(current != null, onDismiss = Sheets::close) { last.value?.invoke(this) }
 }
