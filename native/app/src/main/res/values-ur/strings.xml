@@ -513,4 +513,13 @@
     <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
     <string name="firstNoteBegin">شروع کریں</string>
     <string name="reportMistake">غلطی کی اطلاع دیں</string>
+    <string name="countdownRamadan">رمضان المبارک کی آمد میں</string>
+    <string name="countdownEidUlFitr">عید الفطر میں</string>
+    <string name="countdownEidUlAdha">عید الاضحیٰ میں</string>
+    <string name="greetRamadan">رمضان مبارک</string>
+    <string name="greetEid">عید مبارک</string>
+    <string name="countdownDays">دن</string>
+    <string name="countdownHours">گھنٹے</string>
+    <string name="countdownMinutes">منٹ</string>
+    <string name="countdownSeconds">سیکنڈ</string>
 </resources>

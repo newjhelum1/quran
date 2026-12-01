@@ -1,5 +1,20 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.ui.geometry.Offset
+
+import com.satechdev.rafeeqapp.data.Countdown
+import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.requiredSize
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
@@ -109,12 +124,61 @@ fun HomeScreen() {
     } ?: SkyPhase.at(now)
     val prayerTimes = { nav.push(Route.PrayerTimes) }
 
+    // Ramadan and the Eids: the dates once a day, the time left every second.
+    val occasions = remember(date, Settings.hijriCorrection, Features.homeCountdown, location, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude) {
+        Countdown.occasions(date, Settings.hijriCorrection, Features.homeCountdown) { d ->
+            location?.let { PrayerDay.of(it, d, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).today.maghrib.local() } ?: d.atTime(18, 0)
+        }
+    }
+    val countdown = Countdown.at(now, occasions)
+
+    // The banner folds away as the list scrolls up, and opens again at the top.
+    val bannerPx = with(LocalDensity.current) { CountdownHeight.toPx() }
+    var folded by remember { mutableFloatStateOf(0f) }
+    val fold = remember(bannerPx) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y >= 0) return Offset.Zero
+                val next = (folded - available.y).coerceAtMost(bannerPx)
+                val used = next - folded
+                folded = next
+                return Offset(0f, -used)
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (available.y <= 0) return Offset.Zero
+                val next = (folded - available.y).coerceAtLeast(0f)
+                val used = folded - next
+                folded = next
+                return Offset(0f, used)
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.appTitle)) {
+        AppBar(tr(R.string.appTitle), divider = countdown == null) {
             LocationPill(location?.city ?: location?.country ?: tr(R.string.locationNotSet)) { nav.push(Route.Location) }
             Spacer(Modifier.width(12.dp))
         }
-        CenteredList(bottom = TabBottomPadding) {
+        AnimatedVisibility(countdown != null, enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.easeOut)) + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+            val shown = remember { mutableStateOf(countdown) }
+            if (countdown != null) shown.value = countdown
+            shown.value?.let { state ->
+                CountdownBanner(
+                    state,
+                    now.second,
+                    Modifier
+                        .clipToBounds()
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints)
+                            val cut = folded.roundToInt().coerceIn(0, placeable.height)
+                            layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut / 2) }
+                        }
+                        .graphicsLayer { alpha = 1f - (folded / bannerPx) * .8f },
+                )
+            }
+        }
+        CenteredList(bottom = TabBottomPadding, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
             item(key = "dates") { TodayDates(hijriLong(hijri), now, language) }
             item(key = "focus") {
                 Spacer(Modifier.height(16.dp))
