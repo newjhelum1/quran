@@ -24,21 +24,20 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /**
- * The painted scene behind the Home prayer card, one for each part of the day.
- * [lightInk] scenes are dark enough for white text; the rest take dark text.
- * Suhoor and Iftar scenes for Ramadan can join later as two more entries.
+ * The photo behind the Home prayer card, one for each part of the day.
+ * The sky (under the labels) and the land (under the countdown) can differ in
+ * brightness, so each has its own text colour: [lightTop] and [lightBottom]
+ * mean white text there, otherwise dark. Suhoor and Iftar scenes for Ramadan
+ * can join later as two more entries.
  */
-enum class PrayerScene(@param:DrawableRes val image: Int, val lightInk: Boolean) {
-    Fajr(R.drawable.prayer_fajr, true),
-    Sunrise(R.drawable.prayer_sunrise, false),
-    Dhuhr(R.drawable.prayer_dhuhr, false),
-    Asr(R.drawable.prayer_asr, false),
-    Sunset(R.drawable.prayer_sunset, true),
-    Maghrib(R.drawable.prayer_maghrib, true),
-    Isha(R.drawable.prayer_isha, true);
-
-    /** Text on this scene. */
-    val ink get() = if (lightInk) Color.White else Color(0xFF14292D)
+enum class PrayerScene(@param:DrawableRes val image: Int, val lightTop: Boolean, val lightBottom: Boolean) {
+    Fajr(R.drawable.prayer_fajr, true, true),
+    Sunrise(R.drawable.prayer_sunrise, false, true),
+    Dhuhr(R.drawable.prayer_dhuhr, false, false),
+    Asr(R.drawable.prayer_asr, false, true),
+    Sunset(R.drawable.prayer_sunset, false, true),
+    Maghrib(R.drawable.prayer_maghrib, true, true),
+    Isha(R.drawable.prayer_isha, true, true);
 
     companion object {
         /** Sunrise shows for this long after the sun is up, then the day scene. */
@@ -72,7 +71,7 @@ enum class PrayerScene(@param:DrawableRes val image: Int, val lightInk: Boolean)
 
 /**
  * The scene, and a slow cross-dissolve to the next one when the time comes:
- * the new painting fades in over the old while easing back from a slight zoom.
+ * the new photo fades in over the old while easing back from a slight zoom.
  */
 @Composable
 fun PrayerSceneArt(scene: PrayerScene, modifier: Modifier = Modifier) {

@@ -216,7 +216,7 @@ private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage)
 }
 
 /**
- * The painted scene for the time of day with the prayer just passed, the next one, a bar between
+ * The photo for the time of day with the prayer just passed, the next one, a bar between
  * them and the countdown. The next prayer rolls in when it changes, and the
  * card flies to the prayer times screen.
  */
@@ -232,9 +232,15 @@ private fun PrayerFocusCard(
     onClick: () -> Unit,
 ) {
     val p = palette
-    // Text follows the painting: white on the dusky ones, dark on the bright ones.
-    val ink by animateColorAsState(scene.ink, tween(1600, easing = AppMotion.easeOut), label = "ink")
-    val veil by animateColorAsState(if (scene.lightInk) Color.Black else Color.White, tween(1600), label = "veil")
+    // Text follows the photo: white on dark sky or land, dark on bright.
+    @Composable
+    fun inkFor(light: Boolean) = animateColorAsState(if (light) Color.White else Color(0xFF14292D), tween(1600, easing = AppMotion.easeOut), label = "ink").value
+    @Composable
+    fun veilFor(light: Boolean) = animateColorAsState(if (light) Color.Black else Color.White, tween(1600), label = "veil").value
+    val ink = inkFor(scene.lightTop)
+    val veil = veilFor(scene.lightTop)
+    val countdownInk = inkFor(scene.lightBottom)
+    val countdownVeil = veilFor(scene.lightBottom)
     val track = ink.copy(alpha = .28f)
     val bar by animateFloatAsState(progress.coerceIn(0f, 1f), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "progress")
     Box(
@@ -248,10 +254,10 @@ private fun PrayerFocusCard(
     ) {
         PrayerSceneArt(scene, Modifier.fillMaxSize())
         // A soft veil under the labels and the countdown keeps them readable on any painting.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to veil.copy(alpha = .26f), .42f to Color.Transparent)))
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to veil.copy(alpha = .3f), .42f to Color.Transparent)))
         Box(
             Modifier.fillMaxSize().drawBehind {
-                drawRect(Brush.radialGradient(listOf(veil.copy(alpha = .24f), Color.Transparent), Offset(0f, size.height), size.height * 1.5f))
+                drawRect(Brush.radialGradient(listOf(countdownVeil.copy(alpha = .3f), Color.Transparent), Offset(0f, size.height), size.height * 1.5f))
             },
         )
         Column(Modifier.fillMaxSize().padding(12.dp)) {
@@ -272,7 +278,7 @@ private fun PrayerFocusCard(
                 RollingLabel(nextPrayer) { FocusLabel(nextTime, it, alignEnd = true, ink) }
             }
             Spacer(Modifier.weight(1f))
-            Txt(countdown, style(28.sp, ink, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
+            Txt(countdown, style(28.sp, countdownInk, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
         }
     }
 }
