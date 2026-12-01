@@ -290,8 +290,7 @@ private fun FocusLabel(time: String, prayer: String, alignEnd: Boolean) {
     }
 }
 
-/** A tile with an [icon], or with a [mark] of text drawn as its icon (no icon font has ﷺ). */
-private class ExploreItem(val label: String, val icon: Glyph? = null, val mark: String? = null, val onClick: () -> Unit)
+private class ExploreItem(val label: String, val icon: Glyph, val onClick: () -> Unit)
 
 @Composable
 private fun ExploreGrid() {
@@ -303,7 +302,7 @@ private fun ExploreGrid() {
         ExploreItem(tr(R.string.homeCalendar), Glyph.IslamicCalendar) { nav.push(Route.HijriCalendar) },
         ExploreItem(tr(R.string.homeAllahsNames), Glyph.AllahSolid) { nav.push(Route.AsmaList(nabi = false)) },
         // Hidden until the list is verified; switched on from Remote Config (data/Features.kt).
-        if (Features.asmaUnNabi) ExploreItem(tr(R.string.homeProphetsNames), mark = "ﷺ") { nav.push(Route.AsmaList(nabi = true)) } else null,
+        if (Features.asmaUnNabi) ExploreItem(tr(R.string.homeProphetsNames), Glyph.MuhammadSolid) { nav.push(Route.AsmaList(nabi = true)) } else null,
         ExploreItem(tr(R.string.homeAyahPicture), Glyph.PhotoOnRectangle) { nav.push(Route.AyahPicture()) },
         ExploreItem(tr(R.string.sixteenLineQuran), Glyph.QuranBookSolid) { nav.push(Route.SixteenLine) },
     )
@@ -331,8 +330,7 @@ private fun ExploreCard(item: ExploreItem, modifier: Modifier) {
                 Modifier.align(Alignment.TopStart),
                 maxLines = 2,
             )
-            if (item.icon != null) AppIcon(item.icon, p.highlight, 36.dp, Modifier.align(Alignment.BottomEnd))
-            if (item.mark != null) Txt(item.mark, style(40.sp, p.highlight, lineHeight = 1f), Modifier.align(Alignment.BottomEnd), maxLines = 1)
+            AppIcon(item.icon, p.highlight, 36.dp, Modifier.align(Alignment.BottomEnd))
         }
     }
 }

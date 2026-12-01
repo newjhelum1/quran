@@ -113,6 +113,7 @@ enum class Glyph(internal val fontResource: Int, internal val codePoint: Int) {
     QiblaSolid(islamicIcons, 0xe838),
     IslamicCalendar(islamicIcons, 0xe806),
     AllahSolid(islamicIcons, 0xe81f),
+    MuhammadSolid(islamicIcons, 0xe82f),
     KaabaSolid(islamicIcons, 0xe829),
     QuranBookSolid(islamicIcons, 0xe83a),
 }
