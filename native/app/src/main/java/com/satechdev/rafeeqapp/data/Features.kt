@@ -19,7 +19,7 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
  * away at launch, so the screen never waits for the network or flickers. With no
  * internet nothing changes; the next time the phone is online the new value is
  * fetched and applied (live, if the app is open). A phone that has never been
- * online uses the default, which keeps unverified content hidden.
+ * online uses the default.
  *
  * Debug builds have no Firebase, so there everything is on for testing.
  */
@@ -29,21 +29,21 @@ object Features {
 
     private const val PREFS = "features"
 
-    /** Show the Prophet's ﷺ 99 names (hidden until the list is verified). */
-    var asmaUnNabi by mutableStateOf(false); private set
+    /** Show the Prophet's ﷺ 99 names. On by default; set false in the console to hide them. */
+    var asmaUnNabi by mutableStateOf(true); private set
 
     fun init(context: Context) {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val debug = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        asmaUnNabi = debug || prefs.getBoolean(ASMA_UN_NABI, false)
+        asmaUnNabi = debug || prefs.getBoolean(ASMA_UN_NABI, true)
         if (debug || FirebaseApp.getApps(app).isEmpty()) return
 
         // Nothing here may ever stop the app: any failure keeps the last value.
         runCatching {
             val config = FirebaseRemoteConfig.getInstance()
             config.setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = 3600 })
-            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to false))
+            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to true))
             fun apply() {
                 runCatching {
                     val on = config.getBoolean(ASMA_UN_NABI)
