@@ -1,5 +1,9 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.requiredSize
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
@@ -64,8 +68,8 @@ import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.SceneArt
 import com.satechdev.rafeeqapp.ui.SceneArtwork
-import com.satechdev.rafeeqapp.ui.SkyArtwork
-import com.satechdev.rafeeqapp.ui.SkyPhase
+import com.satechdev.rafeeqapp.ui.PrayerScene
+import com.satechdev.rafeeqapp.ui.PrayerSceneArt
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.hijriLong
 import com.satechdev.rafeeqapp.ui.localNumber
@@ -104,9 +108,7 @@ fun HomeScreen() {
     val hijri = remember(date, Settings.hijriCorrection) { Settings.hijriCorrection.hijri(date) }
     fun time(value: LocalDateTime?) = formatTime(value, Settings.timeFormat, language)
 
-    val sky = day?.let {
-        SkyPhase.at(now, it.today.sunrise.local(), it.today.maghrib.local(), it.yesterday.maghrib.local(), it.tomorrow.sunrise.local())
-    } ?: SkyPhase.at(now)
+    val scene = PrayerScene.at(now, day)
     val prayerTimes = { nav.push(Route.PrayerTimes) }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
@@ -126,7 +128,7 @@ fun HomeScreen() {
                     nextTime = time(next.second),
                     countdown = formatCountdown(next.second?.let { Duration.between(now, it) }),
                     progress = day?.progress(now) ?: 0f,
-                    sky = sky,
+                    scene = scene,
                     onClick = prayerTimes,
                 )
             }
@@ -214,7 +216,7 @@ private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage)
 }
 
 /**
- * The live sky with the prayer just passed, the next one, a bar between
+ * The painted scene for the time of day with the prayer just passed, the next one, a bar between
  * them and the countdown. The next prayer rolls in when it changes, and the
  * card flies to the prayer times screen.
  */
@@ -226,11 +228,14 @@ private fun PrayerFocusCard(
     nextTime: String,
     countdown: String,
     progress: Float,
-    sky: SkyPhase,
+    scene: PrayerScene,
     onClick: () -> Unit,
 ) {
     val p = palette
-    val track = if (p.dark) Color(0xFF34565A) else Color(0xFF9CCFDB)
+    // Text follows the painting: white on the dusky ones, dark on the bright ones.
+    val ink by animateColorAsState(scene.ink, tween(1600, easing = AppMotion.easeOut), label = "ink")
+    val veil by animateColorAsState(if (scene.lightInk) Color.Black else Color.White, tween(1600), label = "veil")
+    val track = ink.copy(alpha = .28f)
     val bar by animateFloatAsState(progress.coerceIn(0f, 1f), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "progress")
     Box(
         Modifier
@@ -241,10 +246,17 @@ private fun PrayerFocusCard(
             .clip(RoundedCornerShape(12.dp))
             .background(if (p.dark) Color(0xFF193438) else Color(0xFFC8EDF7)),
     ) {
-        SkyArtwork(sky, Modifier.fillMaxSize())
+        PrayerSceneArt(scene, Modifier.fillMaxSize())
+        // A soft veil under the labels and the countdown keeps them readable on any painting.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to veil.copy(alpha = .26f), .42f to Color.Transparent)))
+        Box(
+            Modifier.fillMaxSize().drawBehind {
+                drawRect(Brush.radialGradient(listOf(veil.copy(alpha = .24f), Color.Transparent), Offset(0f, size.height), size.height * 1.5f))
+            },
+        )
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             Row(verticalAlignment = Alignment.Top) {
-                FocusLabel(previousTime, previousPrayer, alignEnd = false)
+                FocusLabel(previousTime, previousPrayer, alignEnd = false, ink)
                 Spacer(Modifier.width(12.dp))
                 Box(
                     Modifier
@@ -254,13 +266,13 @@ private fun PrayerFocusCard(
                         .clip(RoundedCornerShape(99.dp))
                         .background(track),
                 ) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(bar).clip(RoundedCornerShape(99.dp)).background(p.accent))
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(bar).clip(RoundedCornerShape(99.dp)).background(ink))
                 }
                 Spacer(Modifier.width(12.dp))
-                RollingLabel(nextPrayer) { FocusLabel(nextTime, it, alignEnd = true) }
+                RollingLabel(nextPrayer) { FocusLabel(nextTime, it, alignEnd = true, ink) }
             }
             Spacer(Modifier.weight(1f))
-            Txt(countdown, style(28.sp, p.title, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
+            Txt(countdown, style(28.sp, ink, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
         }
     }
 }
@@ -281,12 +293,11 @@ private fun RollingLabel(value: String, content: @Composable (String) -> Unit) {
 }
 
 @Composable
-private fun FocusLabel(time: String, prayer: String, alignEnd: Boolean) {
-    val p = palette
+private fun FocusLabel(time: String, prayer: String, alignEnd: Boolean, ink: Color) {
     Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-        Txt(time, style(16.sp, p.title, FontWeight.SemiBold).merge(tabular), maxLines = 1)
+        Txt(time, style(16.sp, ink, FontWeight.SemiBold).merge(tabular), maxLines = 1)
         Spacer(Modifier.height(2.dp))
-        Txt(prayer, style(15.sp, p.title, FontWeight.Medium), maxLines = 1)
+        Txt(prayer, style(15.sp, ink, FontWeight.Medium), maxLines = 1)
     }
 }
 
