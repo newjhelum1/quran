@@ -48,6 +48,7 @@ import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.AppLanguage
+import com.satechdev.rafeeqapp.data.Features
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.prayer.Prayer
 import com.satechdev.rafeeqapp.data.prayer.PrayerDay
@@ -295,13 +296,14 @@ private class ExploreItem(val label: String, val icon: Glyph? = null, val mark: 
 @Composable
 private fun ExploreGrid() {
     val nav = LocalNavigator.current
-    val items = listOf(
+    val items = listOfNotNull(
         ExploreItem(tr(R.string.quran), Glyph.QuranSolid) { nav.tab = 1 },
         ExploreItem(tr(R.string.dailyPrayerLabel), Glyph.MenuBookRounded) { nav.push(Route.Namaz) },
         ExploreItem(tr(R.string.qibla), Glyph.KaabaSolid) { nav.tab = 2 },
         ExploreItem(tr(R.string.homeCalendar), Glyph.IslamicCalendar) { nav.push(Route.HijriCalendar) },
         ExploreItem(tr(R.string.homeAllahsNames), Glyph.AllahSolid) { nav.push(Route.AsmaList(nabi = false)) },
-        ExploreItem(tr(R.string.homeProphetsNames), mark = "ﷺ") { nav.push(Route.AsmaList(nabi = true)) },
+        // Hidden until the list is verified; switched on from Remote Config (data/Features.kt).
+        if (Features.asmaUnNabi) ExploreItem(tr(R.string.homeProphetsNames), mark = "ﷺ") { nav.push(Route.AsmaList(nabi = true)) } else null,
         ExploreItem(tr(R.string.homeAyahPicture), Glyph.PhotoOnRectangle) { nav.push(Route.AyahPicture()) },
         ExploreItem(tr(R.string.sixteenLineQuran), Glyph.QuranBookSolid) { nav.push(Route.SixteenLine) },
     )
