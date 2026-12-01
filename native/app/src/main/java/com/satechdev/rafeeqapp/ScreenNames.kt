@@ -30,7 +30,7 @@ fun screenName(route: Route, tab: Int): String = when (route) {
     Route.ChooseReciter -> "Choose Reciter Screen"
     is Route.TranslationPicker -> "Translation Selection Screen"
     Route.HijriCalendar -> "Hijri Calendar Screen"
-    Route.AsmaList -> "Asma ul Husna Screen"
+    is Route.AsmaList -> if (route.nabi) "Asma un Nabi Screen" else "Asma ul Husna Screen"
     is Route.AsmaDetail -> "Asma ul Husna Detail Screen"
     Route.Namaz -> "Namaz Prayer Screen"
     Route.NamazGuide -> "Complete Namaz Guide Screen"

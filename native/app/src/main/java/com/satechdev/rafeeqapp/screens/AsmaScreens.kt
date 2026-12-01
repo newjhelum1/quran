@@ -1,5 +1,24 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import android.content.Context
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -27,7 +46,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.pager.HorizontalPager
@@ -165,27 +183,40 @@ private fun rememberAllNames(): Pair<List<AsmaName>, List<AsmaName>>? {
 // ---------- List ----------
 
 /**
- * Allah's names, the Prophet's ﷺ names and the favourites, each a two-column
- * grid (after the 99 Names app). The cards rise in one after another the first
- * time they appear, and a name flies into its page.
+ * Allah's 99 names or the Prophet's ﷺ ([nabi]): the grid of names, and their
+ * favourites in a second tab (after the 99 Names app). The cards rise in one
+ * after another the first time they appear, and a name flies into its page.
  */
 @Composable
-fun AsmaListScreen() {
+fun AsmaListScreen(nabi: Boolean) {
     val nav = LocalNavigator.current
     val p = palette
     val scope = rememberCoroutineScope()
     val names = rememberAllNames()
     var startTab by rememberSaveable { mutableStateOf(0) }
-    val pager = rememberPagerState(startTab) { 3 }
+    val pager = rememberPagerState(startTab) { 2 }
     LaunchedEffect(pager.currentPage) { startTab = pager.currentPage }
-    val favourites = Settings.asmaFavourites
+    val prefix = AsmaName.ref(nabi, 0).take(1)
+    val favourites = Settings.asmaFavourites.filter { it.startsWith(prefix) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    fun closeSearch() { searching = false; query = ""; focus.clearFocus() }
+    // Back leaves the search first, then the screen.
+    BackHandler(searching) { closeSearch() }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.asmaTitle), onBack = nav::pop)
+        SearchAppBar(
+            title = if (nabi) tr(R.string.asmaunnabi) else tr(R.string.asmaulhusna) + " ﷻ",
+            searching = searching,
+            query = query,
+            onQuery = { query = it },
+            onBack = { if (searching) closeSearch() else nav.pop() },
+            onToggle = { if (searching) closeSearch() else searching = true },
+        )
         Tabs(
             listOf(
-                tr(R.string.asmaTabAllah),
-                tr(R.string.asmaTabNabi),
+                tr(R.string.asmaTitle),
                 tr(R.string.asmaTabFavourites) + if (favourites.isEmpty()) "" else "  ${localNumber(favourites.size)}",
             ),
             pager.currentPage,
@@ -196,46 +227,122 @@ fun AsmaListScreen() {
             return@Column
         }
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
-            when (page) {
-                0 -> NameGrid(names.first, "all", header = { NamesHeader(R.string.asmaulhusnaSubtitle) })
-                1 -> NameGrid(names.second, "nabi", header = { NamesHeader(R.string.asmaunnabiSubtitle) })
-                else -> {
-                    val list = favourites.mapNotNull(AsmaStore::find)
-                    if (list.isEmpty()) FavouritesEmpty() else NameGrid(list, "fav")
-                }
+            val all = if (page == 0) (if (nabi) names.second else names.first) else favourites.mapNotNull(AsmaStore::find)
+            val list = remember(all, query) { AsmaSearch.search(all, query) }
+            when {
+                list.isNotEmpty() -> NameGrid(list, if (page == 0) "all" else "fav")
+                query.isNotBlank() -> EmptyState(search = true)
+                else -> EmptyState(search = false)
             }
         }
     }
 }
 
+/**
+ * Title with back and search; search turns the title into a field (sliding in
+ * from the search icon's side) and the icon into a cross that closes it.
+ */
 @Composable
-private fun NamesHeader(subtitle: Int) {
+private fun SearchAppBar(title: String, searching: Boolean, query: String, onQuery: (String) -> Unit, onBack: () -> Unit, onToggle: () -> Unit) {
     val p = palette
-    Txt(tr(subtitle), style(14.sp, p.subtitle, FontWeight.Medium), Modifier.padding(start = 4.dp, top = 4.dp, bottom = 2.dp))
+    val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    Row(Modifier.fillMaxWidth().background(p.background).statusBarsPadding().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
+            AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
+        }
+        AnimatedContent(
+            searching,
+            Modifier.weight(1f),
+            transitionSpec = {
+                if (targetState) {
+                    (fadeIn(tween(AppMotion.FAST)) + slideInHorizontally(tween(AppMotion.PAGE, easing = AppMotion.easeOut)) { it / 3 }) togetherWith
+                        (fadeOut(tween(120)) + slideOutHorizontally(tween(AppMotion.FAST)) { -it / 6 })
+                } else {
+                    (fadeIn(tween(AppMotion.FAST)) + slideInHorizontally(tween(AppMotion.PAGE, easing = AppMotion.easeOut)) { -it / 6 }) togetherWith
+                        (fadeOut(tween(120)) + slideOutHorizontally(tween(AppMotion.FAST)) { it / 3 })
+                }
+            },
+            contentAlignment = Alignment.CenterStart,
+            label = "asma-search",
+        ) { on ->
+            if (!on) {
+                Txt(title, style(18.sp, p.title, FontWeight.SemiBold), maxLines = 1)
+            } else {
+                val focus = remember { FocusRequester() }
+                val keyboard = LocalSoftwareKeyboardController.current
+                LaunchedEffect(Unit) { focus.requestFocus(); keyboard?.show() }
+                Row(
+                    Modifier.fillMaxWidth().height(42.dp).clip(RoundedCornerShape(50)).background(p.card).padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(Glyph.Search, p.subtitle, 18.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) Txt(tr(R.string.asmaSearchHint), style(15.sp, p.subtitle), maxLines = 1)
+                        BasicTextField(
+                            query, onQuery,
+                            Modifier.fillMaxWidth().focusRequester(focus),
+                            textStyle = style(16.sp, p.title, FontWeight.Medium),
+                            singleLine = true,
+                            cursorBrush = SolidColor(p.accent),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                        )
+                    }
+                }
+            }
+        }
+        // Search turns into a cross with a quarter turn.
+        Box(Modifier.size(52.dp).pressable(onToggle, scale = .85f), contentAlignment = Alignment.Center) {
+            AnimatedContent(
+                searching,
+                transitionSpec = {
+                    (fadeIn(tween(AppMotion.FAST)) + scaleIn(tween(AppMotion.FAST, easing = AppMotion.easeOut), initialScale = .5f)) togetherWith
+                        (fadeOut(tween(120)) + scaleOut(tween(120), targetScale = .5f))
+                },
+                label = "asma-search-icon",
+            ) { on ->
+                val turn = remember { Animatable(if (on) -90f else 0f) }
+                LaunchedEffect(Unit) { turn.animateTo(0f, tween(AppMotion.PAGE, easing = AppMotion.easeOut)) }
+                AppIcon(if (on) Glyph.Close else Glyph.Search, p.title, 23.dp, Modifier.graphicsLayer { rotationZ = turn.value })
+            }
+        }
+        Spacer(Modifier.width(4.dp))
+    }
 }
 
 /** [hero] keeps each tab's flying names apart, as a name can show in two tabs. */
 @Composable
-private fun NameGrid(list: List<AsmaName>, hero: String, header: (@Composable () -> Unit)? = null) {
+private fun NameGrid(list: List<AsmaName>, hero: String) {
     val nav = LocalNavigator.current
     val refs = remember(list) { list.map { it.ref } }
     // Only the first screenful plays the entrance, once; scrolling back never replays it.
     val played = remember { mutableSetOf<String>() }
+    val state = rememberLazyGridState()
+    // Coming back from a name that was swiped to: bring its card into view, so it is
+    // the one that flies home.
+    LaunchedEffect(AsmaFocus.ref, list) {
+        val index = list.indexOfFirst { it.ref == AsmaFocus.ref }
+        if (index >= 0 && state.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset.y >= 0 }) state.scrollToItem(index)
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyVerticalGrid(
             GridCells.Adaptive(150.dp),
             Modifier.widthIn(max = 760.dp).fillMaxSize(),
+            state,
             contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = playerAwareBottom),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            if (header != null) item("header", span = { GridItemSpan(maxLineSpan) }) { header() }
             itemsIndexed(list, key = { _, n -> n.ref }) { index, name ->
                 val first = remember(name.ref) { index < 10 && played.add(name.ref) }
                 val card = @Composable {
-                    NameCard(name, "$hero-${name.ref}") { nav.push(Route.AsmaDetail(refs, index, hero)) }
+                    NameCard(name, "$hero-${name.ref}") {
+                        AsmaFocus.ref = name.ref
+                        nav.push(Route.AsmaDetail(refs, index, hero))
+                    }
                 }
-                if (first) Reveal(60 + index * 40, offset = 24.dp) { card() } else card()
+                Box(Modifier.animateItem()) { if (first) Reveal(60 + index * 40, offset = 24.dp) { card() } else card() }
             }
         }
     }
@@ -269,7 +376,7 @@ private fun NameCard(item: AsmaName, heroKey: String, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun FavouritesEmpty() {
+private fun EmptyState(search: Boolean) {
     val p = palette
     Reveal {
         Column(
@@ -277,14 +384,21 @@ private fun FavouritesEmpty() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(Modifier.size(64.dp).clip(CircleShape).background(p.accent.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
-                HeartIcon(p.accent, 28.dp, filled = false)
+                if (search) AppIcon(Glyph.Search, p.accent, 28.dp) else HeartIcon(p.accent, 28.dp, filled = false)
             }
             Spacer(Modifier.height(14.dp))
-            Txt(tr(R.string.asmaFavouritesEmpty), style(17.sp, p.title, FontWeight.Bold, align = TextAlign.Center))
-            Spacer(Modifier.height(6.dp))
-            Txt(tr(R.string.asmaFavouritesHint), style(14.sp, p.subtitle, lineHeight = 1.45f, align = TextAlign.Center))
+            Txt(tr(if (search) R.string.asmaNoResults else R.string.asmaFavouritesEmpty), style(17.sp, p.title, FontWeight.Bold, align = TextAlign.Center))
+            if (!search) {
+                Spacer(Modifier.height(6.dp))
+                Txt(tr(R.string.asmaFavouritesHint), style(14.sp, p.subtitle, lineHeight = 1.45f, align = TextAlign.Center))
+            }
         }
     }
+}
+
+/** The name last open, so the grid can show its card when coming back. */
+object AsmaFocus {
+    var ref by mutableStateOf<String?>(null)
 }
 
 // ---------- Detail ----------
@@ -307,6 +421,7 @@ fun AsmaDetailScreen(route: Route.AsmaDetail) {
     LaunchedEffect(pager) {
         snapshotFlow { pager.currentPage }.drop(1).collect { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
     }
+    LaunchedEffect(pager.settledPage) { AsmaFocus.ref = list[pager.settledPage].ref }
     fun go(delta: Int) = scope.launch {
         pager.animateScrollToPage(pager.currentPage + delta, animationSpec = tween(AppMotion.PAGE, easing = AppMotion.drawer))
     }
@@ -338,7 +453,8 @@ fun AsmaDetailScreen(route: Route.AsmaDetail) {
                 },
                 contentAlignment = Alignment.TopCenter,
             ) {
-                AsmaPage(list[index], "${route.hero}-${list[index].ref}")
+                // Only the page in view flies, so leaving never moves a neighbour's name.
+                AsmaPage(list[index], "${route.hero}-${list[index].ref}".takeIf { index == pager.settledPage })
             }
         }
         val extra = (playerAwareBottom - ScreenBottomPadding).coerceAtLeast(0.dp)
@@ -379,7 +495,7 @@ private fun Progress(number: Int, total: Int) {
 }
 
 @Composable
-private fun AsmaPage(item: AsmaName, heroKey: String) {
+private fun AsmaPage(item: AsmaName, heroKey: String?) {
     val p = palette
     val urdu = Settings.language.rtl
     val description = item.description(urdu)
@@ -406,7 +522,7 @@ private fun AsmaPage(item: AsmaName, heroKey: String) {
                 },
                 contentAlignment = Alignment.Center,
             ) {
-                FitArabic(item.name, 84.sp, Modifier.hero(heroKey), min = 30.sp)
+                FitArabic(item.name, 84.sp, if (heroKey != null) Modifier.hero(heroKey) else Modifier, min = 30.sp)
             }
             Reveal(120) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

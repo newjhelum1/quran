@@ -38,12 +38,11 @@
     <string name="asmaulhusnaMeaning">Meaning</string>
     <string name="asmaulhusnaSubtitle">99 Names of Allah</string>
     <string name="asmaTitle">99 Names</string>
-    <string name="asmaTabAllah">Allah</string>
-    <string name="asmaTabNabi">Prophet ﷺ</string>
     <string name="asmaTabFavourites">Favourites</string>
     <string name="asmaunnabi">Asma un Nabi ﷺ</string>
-    <string name="asmaunnabiSubtitle">99 Names of the Prophet ﷺ</string>
     <string name="asmaunnabiPicture">Asma un Nabi Picture</string>
+    <string name="asmaSearchHint">Name, meaning or number</string>
+    <string name="asmaNoResults">No matching names</string>
     <string name="asmaFavouritesEmpty">No favourites yet</string>
     <string name="asmaFavouritesHint">Open a name and tap the heart to keep it here.</string>
     <string name="previous">Previous</string>
@@ -173,7 +172,8 @@
     <string name="hijriPlus1Day">One Day Ahead (+1)</string>
     <string name="hijriPlus2Days">Two Days Ahead (+2)</string>
     <string name="homeAdFreeMessage">Rafeeq is an ad-free Islamic app. Share it with your friends and family to earn hasanah and benefit the whole ummah.</string>
-    <string name="homeAllahsNames">99 Names</string>
+    <string name="homeProphetsNames">Prophet ﷺ</string>
+    <string name="homeAllahsNames">Allah ﷻ</string>
     <string name="homeAyahPicture">Ayah Picture</string>
     <string name="homeCalendar">Calendar</string>
     <string name="homeDailyDua">Daily Dua</string>

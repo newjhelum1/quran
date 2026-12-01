@@ -164,7 +164,7 @@ sealed interface Route {
     data object QuranSettings : Route { override val key = "quran-settings" }
     data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
-    data object AsmaList : Route { override val key = "asma" }
+    data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
     data object Namaz : Route { override val key = "namaz" }
     data class Legal(val document: LegalDocument) : Route { override val key = "legal-${document.key}" }
     data object About : Route { override val key = "about" }
@@ -404,7 +404,7 @@ fun AppRoot() {
                                         Route.QuranSettings -> QuranSettingsScreen()
                                         Route.AyahFocus -> AyahFocusScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
-                                        Route.AsmaList -> AsmaListScreen()
+                                        is Route.AsmaList -> AsmaListScreen(route.nabi)
                                         Route.Namaz -> NamazScreen()
                                         is Route.Legal -> LegalScreen(route.document)
                                         Route.About -> AboutScreen()
