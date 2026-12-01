@@ -42,6 +42,7 @@ enum class Glyph(internal val fontResource: Int, internal val codePoint: Int) {
     StarBorder(materialIcons, 0xf01cf),
     Share(materialIcons, 0xf378),
     BugReport(materialIcons, 0xef04),
+    Mail(materialIcons, 0xf89b),
     Code(materialIcons, 0xf653),
     PrivacyTip(materialIcons, 0xf2d0),
     Gavel(materialIcons, 0xf0c0),

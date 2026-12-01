@@ -508,4 +508,10 @@
     <string name="volumeNotification">Notification Volume</string>
     <string name="volumeNotificationDesc">Standard notification volume level</string>
     <string name="waitingForLocation">Waiting for location...</string>
+    <string name="firstNoteTitle">A note before you begin</string>
+    <string name="firstNoteMessage">Rafeeq has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ and the Prophet ﷺ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.</string>
+    <string name="firstNoteDua">اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔</string>
+    <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
+    <string name="firstNoteBegin">Begin</string>
+    <string name="reportMistake">Report a mistake</string>
 </resources>

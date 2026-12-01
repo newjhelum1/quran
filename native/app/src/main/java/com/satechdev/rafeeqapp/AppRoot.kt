@@ -109,6 +109,7 @@ import com.satechdev.rafeeqapp.screens.PlayerPlace
 import com.satechdev.rafeeqapp.screens.SixteenLineIndexScreen
 import com.satechdev.rafeeqapp.screens.SixteenLineScreen
 import com.satechdev.rafeeqapp.screens.OnboardingScreen
+import com.satechdev.rafeeqapp.screens.FirstLaunchNote
 import com.satechdev.rafeeqapp.screens.CalculationMethodScreen
 import com.satechdev.rafeeqapp.screens.CityPickerScreen
 import com.satechdev.rafeeqapp.screens.CountryPickerScreen
@@ -120,6 +121,7 @@ import com.satechdev.rafeeqapp.screens.TimeFormatScreen
 import com.satechdev.rafeeqapp.screens.LanguageScreen
 import com.satechdev.rafeeqapp.screens.ThemeScreen
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.SheetBlur.sheetBlur
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.LocalPalette
 import com.satechdev.rafeeqapp.ui.LocalUiFont
@@ -351,7 +353,7 @@ fun AppRoot() {
                 },
         ) {
             Box(
-                Modifier.fillMaxSize().drawWithContent {
+                Modifier.fillMaxSize().sheetBlur().drawWithContent {
                     layer.record { this@drawWithContent.drawContent() }
                     drawLayer(layer)
                 },
@@ -459,7 +461,9 @@ fun AppRoot() {
             // The player floats over pushed screens; the tabs and the reader place it themselves.
             val top = nav.stack.last()
             val ownSlot = top == Route.Shell || top is Route.QuranReader || top == Route.AyahFocus || top == Route.Onboarding || top == Route.SixteenLine || top is Route.SixteenLineIndex
-            MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter), overlay = true, show = !ownSlot)
+            MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
+
+            FirstLaunchNote(onHome = top == Route.Shell)
 
             UpdateReadyDialog()
             ToastHost(Modifier.align(Alignment.BottomCenter))

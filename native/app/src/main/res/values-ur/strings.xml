@@ -507,4 +507,10 @@
     <string name="volumeNotification">اطلاع وولیم</string>
     <string name="volumeNotificationDesc">معیاری اطلاع وولیم لیول</string>
     <string name="waitingForLocation">مقام کا انتظار ہے...</string>
+    <string name="firstNoteTitle">شروع کرنے سے پہلے ایک گزارش</string>
+    <string name="firstNoteMessage">رفیق کو بڑی احتیاط سے تیار کیا گیا ہے: قرآن اور اس کے تراجم، نماز کے اوقات، اللہ ﷻ اور نبی ﷺ کے نام، اور بہت کچھ۔ پھر بھی ہم سے، یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے، کوئی غلطی رہ گئی ہو سکتی ہے۔ اگر آپ کو کہیں کوئی غلطی نظر آئے تو ہمیں ضرور بتائیں، ہم ان شاء اللہ جلد از جلد اسے درست کریں گے۔</string>
+    <string name="firstNoteDua">اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔</string>
+    <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
+    <string name="firstNoteBegin">شروع کریں</string>
+    <string name="reportMistake">غلطی کی اطلاع دیں</string>
 </resources>
