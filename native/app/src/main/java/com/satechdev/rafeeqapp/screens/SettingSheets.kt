@@ -35,6 +35,7 @@ import androidx.core.net.toUri
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
+import com.satechdev.rafeeqapp.data.Features
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.ThemeMode
@@ -153,11 +154,12 @@ private fun <T> ColumnScope.Options(
 
 // ---------- Our other apps and games ----------
 
-private class OtherApp(val name: String, @param:DrawableRes val icon: Int, val pkg: String)
+private class OtherApp(val name: String, @param:DrawableRes val icon: Int, val pkg: String, val waitsForRemoteConfig: Boolean = false)
 
 /** The team's live apps and games on Google Play (developer "Sazen"). */
 private val otherApps = listOf(
-    OtherApp("Wedding Invitation Maker", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free"),
+    // Listed once Remote Config wedding_app_live is true (it is still in review).
+    OtherApp("Wedding Invitation Card Maker", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free", waitsForRemoteConfig = true),
     OtherApp("Exit Rush", R.drawable.other_app_exit_rush, "com.sazen.exit.rush"),
     OtherApp("Quran Urdu Audio", R.drawable.other_app_quran_urdu_audio, "com.sazen.urdu.audio.quran.transcribed.shamshad.ali.khan"),
     OtherApp("Budget AI", R.drawable.other_app_budget_ai, "com.budgetai.android"),
@@ -174,6 +176,7 @@ fun showOtherAppsSheet() = Sheets.show {
     val context = LocalContext.current
     val p = palette
     val error = tr(R.string.aboutLinkOpenError)
+    val apps = otherApps.filter { !it.waitsForRemoteConfig || Features.weddingAppLive }
     Reveal(60) {
         Image(painterResource(R.drawable.other_app_sazen), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
     }
@@ -184,12 +187,12 @@ fun showOtherAppsSheet() = Sheets.show {
     Spacer(Modifier.height(16.dp))
     Reveal(180) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
-            otherApps.forEachIndexed { i, app ->
+            apps.forEachIndexed { i, app ->
                 AppRow(app.name, tr(R.string.otherAppsSubtitle), app.icon) {
                     Analytics.event("other_app_opened", "app" to app.pkg)
                     context.openLink("https://play.google.com/store/apps/details?id=${app.pkg}", error)
                 }
-                if (i != otherApps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
+                if (i != apps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
             }
         }
     }
