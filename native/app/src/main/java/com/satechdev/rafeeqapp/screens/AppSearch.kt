@@ -88,6 +88,7 @@ import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
+import com.satechdev.rafeeqapp.ui.Sheets
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
@@ -119,9 +120,11 @@ private class Both(val en: String, val ur: String) {
 }
 
 /** What an entry's action can use. */
-class SearchGo(val nav: Navigator, val scope: CoroutineScope, val switchTheme: (ThemeMode) -> Unit, val context: Context, val close: () -> Unit) {
-    fun push(route: Route) { close(); nav.push(route) }
-    fun tab(index: Int) { close(); nav.tab = index }
+class SearchGo(val nav: Navigator, val scope: CoroutineScope, val switchTheme: (ThemeMode) -> Unit, val context: Context, val leave: () -> Unit) {
+    /** Opens [route]; back from it comes back to search. */
+    fun push(route: Route) { SearchUi.away = nav.stack.size to nav.tab; leave(); nav.push(route) }
+    /** Opens a tab; back from it (which goes Home) comes back to search. */
+    fun tab(index: Int) { SearchUi.away = nav.stack.size to 0; leave(); nav.tab = index }
 }
 
 /** A screen, tab, setting or action of the app that search can open. */
@@ -201,6 +204,21 @@ private class ResultSection(val title: Both, val hits: List<Hit>, val total: Int
 object SearchUi {
     var open by mutableStateOf(false)
     var origin by mutableStateOf(Rect.Zero)
+
+    /** What was searched; kept while a result is open, so back finds it again. */
+    var query by mutableStateOf("")
+
+    /** The screen depth and tab search was on when a result took the person away. */
+    internal var away: Pair<Int, Int>? = null
+
+    /** Show or hide at once (going to a result and coming back), without the grow. */
+    internal var instant = false
+
+    fun close() {
+        away = null
+        query = ""
+        open = false
+    }
 }
 
 /** The floating search button on Home. */
@@ -212,7 +230,7 @@ fun SearchFab(modifier: Modifier = Modifier) {
             .size(58.dp)
             .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
             .graphicsLayer { alpha = if (SearchUi.open) 0f else 1f }
-            .pressable({ Analytics.event("search_opened"); SearchUi.open = true }, scale = .9f)
+            .pressable({ Analytics.event("search_opened"); SearchUi.away = null; SearchUi.query = ""; SearchUi.open = true }, scale = .9f)
             .clip(RoundedCornerShape(20.dp))
             .background(p.accent),
         contentAlignment = Alignment.Center,
@@ -229,13 +247,26 @@ fun SearchFab(modifier: Modifier = Modifier) {
 fun SearchOverlay() {
     val p = palette
     val still = reducedMotion()
+    val nav = LocalNavigator.current
     val grow = remember { Animatable(0f) }
     LaunchedEffect(SearchUi.open) {
-        if (SearchUi.open) grow.animateTo(1f, if (still) tween(200) else spring(dampingRatio = .78f, stiffness = 320f))
+        if (SearchUi.instant) {
+            SearchUi.instant = false
+            grow.snapTo(if (SearchUi.open) 1f else 0f)
+        } else if (SearchUi.open) grow.animateTo(1f, if (still) tween(200) else spring(dampingRatio = .78f, stiffness = 320f))
         else grow.animateTo(0f, tween(if (still) 150 else 320, easing = AppMotion.easeOut))
     }
+    // Back from a result lands where search was: open it again, as it was.
+    LaunchedEffect(nav.stack.size, nav.tab) {
+        val away = SearchUi.away ?: return@LaunchedEffect
+        if (!SearchUi.open && nav.stack.size == away.first && nav.tab == away.second) {
+            SearchUi.away = null
+            SearchUi.instant = true
+            SearchUi.open = true
+        }
+    }
     if (!SearchUi.open && grow.value == 0f) return
-    BackHandler(SearchUi.open) { SearchUi.open = false }
+    BackHandler(SearchUi.open) { SearchUi.close() }
 
     Box(Modifier.fillMaxSize()) {
         val t = grow.value
@@ -264,7 +295,7 @@ fun SearchOverlay() {
         val shown = ((t - .45f) / .45f).coerceIn(0f, 1f)
         if (shown > 0f) {
             Box(Modifier.fillMaxSize().graphicsLayer { alpha = shown; translationY = (1 - shown) * 40f }) {
-                SearchContent(onClose = { SearchUi.open = false })
+                SearchContent(onClose = { SearchUi.close() })
             }
         }
     }
@@ -281,19 +312,24 @@ private fun SearchContent(onClose: () -> Unit) {
     val switchTheme = LocalThemeReveal.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
-    var query by remember { mutableStateOf("") }
+    var query by SearchUi::query
     var quran by remember { mutableStateOf(QuranStore.cached) }
     var texts by remember { mutableStateOf(QuranSearch.texts) }
     var allah by remember { mutableStateOf(AsmaStore.cached(false)) }
     var nabi by remember { mutableStateOf(AsmaStore.cached(true)) }
     var sections by remember { mutableStateOf<List<ResultSection>>(emptyList()) }
-    val go = remember { SearchGo(nav, scope, switchTheme, context) { keyboard?.hide(); SearchUi.open = false } }
+    /** The query [sections] belong to; until the new ones arrive the old ones stay. */
+    var resultsFor by remember { mutableStateOf<String?>(null) }
+    val go = remember { SearchGo(nav, scope, switchTheme, context) { keyboard?.hide(); SearchUi.instant = true; SearchUi.open = false } }
     val entries = remember(Features.asmaUnNabi) { appEntries() }
 
     LaunchedEffect(Unit) {
         delay(120)
-        runCatching { focus.requestFocus() }
-        keyboard?.show()
+        // A fresh search types straight away; one come back to shows its results.
+        if (query.isEmpty()) {
+            runCatching { focus.requestFocus() }
+            keyboard?.show()
+        }
         if (allah == null) allah = AsmaStore.get(context, false)
         if (nabi == null && Features.asmaUnNabi) nabi = AsmaStore.get(context, true)
         val q = quran ?: QuranStore.get(context).also { quran = it }
@@ -303,10 +339,13 @@ private fun SearchContent(onClose: () -> Unit) {
         }
     }
     LaunchedEffect(query, quran, texts, allah, nabi) {
-        if (query.isBlank()) { sections = emptyList(); return@LaunchedEffect }
-        delay(140)
+        if (query.isBlank()) { sections = emptyList(); resultsFor = null; return@LaunchedEffect }
+        if (resultsFor != null) delay(60)
         sections = withContext(Dispatchers.Default) { search(query, entries, quran, texts, allah.orEmpty(), if (Features.asmaUnNabi) nabi.orEmpty() else emptyList()) }
+        resultsFor = query
     }
+    // A sheet (theme, language…) opened from a result closes the keyboard.
+    LaunchedEffect(Sheets.content) { if (Sheets.content != null) keyboard?.hide() }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
         // The field.
@@ -353,7 +392,8 @@ private fun SearchContent(onClose: () -> Unit) {
                 item(key = "try") {
                     Column {
                         Heading(if (urdu) "تلاش کر کے دیکھیں" else "Try searching")
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Spacer(Modifier.height(10.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             listOf("Fajr", "Mulk", "114", "الرحمن", "Janaza", "Theme", "99", "Mercy").forEach { s ->
                                 Txt(
                                     s,
@@ -362,12 +402,13 @@ private fun SearchContent(onClose: () -> Unit) {
                                 )
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(18.dp))
                         Heading(if (urdu) "فوری رسائی" else "Quick access")
+                        Spacer(Modifier.height(4.dp))
                     }
                 }
                 items(entries.take(16), key = { "quick-" + it.title.en }) { FeatureRow(it, go) }
-            } else if (sections.isEmpty()) {
+            } else if (sections.isEmpty() && resultsFor == query) {
                 item(key = "none") {
                     Txt(
                         if (urdu) "\"$query\" کے لیے کچھ نہیں ملا" else "Nothing found for \"$query\"",
@@ -379,10 +420,10 @@ private fun SearchContent(onClose: () -> Unit) {
                 val starts = sections.runningFold(0) { at, section -> at + section.hits.size }
                 sections.forEachIndexed { si, section ->
                     item(key = "h-" + section.title.en) {
-                        Heading(section.title.get(urdu) + if (section.total > 1) "  ·  ${localNumber(section.total)}" else "")
+                        Heading(section.title.get(urdu), localNumber(section.total))
                     }
                     itemsIndexed(section.hits, key = { _, hit -> hitKey(section, hit) }) { i, hit ->
-                        Rise(query, starts[si] + i) { HitRow(hit, query, quran, texts, go) }
+                        Rise(resultsFor.orEmpty(), starts[si] + i) { HitRow(hit, resultsFor ?: query, quran, texts, go) }
                     }
                 }
             }
@@ -411,8 +452,15 @@ private fun Rise(query: String, order: Int, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Heading(text: String) {
-    Txt(text, style(13.sp, palette.subtitle, FontWeight.SemiBold).copy(letterSpacing = .4.sp), Modifier.padding(top = 10.dp, bottom = 2.dp, start = 4.dp, end = 4.dp))
+private fun Heading(text: String, count: String? = null) {
+    val p = palette
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp, start = 4.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(text, style(13.sp, p.subtitle, FontWeight.SemiBold).copy(letterSpacing = .4.sp), Modifier.weight(1f), maxLines = 1)
+        if (count != null) {
+            Spacer(Modifier.width(12.dp))
+            Txt(count, style(13.sp, p.accent, FontWeight.SemiBold, family = AppFonts.sans), Modifier.clip(RoundedCornerShape(50)).background(p.accent.copy(alpha = .1f)).padding(horizontal = 10.dp, vertical = 2.dp))
+        }
+    }
 }
 
 // ---------- Finding ----------
@@ -452,8 +500,10 @@ private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, te
     }
 
     // Allah's and the Prophet's names (by name, meaning or number).
-    val names = AsmaSearch.search(allah, q).take(6) + AsmaSearch.search(nabi, q).take(6)
-    if (names.isNotEmpty() && q.isNotBlank()) out += ResultSection(Both("Names of Allah ﷻ and the Prophet ﷺ", "اللہ ﷻ اور نبی ﷺ کے نام"), names.map { Hit.Name(it) })
+    if (q.isNotBlank()) {
+        AsmaSearch.search(allah, q).let { if (it.isNotEmpty()) out += ResultSection(Both("Asma ul Husna ﷻ", "اسماء الحسنیٰ ﷻ"), it.take(6).map { n -> Hit.Name(n) }, it.size) }
+        AsmaSearch.search(nabi, q).let { if (it.isNotEmpty()) out += ResultSection(Both("Asma un Nabi ﷺ", "اسماء النبی ﷺ"), it.take(6).map { n -> Hit.Name(n) }, it.size) }
+    }
 
     if (featureSection != null) {
         // A feature that matches well leads; a loose one follows the Quran.

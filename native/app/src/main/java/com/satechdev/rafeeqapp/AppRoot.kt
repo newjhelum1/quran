@@ -156,7 +156,8 @@ sealed interface Route {
     data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
     data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
-    data class Namaz(val tab: Int = 0) : Route { override val key = "namaz" }
+    // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
+    data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
     data object Licences : Route { override val key = "licences" }
     data class LicenceDetail(val index: Int) : Route { override val key = "licence-$index" }
     data object DeveloperPanel : Route { override val key = "developer" }

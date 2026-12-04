@@ -197,7 +197,20 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
     val motion = spring<Dp>(dampingRatio = .8f, stiffness = Spring.StiffnessMediumLow)
     val x by animateDpAsState(with(density) { lefts[selected].toDp() }, motion, label = "tab-x")
     val w by animateDpAsState(with(density) { widths[selected].toDp() }, motion, label = "tab-w")
-    Box(Modifier.fillMaxWidth().height(48.dp)) {
+    // Measured against the bar itself, so a screen still sliding in doesn't move
+    // the line; whichever of the bar and a label is placed last does the sums.
+    val bar = remember { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(1) }
+    val labelsAt = remember(labels.size) { arrayOfNulls<androidx.compose.ui.layout.LayoutCoordinates>(labels.size) }
+    fun measure(index: Int) {
+        val b = bar[0]?.takeIf { it.isAttached } ?: return
+        val c = labelsAt[index]?.takeIf { it.isAttached } ?: return
+        val left = b.localPositionOf(c, androidx.compose.ui.geometry.Offset.Zero).x
+        if (lefts[index] != left || widths[index] != c.size.width.toFloat()) {
+            lefts = lefts.toMutableList().also { it[index] = left }
+            widths = widths.toMutableList().also { it[index] = c.size.width.toFloat() }
+        }
+    }
+    Box(Modifier.fillMaxWidth().height(48.dp).onGloballyPositioned { bar[0] = it; labels.indices.forEach(::measure) }) {
         // Scrolls sideways when the labels are wider than the screen (Namaz has four).
         Row(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { index, label ->
@@ -209,13 +222,7 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
                     Txt(
                         label,
                         style(15.sp, color, if (index == selected) FontWeight.SemiBold else FontWeight.Medium),
-                        Modifier.onGloballyPositioned { c ->
-                            val left = c.positionInRoot().x
-                            if (lefts[index] != left || widths[index] != c.size.width.toFloat()) {
-                                lefts = lefts.toMutableList().also { it[index] = left }
-                                widths = widths.toMutableList().also { it[index] = c.size.width.toFloat() }
-                            }
-                        },
+                        Modifier.onGloballyPositioned { c -> labelsAt[index] = c; measure(index) },
                         maxLines = 1,
                     )
                 }
