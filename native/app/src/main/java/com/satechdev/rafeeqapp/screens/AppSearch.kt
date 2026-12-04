@@ -43,6 +43,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
@@ -225,16 +230,85 @@ object SearchUi {
 @Composable
 fun SearchFab(modifier: Modifier = Modifier) {
     val p = palette
-    Box(
-        modifier
-            .size(58.dp)
-            .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
-            .graphicsLayer { alpha = if (SearchUi.open) 0f else 1f }
-            .pressable({ Analytics.event("search_opened"); SearchUi.away = null; SearchUi.query = ""; SearchUi.open = true }, scale = .9f)
-            .clip(RoundedCornerShape(20.dp))
-            .background(p.accent),
-        contentAlignment = Alignment.Center,
-    ) { AppIcon(Glyph.Search, p.checkForeground, 26.dp) }
+    val urdu = Settings.language.rtl
+    val still = reducedMotion()
+    var discovered by remember { mutableStateOf(Settings.flag("appSearchDiscovered")) }
+    val intro = remember { Animatable(0f) }
+    var characters by remember { mutableStateOf(0) }
+    val message = if (urdu) "رفیق میں کچھ بھی تلاش کریں" else "Find anything in Rafeeq"
+    LaunchedEffect(discovered, message, still) {
+        intro.snapTo(0f)
+        characters = 0
+        if (!discovered) {
+            delay(1000)
+            if (still) {
+                characters = message.length
+                intro.snapTo(1f)
+            } else {
+                intro.animateTo(1f, tween(260, easing = AppMotion.easeOut))
+                // Reveal whole Urdu words to preserve the connected letter forms.
+                for (end in 1..message.length) {
+                    if (!urdu || end == message.length || message[end] == ' ') {
+                        characters = end
+                        delay(if (urdu) 140 else 35)
+                    }
+                }
+            }
+        }
+    }
+    val openSearch = {
+        discovered = true
+        Settings.setFlag("appSearchDiscovered")
+        Analytics.event("search_opened")
+        SearchUi.away = null
+        SearchUi.query = ""
+        SearchUi.open = true
+    }
+    Column(modifier, horizontalAlignment = Alignment.End) {
+        if (!discovered && intro.value > 0f && !SearchUi.open) {
+            Column(
+                Modifier.widthIn(max = 280.dp)
+                    .graphicsLayer {
+                        alpha = intro.value
+                        scaleX = if (still) 1f else .95f + .05f * intro.value
+                        scaleY = scaleX
+                        translationY = if (still) 0f else (1f - intro.value) * 8.dp.toPx()
+                    }
+                    .pressable(openSearch)
+                    .semantics(mergeDescendants = true) { contentDescription = message },
+                horizontalAlignment = Alignment.End,
+            ) {
+                Column(
+                    Modifier.shadow(8.dp, RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(16.dp)).background(p.card)
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Txt(if (urdu) "رفیق میں نیا" else "NEW IN RAFEEQ", style(11.sp, p.accent, FontWeight.SemiBold))
+                    Box(Modifier.clearAndSetSemantics { }) {
+                        // Reserve the final text size so typing never moves the bubble.
+                        Txt(message, style(15.sp, Color.Transparent))
+                        Txt(message.take(characters), style(15.sp, p.title))
+                    }
+                }
+                Box(Modifier.padding(end = 22.dp).size(12.dp)
+                    .graphicsLayer { translationY = -6.dp.toPx() }
+                    .rotate(45f).background(p.card))
+                Spacer(Modifier.height(2.dp))
+            }
+        }
+        Box(
+            Modifier
+                .size(58.dp)
+                .onGloballyPositioned { SearchUi.origin = it.boundsInRoot() }
+                .graphicsLayer { alpha = if (SearchUi.open) 0f else 1f }
+                .pressable(openSearch, scale = .9f)
+                .semantics { contentDescription = if (urdu) "تلاش" else "Search" }
+                .clip(RoundedCornerShape(20.dp))
+                .background(p.accent),
+            contentAlignment = Alignment.Center,
+        ) { AppIcon(Glyph.Search, p.checkForeground, 26.dp) }
+    }
 }
 
 /**
