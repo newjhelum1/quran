@@ -65,9 +65,17 @@ val ScreenBottomPadding = 60.dp
  * arrow when [onBack] is set, the title and a hairline below.
  */
 @Composable
-fun AppBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun AppBar(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    divider: Boolean = true,
+    background: Color? = null,
+    content: Color? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     val p = palette
-    Column(Modifier.fillMaxWidth().background(p.background).statusBarsPadding()) {
+    val ink = content ?: p.title
+    Column(Modifier.fillMaxWidth().background(background ?: p.background).statusBarsPadding()) {
         Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 val mirror = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
@@ -75,15 +83,15 @@ fun AppBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable Row
                     Modifier.size(56.dp).pressable(onBack, scale = .9f),
                     contentAlignment = Alignment.Center,
                 ) {
-                    AppIcon(Glyph.ArrowBack, p.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
+                    AppIcon(Glyph.ArrowBack, ink, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
                 }
             } else {
                 Spacer(Modifier.width(12.dp))
             }
-            Txt(title, style(18.sp, p.title, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
+            Txt(title, style(18.sp, ink, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
             actions()
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+        if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
     }
 }
 
@@ -98,8 +106,8 @@ fun PushedScreen(title: String, content: LazyListScope.() -> Unit) {
 }
 
 @Composable
-fun CenteredList(bottom: Dp, spacing: Dp = 0.dp, content: LazyListScope.() -> Unit) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+fun CenteredList(bottom: Dp, spacing: Dp = 0.dp, modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 760.dp).fillMaxSize(),
             contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = bottom),

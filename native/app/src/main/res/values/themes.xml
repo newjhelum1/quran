@@ -9,4 +9,7 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
     <color name="splash">#033736</color>
+    <!-- Behind the icon's calligraphy: the same green as the foreground's own
+         square, so the launch and exit animations show no other colour. -->
+    <color name="ic_launcher_background">#033736</color>
 </resources>

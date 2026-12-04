@@ -27,30 +27,3 @@ import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.style
-
-/** Light, system or dark. Choosing one grows the new theme out from the tap. */
-@Composable
-fun ThemeScreen() {
-    val switchTheme = LocalThemeReveal.current
-    PushedScreen(tr(R.string.theme)) {
-        // The Flutter app's order.
-        listOf(ThemeMode.Light, ThemeMode.System, ThemeMode.Dark).forEach { mode ->
-            item(key = mode.stored) {
-                PickerTile(themeLabel(mode), selected = Settings.themeMode == mode) { switchTheme(mode) }
-            }
-        }
-    }
-}
-
-@Composable
-fun LanguageScreen() {
-    PushedScreen(tr(R.string.language)) {
-        AppLanguage.entries.forEach { language ->
-            item(key = language.code) {
-                PickerTile(languageLabel(language), selected = Settings.language == language) {
-                    Settings.setLanguage(language)
-                }
-            }
-        }
-    }
-}

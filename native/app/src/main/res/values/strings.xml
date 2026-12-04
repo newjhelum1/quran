@@ -514,4 +514,17 @@
     <string name="firstNoteDuaEnglish">If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.</string>
     <string name="firstNoteBegin">Begin</string>
     <string name="reportMistake">Report a mistake</string>
+    <string name="countdownRamadan">Ramadan begins in</string>
+    <string name="countdownEidUlFitr">Eid ul-Fitr in</string>
+    <string name="countdownEidUlAdha">Eid ul-Adha in</string>
+    <string name="greetRamadan">Ramadan Mubarak</string>
+    <string name="greetEid">Eid Mubarak</string>
+    <string name="countdownDays">Days</string>
+    <string name="countdownHours">Hours</string>
+    <string name="countdownMinutes">Min</string>
+    <string name="countdownSeconds">Sec</string>
+    <string name="ourAppsSubtitle">Apps and games by Sazen</string>
+    <string name="splashTagline">Rafeeq: Quran &amp; Prayer Times</string>
+    <string name="splashVersion">Version %1$s</string>
+    <string name="poweredBySazen">Powered by Sazen</string>
 </resources>

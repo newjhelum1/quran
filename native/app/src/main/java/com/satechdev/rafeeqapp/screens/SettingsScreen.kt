@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.LocalThemeReveal
+import androidx.compose.runtime.rememberCoroutineScope
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.ui.pressable
 
@@ -39,6 +41,8 @@ private const val PLAY_STORE = "https://play.google.com/store/apps/details?id=co
 private const val FEEDBACK_FORM = "https://forms.gle/cDLne2RtGvfmqrJn9"
 private const val REPOSITORY = "https://github.com/teamsazen/Rafeeq"
 private const val REPORT_ISSUE = "https://github.com/teamsazen/Rafeeq/issues/new"
+private const val PRIVACY = "https://rafeeq.teamsazen.com/privacy"
+private const val TERMS = "https://rafeeq.teamsazen.com/terms"
 
 private class Row(val icon: Glyph, val title: String, val subtitle: String?, val onClick: () -> Unit)
 
@@ -47,19 +51,21 @@ private class Row(val icon: Glyph, val title: String, val subtitle: String?, val
 fun SettingsScreen(onBack: () -> Unit) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val switchTheme = LocalThemeReveal.current
 
     val sections = listOf(
         tr(R.string.general) to listOf(
-            Row(Glyph.Translate, tr(R.string.language), languageLabel(Settings.language)) { Analytics.event("settings_language_screen_opened"); nav.push(Route.Language) },
+            Row(Glyph.Translate, tr(R.string.language), languageLabel(Settings.language)) { Analytics.event("settings_language_screen_opened"); showLanguageSheet(scope) },
             Row(Glyph.Explore, tr(R.string.location), locationLabel()) { Analytics.event("settings_location_screen_opened"); nav.push(Route.Location) },
-            Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); nav.push(Route.Theme) },
+            Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
         ),
         tr(R.string.settingsSectionPrayer) to listOf(
             Row(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) },
-            Row(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); nav.push(Route.JuristicMethod) },
-            Row(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); nav.push(Route.HighLatitudeRule) },
-            Row(Glyph.Calendar, tr(R.string.hijriCorrection), tr(Settings.hijriCorrection.label)) { Analytics.event("settings_hijri_correction_screen_opened"); nav.push(Route.HijriCorrection) },
-            Row(Glyph.Schedule, tr(R.string.timeFormat), tr(Settings.timeFormat.label)) { nav.push(Route.TimeFormat) },
+            Row(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) },
+            Row(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) },
+            Row(Glyph.Calendar, tr(R.string.hijriCorrection), tr(Settings.hijriCorrection.label)) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
+            Row(Glyph.Schedule, tr(R.string.timeFormat), tr(Settings.timeFormat.label)) { showTimeFormatSheet(scope) },
             Row(Glyph.AccessTime, tr(R.string.prayerTimes), locationLabel()) { nav.push(Route.PrayerTimes) },
             Row(Glyph.Notifications, tr(R.string.notification), tr(R.string.settingsNotificationSubtitle)) { nav.push(Route.NotificationSettings) },
         ),
@@ -74,10 +80,10 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.Code, tr(R.string.contribute), tr(R.string.contributeSubtitle)) { context.open(REPOSITORY) },
         ),
         tr(R.string.settingsSectionAppInfo) to listOf(
-            Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle), onClick = { nav.push(Route.Legal(LegalDocument.Privacy)) }),
-            Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle), onClick = { nav.push(Route.Legal(LegalDocument.Terms)) }),
+            Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle), onClick = { Analytics.event("settings_privacy_opened"); context.open(PRIVACY) }),
+            Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle), onClick = { Analytics.event("settings_terms_opened"); context.open(TERMS) }),
             Row(Glyph.Description, tr(R.string.licenses), tr(R.string.licensesSubtitle), onClick = { nav.push(Route.Licences) }),
-            Row(Glyph.Info, tr(R.string.about), tr(R.string.aboutSubtitle)) { nav.push(Route.About) },
+            Row(Glyph.Apps, tr(R.string.settingsSectionOtherApps), tr(R.string.ourAppsSubtitle)) { Analytics.event("settings_other_apps_opened"); showOtherAppsSheet() },
             Row(Glyph.Tag, tr(R.string.version), "${tr(R.string.versionSubtitle)}  •  ${BuildConfig.VERSION_NAME}", onClick = { nav.push(Route.Version) }),
         ),
     )
