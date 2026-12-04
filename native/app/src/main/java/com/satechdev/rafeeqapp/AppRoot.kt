@@ -45,6 +45,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.satechdev.rafeeqapp.screens.Splash
+import com.satechdev.rafeeqapp.screens.SearchOverlay
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -155,7 +156,8 @@ sealed interface Route {
     data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
     data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
-    data object Namaz : Route { override val key = "namaz" }
+    // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
+    data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
     data object Licences : Route { override val key = "licences" }
     data class LicenceDetail(val index: Int) : Route { override val key = "licence-$index" }
     data object DeveloperPanel : Route { override val key = "developer" }
@@ -397,7 +399,7 @@ fun AppRoot() {
                                         Route.AyahFocus -> AyahFocusScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
                                         is Route.AsmaList -> AsmaListScreen(route.nabi)
-                                        Route.Namaz -> NamazScreen()
+                                        is Route.Namaz -> NamazScreen(route.tab)
                                         Route.Licences -> LicencesScreen()
                                         is Route.LicenceDetail -> LicenceDetailScreen(route.index)
                                         Route.DeveloperPanel -> DeveloperPanelScreen()
@@ -452,6 +454,7 @@ fun AppRoot() {
             MiniPlayerSlot(PlayerPlace.Elsewhere, Modifier.align(Alignment.BottomCenter).sheetBlur(), overlay = true, show = !ownSlot)
 
             FirstLaunchNote(onHome = top == Route.Shell)
+            SearchOverlay()
             SheetHost()
 
             // The launch splash, once per start of the app (not on rotation).

@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.audio.QuranAudio
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.satechdev.rafeeqapp.StatusBar
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.runtime.DisposableEffect
@@ -166,6 +168,7 @@ fun HomeScreen() {
     SideEffect { StatusBar.night = nightBar }
     DisposableEffect(Unit) { onDispose { StatusBar.night = false } }
 
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(p.background)) {
         AppBar(
             tr(R.string.appTitle),
@@ -261,6 +264,14 @@ fun HomeScreen() {
                 SharingCard()
             }
         }
+    }
+    // Search everything: above the bottom bar (and the mini player when it shows).
+    SearchFab(
+        Modifier
+            .align(if (language.rtl) Alignment.BottomStart else Alignment.BottomEnd)
+            .navigationBarsPadding()
+            .padding(end = 16.dp, start = 16.dp, bottom = if (QuranAudio.state.isVisible) 156.dp else 84.dp),
+    )
     }
 }
 
@@ -397,7 +408,7 @@ private fun ExploreGrid() {
     val nav = LocalNavigator.current
     val items = listOfNotNull(
         ExploreItem(tr(R.string.quran), Glyph.QuranSolid) { nav.tab = 1 },
-        ExploreItem(tr(R.string.dailyPrayerLabel), Glyph.MenuBookRounded) { nav.push(Route.Namaz) },
+        ExploreItem(tr(R.string.dailyPrayerLabel), Glyph.MenuBookRounded) { nav.push(Route.Namaz()) },
         ExploreItem(tr(R.string.qibla), Glyph.KaabaSolid) { nav.tab = 2 },
         ExploreItem(tr(R.string.homeCalendar), Glyph.IslamicCalendar) { nav.push(Route.HijriCalendar) },
         ExploreItem(tr(R.string.homeAllahsNames), Glyph.AllahSolid) { nav.push(Route.AsmaList(nabi = false)) },
