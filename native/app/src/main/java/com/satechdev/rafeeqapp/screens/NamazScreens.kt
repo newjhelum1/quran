@@ -150,7 +150,7 @@ private fun breakdown(prayer: NamazPrayer): List<RakatPart> = when (prayer.id) {
     else -> listOfNotNull(prayer.sunnah.takeIf { it > 0 }?.let { RakatPart("sunnah", it) }, prayer.fard.takeIf { it > 0 }?.let { RakatPart("fard", it) })
 }
 
-/** Text in the app's language: Jameel Noori in Urdu with its taller lines. */
+/** Text in the app's language: Nastaliq in Urdu with its taller lines. */
 @Composable
 private fun local(size: TextUnit, color: androidx.compose.ui.graphics.Color, weight: FontWeight = FontWeight.Normal, urduHeight: Float = 1.5f, englishHeight: Float = 1.3f) =
     if (Settings.language.rtl) style(size, color, weight, family = AppFonts.urdu, lineHeight = urduHeight)

@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.em
 
 // ---------- Text ----------
 
-/** The UI font for the app's language: GoogleSans, or Jameel Noori Nastaleeq in Urdu. */
+/** The UI font for the app's language: GoogleSans, or Noto Nastaliq Urdu in Urdu. */
 val LocalUiFont = staticCompositionLocalOf<FontFamily> { error("No UI font") }
 
 val uiFont: FontFamily
