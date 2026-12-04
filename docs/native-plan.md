@@ -28,7 +28,7 @@ matches it. The native app lives in `native/`, next to it.
   its data. That is how migration gets tested.
 - Colours only from `Palette` (light and dark), ported from `SettingsPalette`
   and the bottom bar. Every screen must look right in both.
-- Fonts are the Flutter app's: GoogleSans, Jameel Noori Nastaleeq (Urdu),
+- Fonts are the Flutter app's: GoogleSans, Noto Nastaliq Urdu (Urdu; Jameel Noori until Dec 2026),
   PDMS Saleem Quran, AlQuran Neo (16 line, not committed) and Surah Names.
 - Icons are the same glyphs as in Flutter: Material Icons, Cupertino Icons and
   Flutter Islamic Icons are drawn from their own fonts by code point. All
@@ -36,7 +36,7 @@ matches it. The native app lives in `native/`, next to it.
   Licences.
 - Strings come from `lib/l10n/app_en.arb` and `app_ur.arb` into
   `values/strings.xml` and `values-ur/strings.xml`. Urdu is right to left
-  in Jameel Noori Nastaleeq.
+  in Noto Nastaliq Urdu.
 - Arabic text styles never get letter spacing (it breaks ligatures such as لا).
 
 ## Data the native app must keep
@@ -164,7 +164,7 @@ Checked on a Samsung S21 (Android 15), installed over the Flutter debug
 build: theme, language and location carried over; theme and language
 changes save in the Flutter format with every other field kept; the theme
 reveal, page slide, sliding bottom bar indicator and picker check animate;
-Urdu lays out right to left in Jameel Noori Nastaleeq.
+Urdu lays out right to left in Nastaliq.
 
 Build and install: `cd native && ./gradlew :app:assembleDebug`, then
 `adb install -r app/build/outputs/apk/debug/app-debug.apk`.
@@ -175,7 +175,7 @@ Left for later phases:
   gradient only. Compose has no backdrop blur before Android 12.
 - The icon fonts are cut to the glyphs used (1.9 MB to 18 KB), and Google
   Sans to its Latin scripts (2 MB to 116 KB), by `scripts/subset_fonts.py`;
-  run it after adding a `Glyph`. Jameel Noori stays whole (Urdu needs
+  run it after adding a `Glyph`. Noto Nastaliq Urdu replaced Jameel Noori (7 MB) in Dec 2026, see scripts/build_urdu_font.py (Urdu needed
   nearly all of it). Release APK: 12.8 MB.
 - `strings.xml` is generated: after changing `lib/l10n/*.arb`, run
   `python3 scripts/arb_to_android_strings.py`. Native-only strings live in
