@@ -84,11 +84,11 @@ private const val TASHREEQ = "اللّٰهُ أَكْبَرُ اللّٰهُ أ�
 
 /** The Namaz section: daily prayers, Janaza, Eid ul-Fitr and Eid ul-Adha. */
 @Composable
-fun NamazScreen() {
+fun NamazScreen(tab: Int = 0) {
     val nav = LocalNavigator.current
     val p = palette
     val urdu = Settings.language.rtl
-    val pager = rememberPagerState { 4 }
+    val pager = rememberPagerState(initialPage = tab.coerceIn(0, 3)) { 4 }
     val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(p.background)) {
         AppBar(if (urdu) "نماز" else "Namaz", onBack = nav::pop)
