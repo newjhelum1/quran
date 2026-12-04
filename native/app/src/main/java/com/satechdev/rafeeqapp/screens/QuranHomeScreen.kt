@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
 import com.satechdev.rafeeqapp.data.audio.PlaybackScope
 import androidx.compose.animation.scaleOut
@@ -196,7 +198,8 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
     val x by animateDpAsState(with(density) { lefts[selected].toDp() }, motion, label = "tab-x")
     val w by animateDpAsState(with(density) { widths[selected].toDp() }, motion, label = "tab-w")
     Box(Modifier.fillMaxWidth().height(48.dp)) {
-        Row(Modifier.fillMaxHeight().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Scrolls sideways when the labels are wider than the screen (Namaz has four).
+        Row(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             labels.forEachIndexed { index, label ->
                 val color by animateColorAsState(if (index == selected) p.title else p.subtitle, tween(150), label = "tab-color")
                 Box(

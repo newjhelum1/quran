@@ -118,7 +118,7 @@ object NamazStore {
 }
 
 @Composable
-private fun rememberNamaz(): Boolean {
+internal fun rememberNamaz(): Boolean {
     val context = LocalContext.current
     var ready by remember { mutableStateOf(NamazStore.prayers != null && NamazStore.wudu != null) }
     LaunchedEffect(Unit) {
@@ -152,7 +152,7 @@ private fun breakdown(prayer: NamazPrayer): List<RakatPart> = when (prayer.id) {
 
 /** Text in the app's language: Nastaliq in Urdu with its taller lines. */
 @Composable
-private fun local(size: TextUnit, color: androidx.compose.ui.graphics.Color, weight: FontWeight = FontWeight.Normal, urduHeight: Float = 1.5f, englishHeight: Float = 1.3f) =
+internal fun local(size: TextUnit, color: androidx.compose.ui.graphics.Color, weight: FontWeight = FontWeight.Normal, urduHeight: Float = 1.5f, englishHeight: Float = 1.3f) =
     if (Settings.language.rtl) style(size, color, weight, family = AppFonts.urdu, lineHeight = urduHeight)
     else style(size, color, weight, family = AppFonts.sans, lineHeight = englishHeight)
 
@@ -180,7 +180,7 @@ private fun StaggeredList(title: String, content: LazyListScope.() -> Unit) {
 
 /** Rises a little and fades in, [index] steps after the screen opens; only the first screenful waits. */
 @Composable
-private fun Modifier.riseIn(index: Int): Modifier {
+internal fun Modifier.riseIn(index: Int): Modifier {
     val still = reducedMotion()
     val t = remember { Animatable(if (still || index > 8) 1f else 0f) }
     LaunchedEffect(Unit) {
@@ -195,31 +195,9 @@ private fun Modifier.riseIn(index: Int): Modifier {
     }
 }
 
-/** The five daily prayers and their rak'at (namaz_prayer_screen.dart). */
-@Composable
-fun NamazScreen() {
-    val nav = LocalNavigator.current
-    val p = palette
-    val urdu = Settings.language.rtl
-    StaggeredList(if (urdu) "نماز" else "Namaz") {
-        item(key = "guide") {
-            LinkCard(
-                if (urdu) "مکمل نماز گائیڈ" else "Complete Namaz Guide",
-                if (urdu) "وضو، اذکار، دعائیں اور نماز کا طریقہ" else "Wudu, recitations, duas and prayer method",
-                Modifier.riseIn(0),
-            ) { nav.push(Route.NamazGuide) }
-        }
-        val prayers = NamazStore.prayers.orEmpty()
-        if (prayers.isEmpty()) {
-            item { Txt(if (urdu) "نماز کی معلومات لوڈ نہیں ہو سکیں" else "Prayer guide is unavailable", local(14.sp, p.subtitle), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(16.dp)) }
-        }
-        itemsIndexed(prayers, key = { _, it -> it.id }) { i, prayer -> PrayerTile(prayer, Modifier.riseIn(i + 1)) }
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PrayerTile(prayer: NamazPrayer, modifier: Modifier) {
+internal fun PrayerTile(prayer: NamazPrayer, modifier: Modifier) {
     val p = palette
     val urdu = Settings.language.rtl
     val parts = breakdown(prayer)
@@ -240,7 +218,7 @@ private fun PrayerTile(prayer: NamazPrayer, modifier: Modifier) {
 
 /** A highlighted card that opens another guide. */
 @Composable
-private fun LinkCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun LinkCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = palette
     val urdu = Settings.language.rtl
     Row(
@@ -353,7 +331,7 @@ fun WuduScreen() {
  * Wudu puts the explanation before the Arabic, as Flutter does.
  */
 @Composable
-private fun StepCard(
+internal fun StepCard(
     title: String,
     repeat: Int?,
     arabic: String?,
