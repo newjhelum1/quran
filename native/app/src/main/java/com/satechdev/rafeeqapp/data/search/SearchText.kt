@@ -53,6 +53,41 @@ object SearchText {
         return out.toString()
     }
 
+    /**
+     * Transliteration as compared: letters only, each run of a letter once,
+     * so "Wa qaalat", "wa'qa lat" and "waqalat" are all "waqalat".
+     */
+    fun translitKey(text: String, map: MutableList<Int>? = null): String {
+        val out = StringBuilder(text.length)
+        for ((i, raw) in text.withIndex()) {
+            val c = raw.lowercaseChar()
+            if (c !in 'a'..'z') continue
+            if (out.isNotEmpty() && out.last() == c) continue
+            out.append(c)
+            map?.add(i)
+        }
+        return out.toString()
+    }
+
+    /** Where [key] (a [translitKey]) occurs in the transliteration [original]. */
+    fun translitRanges(original: String, key: String, limit: Int = 6): List<IntRange> {
+        if (key.isEmpty()) return emptyList()
+        val map = mutableListOf<Int>()
+        val folded = translitKey(original, map)
+        val found = mutableListOf<IntRange>()
+        var from = 0
+        while (found.size < limit) {
+            val at = folded.indexOf(key, from)
+            if (at < 0) break
+            var end = map[at + key.length - 1]
+            // Take in the rest of a doubled letter ("aa").
+            while (end + 1 < original.length && original[end + 1].lowercaseChar() == original[end].lowercaseChar()) end++
+            found += map[at]..end
+            from = at + key.length
+        }
+        return found
+    }
+
     fun hasArabic(text: String) = text.any { it in '؀'..'ۿ' || it in 'ݐ'..'ݿ' }
 
     /**
@@ -97,7 +132,19 @@ object Fuzzy {
         return (words + core + joined).filter { it.isNotEmpty() }.distinct()
     }
 
+    /**
+     * How well [query] matches [texts]. A query of several words also
+     * matches when every word matches on its own ("namaz janaza").
+     */
     fun score(query: String, vararg texts: String): Int {
+        val whole = scoreWhole(query, *texts)
+        val words = query.trim().split(Regex("\\s+")).filter { searchKey(it).isNotEmpty() }
+        if (words.size < 2) return whole
+        val each = words.map { scoreWhole(it, *texts) }
+        return if (each.all { it >= 64 }) maxOf(whole, each.min()) else whole
+    }
+
+    private fun scoreWhole(query: String, vararg texts: String): Int {
         val q = searchKey(query)
         if (q.isEmpty()) return 0
         var best = 0

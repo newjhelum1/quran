@@ -139,9 +139,9 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Settings", "ترتیبات"), Both("Tab", "ٹیب"), Glyph.Settings, "settings options preferences ترتیبات") { tab(3) },
     // Explore
     AppEntry(Both("Namaz", "نماز"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah salat prayer rakat rakaat نماز") { push(Route.Namaz(0)) },
-    AppEntry(Both("Janaza", "جنازہ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "janaza janazah funeral dua mayyit جنازہ میت") { push(Route.Namaz(1)) },
-    AppEntry(Both("Eid ul-Fitr", "عید الفطر"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "eid ul fitr choti eid sadqa fitr عید الفطر") { push(Route.Namaz(2)) },
-    AppEntry(Both("Eid ul-Adha", "عید الاضحیٰ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "eid ul adha bakra eid qurbani tashreeq عید الاضحی قربانی") { push(Route.Namaz(3)) },
+    AppEntry(Both("Janaza", "جنازہ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah janaza janazah funeral dua mayyit نماز جنازہ میت") { push(Route.Namaz(1)) },
+    AppEntry(Both("Eid ul-Fitr", "عید الفطر"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah eid ul fitr choti eid sadqa fitr نماز عید الفطر") { push(Route.Namaz(2)) },
+    AppEntry(Both("Eid ul-Adha", "عید الاضحیٰ"), Both("Namaz", "نماز"), Glyph.MenuBookRounded, "namaz salah eid ul adha bakra eid qurbani tashreeq نماز عید الاضحی قربانی") { push(Route.Namaz(3)) },
     AppEntry(Both("Complete Namaz Guide", "مکمل نماز گائیڈ"), Both("Namaz", "نماز"), Glyph.MenuBook, "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { push(Route.NamazGuide) },
     AppEntry(Both("Wudu", "وضو"), Both("Namaz", "نماز"), Glyph.MenuBook, "wudu wuzu ablution وضو") { push(Route.Wudu) },
     AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month کیلنڈر ہجری") { push(Route.HijriCalendar) },
@@ -606,7 +606,7 @@ private fun HitRow(hit: Hit, query: String, quran: QuranText?, texts: QuranSearc
                 "${if (urdu) SurahNames.urdu[surah.number] else surah.englishName} ${localNumber(surah.number)}:${localNumber(ayah.numberInSurah)}",
                 ayah.text,
                 if (hit.field == QuranSearch.Field.Arabic) query else "",
-                other?.let { it to (shownField == QuranSearch.Field.Urdu) },
+                other?.let { Translation(it, rtl = shownField == QuranSearch.Field.Urdu, transliteration = shownField == QuranSearch.Field.Transliteration) },
                 query,
             ) { go.push(Route.QuranReader(surah = surah.number, ayah = ayah.numberInSurah)) }
         }
@@ -640,8 +640,10 @@ private fun PrayerRow(kind: PrayerKind, go: SearchGo) {
 }
 
 /** An ayah: where it is, its Arabic (match highlighted), and a translation (match highlighted). */
+private class Translation(val text: String, val rtl: Boolean, val transliteration: Boolean)
+
 @Composable
-private fun VerseCard(where: String, arabic: String, arabicQuery: String, translation: Pair<String, Boolean>?, query: String = "", onClick: () -> Unit) {
+private fun VerseCard(where: String, arabic: String, arabicQuery: String, translation: Translation?, query: String = "", onClick: () -> Unit) {
     val p = palette
     val mark = SpanStyle(color = p.accent, background = p.accent.copy(alpha = .16f), fontWeight = FontWeight.Bold)
     Card(onClick) {
@@ -654,10 +656,12 @@ private fun VerseCard(where: String, arabic: String, arabicQuery: String, transl
                 maxLines = 3,
             )
             if (translation != null) {
-                val (text, rtl) = translation
+                val text = translation.text
+                val rtl = translation.rtl
                 Spacer(Modifier.height(6.dp))
                 BasicTextLine(
-                    marked(text, SearchText.fold(query), mark),
+                    if (translation.transliteration) marked(text, SearchText.translitRanges(text, SearchText.translitKey(query)), mark)
+                    else marked(text, SearchText.fold(query), mark),
                     (if (rtl) style(16.sp, p.subtitle, family = AppFonts.urdu, lineHeight = 1.9f, align = TextAlign.Right) else style(14.sp, p.subtitle, family = AppFonts.sans, lineHeight = 1.4f))
                         .copy(textDirection = if (rtl) TextDirection.Rtl else TextDirection.Ltr),
                     maxLines = 4,
@@ -672,9 +676,17 @@ private fun BasicTextLine(text: AnnotatedString, textStyle: androidx.compose.ui.
     androidx.compose.foundation.text.BasicText(text, Modifier.fillMaxWidth(), textStyle, maxLines = maxLines, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
 }
 
-/** [text] with every match of the folded [query] highlighted. */
+/** [text] with every match of the folded [query] highlighted: the phrase, or else each of its words. */
 private fun marked(text: String, query: String, mark: SpanStyle): AnnotatedString {
-    val ranges = if (query.isBlank()) emptyList() else SearchText.ranges(text, query)
+    if (query.isBlank()) return AnnotatedString(text)
+    val phrase = SearchText.ranges(text, query)
+    val ranges = phrase.ifEmpty {
+        query.split(' ').filter { it.length >= 2 }.flatMap { SearchText.ranges(text, it) }.sortedBy { it.first }
+    }
+    return marked(text, ranges, mark)
+}
+
+private fun marked(text: String, ranges: List<IntRange>, mark: SpanStyle): AnnotatedString {
     if (ranges.isEmpty()) return AnnotatedString(text)
     return buildAnnotatedString {
         var at = 0

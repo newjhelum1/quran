@@ -65,12 +65,30 @@ private class TextCacheDb(context: Context) : SQLiteOpenHelper(
 
 /**
  * Translations and transliterations, as lib/data/repo/quran_api_repo.dart:
- * memory, then the SQLite cache, then the network (only once per surah, juz
- * or edition).
+ * the copies that ship in the app first, then memory, then the SQLite cache,
+ * then the network (only once per surah, juz or edition).
  */
 object Editions {
     private const val BASE = "https://api.alquran.cloud/v1"
     const val TOTAL_AYAHS = 6236
+
+    /**
+     * Editions that ship in the app (assets/search, one ayah a line, also used
+     * by the app-wide search): they open offline and at once, with no download.
+     */
+    val BUNDLED = setOf("en.asad", "ur.jalandhry", "en.transliteration")
+    private val bundle = ConcurrentHashMap<String, List<String>>()
+
+    /** The lines of a bundled edition by ayah (0 to 6235), or null if [edition] is not bundled. */
+    suspend fun bundled(context: Context, edition: String): List<String>? {
+        if (edition !in BUNDLED) return null
+        bundle[edition]?.let { return it }
+        return withContext(Dispatchers.IO) {
+            runCatching {
+                context.assets.open("search/$edition.txt").bufferedReader().readLines().filter { it.isNotEmpty() }
+            }.getOrNull()?.takeIf { it.size == TOTAL_AYAHS }?.also { bundle[edition] = it }
+        }
+    }
 
     @Volatile private var db: TextCacheDb? = null
     private val memory = ConcurrentHashMap<String, Map<Int, String>>()
@@ -86,6 +104,11 @@ object Editions {
     private suspend fun scope(context: Context, type: String, number: Int, edition: String): Map<Int, String> {
         val key = "$type/$number/$edition"
         memory[key]?.let { return it }
+        bundled(context, edition)?.let { lines ->
+            val quran = QuranStore.get(context)
+            val ayahs = if (type == "juz") quran.juz(number) else quran.surah(number).ayahs
+            return ayahs.associate { it.number to lines[it.number - 1] }.also { memory[key] = it }
+        }
         return withContext(Dispatchers.IO) {
             val cached = read(context, "edition_id = ? AND fetch_type = ? AND fetch_number = ?", arrayOf(edition, type, number.toString()))
             val result = cached.ifEmpty {
@@ -99,6 +122,7 @@ object Editions {
     /** Every ayah of [edition]; downloads it whole once and caches it per surah. */
     suspend fun full(context: Context, edition: String): Map<Int, String> = withContext(Dispatchers.IO) {
         memory["full/$edition"]?.let { return@withContext it }
+        bundled(context, edition)?.let { lines -> return@withContext lines.withIndex().associate { (i, t) -> i + 1 to t }.also { memory["full/$edition"] = it } }
         val count = db(context).readableDatabase.rawQuery(
             "SELECT COUNT(*) FROM ${TextCacheDb.TABLE} WHERE edition_id = ?", arrayOf(edition),
         ).use { if (it.moveToFirst()) it.getInt(0) else 0 }

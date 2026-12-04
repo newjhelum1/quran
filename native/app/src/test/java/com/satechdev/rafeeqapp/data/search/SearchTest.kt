@@ -62,4 +62,28 @@ class SearchTest {
         assertEquals(listOf(1), QuranSearch.find(texts, "alhamdu").first { it.field == QuranSearch.Field.Transliteration }.ayahs)
         assertTrue(QuranSearch.find(texts, "go").isEmpty())
     }
+
+    @Test
+    fun everyWordOfASeveralWordQuery() {
+        assertTrue(matches("namaz janaza", "Janaza", "namaz salah janaza funeral"))
+        assertTrue(matches("eid namaz", "Eid ul-Fitr", "namaz salah eid ul fitr"))
+        assertTrue(!matches("namaz theme", "Janaza", "namaz salah janaza funeral"))
+    }
+
+    @Test
+    fun transliterationIgnoresSpacesApostrophesAndDoubles() {
+        for (written in listOf("Wa qaalat", "wa'qa lat", "Waqaalat", "wa qa lat")) assertEquals(written, "waqalat", SearchText.translitKey(written))
+        val texts = QuranSearch.Texts(
+            mapOf(
+                QuranSearch.Field.Arabic to listOf("x", "y"),
+                QuranSearch.Field.English to listOf("a", "b"),
+                QuranSearch.Field.Urdu to listOf("ا", "ب"),
+                QuranSearch.Field.Transliteration to listOf("Bismillaahir Rahmaanir Raheem", "Wa qaalatil Yahoodu"),
+            ),
+        )
+        assertEquals(listOf(1), QuranSearch.find(texts, "waqalat").first { it.field == QuranSearch.Field.Transliteration }.ayahs)
+        val line = "Wa qaalatil Yahoodu"
+        val r = SearchText.translitRanges(line, SearchText.translitKey("waqalat")).single()
+        assertEquals("Wa qaalat", line.substring(r.first, r.last + 1))
+    }
 }

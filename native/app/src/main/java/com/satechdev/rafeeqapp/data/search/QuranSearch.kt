@@ -1,6 +1,7 @@
 package com.satechdev.rafeeqapp.data.search
 
 import android.content.Context
+import com.satechdev.rafeeqapp.data.quran.Editions
 import com.satechdev.rafeeqapp.data.quran.QuranText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -17,7 +18,9 @@ object QuranSearch {
 
     /** Every text by ayah (0 to 6235), as written and folded. */
     class Texts(val original: Map<Field, List<String>>) {
-        val folded: Map<Field, Array<String>> = original.mapValues { (_, lines) -> Array(lines.size) { SearchText.fold(lines[it]) } }
+        val folded: Map<Field, Array<String>> = original.mapValues { (field, lines) ->
+            Array(lines.size) { if (field == Field.Transliteration) SearchText.translitKey(lines[it]) else SearchText.fold(lines[it]) }
+        }
     }
 
     /** Ayahs whose [field] holds the query: the first few in Quran order, and how many in all. */
@@ -30,7 +33,8 @@ object QuranSearch {
     suspend fun load(context: Context, quran: QuranText) = lock.withLock {
         if (texts != null) return@withLock
         texts = withContext(Dispatchers.Default) {
-            fun asset(name: String) = context.assets.open("search/$name.txt").bufferedReader().readLines().filter { it.isNotEmpty() }
+            // The same copies the reader uses (Editions.BUNDLED), read once.
+            suspend fun asset(name: String) = Editions.bundled(context, name).orEmpty()
             Texts(
                 mapOf(
                     Field.Arabic to quran.ayahs.map { it.text },
@@ -54,15 +58,25 @@ object QuranSearch {
         val fields = if (arabic) listOf(Field.Arabic, Field.Urdu) else listOf(Field.English, Field.Transliteration)
         return fields.mapNotNull { field ->
             val lines = texts.folded[field] ?: return@mapNotNull null
-            val hits = ArrayList<Int>()
-            var total = 0
-            for (i in lines.indices) {
-                if (lines[i].contains(q)) {
-                    total++
-                    if (hits.size < keep) hits += i
+            // Transliteration ignores spaces, apostrophes and doubled letters.
+            val key = if (field == Field.Transliteration) SearchText.translitKey(query) else q
+            if (key.length < 3 && !arabic) return@mapNotNull null
+            fun scan(test: (String) -> Boolean): Found? {
+                val hits = ArrayList<Int>()
+                var total = 0
+                for (i in lines.indices) {
+                    if (test(lines[i])) {
+                        total++
+                        if (hits.size < keep) hits += i
+                    }
                 }
+                return if (total == 0) null else Found(field, hits, total)
             }
-            if (total == 0) null else Found(field, hits, total)
+            // The phrase as typed; failing that, ayahs holding every word.
+            scan { it.contains(key) } ?: run {
+                val words = q.split(' ').filter { it.length >= (if (arabic) 2 else 3) }
+                if (field == Field.Transliteration || words.size < 2) null else scan { line -> words.all { line.contains(it) } }
+            }
         }
     }
 }
