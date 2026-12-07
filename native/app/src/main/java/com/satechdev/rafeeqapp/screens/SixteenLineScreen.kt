@@ -1,8 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
-import androidx.compose.foundation.pager.PagerSnapDistance
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +57,7 @@ import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.localNumber
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
+import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlin.math.hypot
 
@@ -136,6 +135,10 @@ fun SixteenLineScreen() {
 @Composable
 private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: Int, onPageChanged: (Int) -> Unit) {
     val pager = rememberPagerState(initialPage = (initialPage - 1).coerceIn(0, quran.pageCount - 1)) { quran.pageCount }
+    val p = palette
+    val still = reducedMotion()
+    val fling = rememberMushafFling(pager, still)
+    var touchHeight by remember { mutableFloatStateOf(.5f) }
     var highlight by remember { mutableStateOf<Pair<Int, Int>?>(null) }
     LaunchedEffect(SixteenLineJump.to) {
         val jump = SixteenLineJump.to ?: return@LaunchedEffect
@@ -145,7 +148,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
         onPageChanged(jump.page)
     }
     LaunchedEffect(pager) {
-        snapshotFlow { pager.currentPage }.collect { index ->
+        snapshotFlow { pager.settledPage }.collect { index ->
             if (highlight?.first != index + 1) highlight = null
             onPageChanged(index + 1)
         }
@@ -170,7 +173,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var fingers by remember { mutableStateOf(0) }
     val zoomed = scale > 1f
-    LaunchedEffect(pager.currentPage) { scale = 1f; offset = Offset.Zero }
+    LaunchedEffect(pager.settledPage) { scale = 1f; offset = Offset.Zero }
 
     fun clamp(o: Offset, s: Float) = Offset(
         o.x.coerceIn(viewport.width * (1 - s), 0f),
@@ -180,6 +183,7 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
     Box(
         Modifier
             .fillMaxSize()
+            .clipToBounds()
             .onSizeChanged { viewport = it }
             .pointerInput(Unit) {
                 awaitPointerEventScope {
@@ -187,18 +191,26 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                     var startScale = 1f
                     var startFocal = Offset.Zero
                     var startOffset = Offset.Zero
+                    var transforming = false
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         val down = event.changes.filter { it.pressed }
+                        if (down.size == 1 && !transforming && viewport.height > 0) {
+                            touchHeight = (down[0].position.y / viewport.height).coerceIn(0f, 1f)
+                        }
+                        if (down.isEmpty()) transforming = false
                         if (down.size != fingers) {
                             fingers = down.size
                             if (down.size >= 2) {
+                                transforming = true
+                                event.changes.forEach { it.consume() }
                                 startSpan = hypot(down[0].position.x - down[1].position.x, down[0].position.y - down[1].position.y)
                                 startFocal = (down[0].position + down[1].position) / 2f
                                 startScale = scale
                                 startOffset = offset
                             }
                             if (down.size < 2 && scale < 1.05f) { scale = 1f; offset = Offset.Zero }
+                            if (transforming) event.changes.forEach { it.consume() }
                             continue
                         }
                         if (down.size >= 2 && startSpan > 0f) {
@@ -214,6 +226,8 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                             val change = down[0]
                             offset = clamp(offset + (change.position - change.previousPosition), scale)
                             change.consume()
+                        } else if (transforming) {
+                            event.changes.forEach { it.consume() }
                         }
                     }
                 }
@@ -226,18 +240,15 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                 beyondViewportPageCount = 1,
                 userScrollEnabled = fingers < 2 && !zoomed,
                 key = { it },
-                // A short, slow swipe still turns the page: past a fifth of it, never more than one page.
-                flingBehavior = PagerDefaults.flingBehavior(
-                    state = pager,
-                    pagerSnapDistance = PagerSnapDistance.atMost(1),
-                    snapPositionalThreshold = .18f,
-                ),
+                flingBehavior = fling,
             ) { index ->
                 val appDirection = if (Settings.language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr
                 CompositionLocalProvider(LocalLayoutDirection provides appDirection) {
                     val current = index == pager.currentPage
                     Box(
-                        Modifier.fillMaxSize().clipToBounds().graphicsLayer {
+                        Modifier.fillMaxSize()
+                            .then(if (still || zoomed) Modifier else Modifier.mushafPageTurn(pager, index, p.background, p.dark) { touchHeight })
+                            .clipToBounds().graphicsLayer {
                             if (current && zoomed) {
                                 transformOrigin = TransformOrigin(0f, 0f)
                                 scaleX = scale
@@ -247,7 +258,9 @@ private fun SwipeReader(quran: SixteenLineQuran, text: QuranText, initialPage: I
                             }
                         },
                     ) {
-                        SixteenLinePage(quran, index + 1, surahNames, englishNames, highlight?.takeIf { it.first == index + 1 }?.second, playing, onAyahTap)
+                        SixteenLinePage(quran, index + 1, surahNames, englishNames, highlight?.takeIf { it.first == index + 1 }?.second, playing) { key ->
+                            if (index == pager.settledPage && !pager.isScrollInProgress && fingers < 2) onAyahTap(key)
+                        }
                     }
                 }
             }
