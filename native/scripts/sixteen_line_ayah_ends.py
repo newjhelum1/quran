@@ -10,11 +10,13 @@ following ayah, and prints the ends as Kotlin for SixteenLine.kt.
 Run from the repo root.
 """
 import difflib
+import os
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app', 'src', 'main', 'assets')
 import json
 import re
 
-d = json.load(open('assets/quran_16_line.json'))
-q = json.load(open('assets/quran.json'))['data']['surahs']
+d = json.load(open(ASSETS + '/quran_16_line.json'))
+q = json.load(open(ASSETS + '/quran.json'))['data']['surahs']
 
 
 def letters(w):

@@ -30,11 +30,8 @@
 .commandcode/
 
 # QuranWBW's IndoPak font: Rafeeq has permission to use it, not to share it
-/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+/native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
 
-# Social post plan (local only)
-/LINKEDIN-POSTS.md
-/marketing/
 
 # The Firebase config for release builds is project-specific; each developer adds their own.
 /native/app/src/release/google-services.json

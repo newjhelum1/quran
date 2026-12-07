@@ -2,7 +2,7 @@ name: Android release build
 
 # Builds the signed Play release of the native app (native/), saves it to
 # Google Play as a draft on the production track (with the notes from
-# docs/release/<versionName>-whats-new.md), and keeps the AAB, APK and R8
+# native/release-notes/<versionName>-whats-new.md), and keeps the AAB, APK and R8
 # mapping as an artifact until the draft is saved. Rolling the draft out in
 # Play Console stays manual. If the Play upload fails, the artifact is kept.
 #
@@ -122,8 +122,8 @@ jobs:
           mkdir -p native/app/src/release
           printf '%s' "$GOOGLE_SERVICES_JSON" > native/app/src/release/google-services.json
 
-          printf '%s%s%s%s' "$FONT_1" "$FONT_2" "$FONT_3" "$FONT_4" | base64 --decode | xz --decompress > assets/fonts/AlQuranNeo5x3-Arabic.ttf
-          echo "$FONT_SHA256  assets/fonts/AlQuranNeo5x3-Arabic.ttf" | sha256sum --check --quiet
+          printf '%s%s%s%s' "$FONT_1" "$FONT_2" "$FONT_3" "$FONT_4" | base64 --decode | xz --decompress > native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+          echo "$FONT_SHA256  native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf" | sha256sum --check --quiet
 
       - name: Build
         if: steps.version.outputs.build == 'true'
@@ -171,7 +171,7 @@ jobs:
         if: steps.version.outputs.build == 'true' && (github.event_name == 'push' || inputs.play)
         shell: bash
         run: |
-          notes="docs/release/${{ steps.version.outputs.name }}-whats-new.md"
+          notes="native/release-notes/${{ steps.version.outputs.name }}-whats-new.md"
           mkdir -p dist/whatsnew
           if [[ -f "$notes" ]]; then
             for lang in en-US ur; do
@@ -211,4 +211,4 @@ jobs:
 
       - name: Remove the signing key and font from the runner
         if: always()
-        run: rm -rf "$HOME/Muzamil" assets/fonts/AlQuranNeo5x3-Arabic.ttf native/app/src/release/google-services.json
+        run: rm -rf "$HOME/Muzamil" native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf native/app/src/release/google-services.json

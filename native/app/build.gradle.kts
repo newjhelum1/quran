@@ -88,10 +88,6 @@ android {
         )
     }
 
-    // The Flutter app's assets (Quran text, fonts, legal pages…), used where they
-    // are rather than copied. The azan is in res/raw for notifications instead.
-    sourceSets["main"].assets.directories.add("../../assets")
-
     // The app has English and Urdu; libraries ship no other languages. The
     // azan, the PNG logo, the SVG wordmark, Google Sans (cut to Latin) and the
     // other apps' icons (from Google Play) have native forms in res.
@@ -117,7 +113,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    // Quran recitation, in the background and on the lock screen (docs/native-plan.md).
+    // Quran recitation, in the background and on the lock screen .
     implementation("androidx.media3:media3-exoplayer:1.11.1")
     implementation("androidx.media3:media3-session:1.11.1")
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))

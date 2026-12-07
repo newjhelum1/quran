@@ -9,7 +9,7 @@ import java.io.File
 
 /** Checks the Bismillah handling against every surah in assets/quran.json. */
 class QuranTextTest {
-    private val surahs = JSONObject(File("../../assets/quran.json").readText()).getJSONObject("data").getJSONArray("surahs")
+    private val surahs = JSONObject(File("src/main/assets/quran.json").readText()).getJSONObject("data").getJSONArray("surahs")
 
     private fun ayah(surah: Int, index: Int): Ayah {
         val a = surahs.getJSONObject(surah - 1).getJSONArray("ayahs").getJSONObject(index)

@@ -28,7 +28,7 @@ assets/fonts/SurahNameV2.ttf: it draws "surah001" to "surah114" as the
 calligraphic name of that surah.
 
 Usage:
-  python3 scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT [OUT_JSON]
+  python3 native/scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT [OUT_JSON]
 
 Output shape (kept compact because it ships in the app):
   {
@@ -58,6 +58,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "app/src/main/assets"
 
 
 def clean(word: str) -> str:
@@ -95,7 +96,7 @@ def main() -> None:
     if len(sys.argv) < 4:
         sys.exit(__doc__)
     layout_db, words_db, wbw_txt = sys.argv[1], sys.argv[2], sys.argv[3]
-    out = Path(sys.argv[4]) if len(sys.argv) > 4 else ROOT / "assets/quran_16_line.json"
+    out = Path(sys.argv[4]) if len(sys.argv) > 4 else ASSETS / "quran_16_line.json"
 
     ids, qul = [], []
     word_ayah = {}
@@ -113,7 +114,7 @@ def main() -> None:
     used = set()
 
     # Juz boundaries come from the quran.json the app already ships.
-    quran = json.loads((ROOT / "assets/quran.json").read_text())
+    quran = json.loads((ASSETS / "quran.json").read_text())
     ayah_juz = {}
     # Rukus too: the ayah that closes each one, with the ruku's number in
     # its surah and how many ayahs it holds. The mushaf marks it with ع in

@@ -9,7 +9,7 @@ import java.io.File
 
 /** The 16 line mushaf's word to ayah index and ruku rings, over the whole Quran. */
 class SixteenLineIndexTest {
-    private val quran = SixteenLineQuran.parse(File("../../assets/quran_16_line.json").readText())
+    private val quran = SixteenLineQuran.parse(File("src/main/assets/quran_16_line.json").readText())
 
     @Test
     fun everyAyahEndsOnAPage() {
@@ -46,7 +46,7 @@ class SixteenLineIndexTest {
 /** The reader's IndoPak text, built from the 16 line mushaf. */
 class IndoPakTextTest {
     private val text = com.satechdev.rafeeqapp.data.quran.IndoPakText.build(
-        SixteenLineQuran.parse(File("../../assets/quran_16_line.json").readText()),
+        SixteenLineQuran.parse(File("src/main/assets/quran_16_line.json").readText()),
     )
 
     @Test

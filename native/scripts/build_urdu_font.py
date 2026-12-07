@@ -14,12 +14,13 @@ Usage:
   pip install fonttools
   curl -L -o NotoNastaliqUrdu-VF.ttf \
     "https://github.com/google/fonts/raw/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
-  python3 scripts/build_urdu_font.py NotoNastaliqUrdu-VF.ttf
+  python3 native/scripts/build_urdu_font.py NotoNastaliqUrdu-VF.ttf
 
 The font is under the SIL Open Font License 1.1 (no reserved font name), which
 allows this modified copy; it is credited in native/app/src/main/res/raw/licenses.json.
 """
 import sys
+import os
 
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -27,7 +28,7 @@ from fontTools.varLib import instancer
 SCALE = 0.72
 ASCENT_EM = 1.15
 DESCENT_EM = 0.45
-OUT = "assets/fonts/NotoNastaliqUrdu.ttf"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "fonts", "NotoNastaliqUrdu.ttf")
 
 
 def main(source: str) -> None:

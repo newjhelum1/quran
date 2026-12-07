@@ -77,5 +77,5 @@ mkdirSync(join(OUT, 'qibla'), { recursive: true });
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', QIBLA, '-vf', 'scale=720:900', '-an', '-c:v', 'libx264', '-crf', '24', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', join(OUT, 'qibla/qibla-720.mp4')]);
 await webp(join(LINKEDIN_DIR, 'qibla-video/cover-frame.png'), 720, join(OUT, 'qibla/poster.webp'));
 
-await sharp('../assets/logo.png').resize(128).png().toFile(join(OUT, 'logo.png'));
+await sharp('../native/app/src/main/assets/logo.png').resize(128).png().toFile(join(OUT, 'logo.png'));
 console.log('images written to', OUT);
