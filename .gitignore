@@ -38,3 +38,5 @@
 
 # The Firebase config for release builds is project-specific; each developer adds their own.
 /native/app/src/release/google-services.json
+# Local secrets written by `elevenlabs onboard`
+/.env
