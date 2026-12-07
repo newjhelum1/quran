@@ -202,9 +202,9 @@ private fun Colon(alpha: Float) {
     Txt(":", style(26.sp, ink.copy(alpha = alpha)), Modifier.padding(top = 2.dp))
 }
 
-/** A hanging lantern (fanoos) drawn on a 44 x 110 grid. */
+/** A hanging lantern (fanoos) drawn on a 44 x 110 grid; the Ramadan splash hangs one too. */
 @Composable
-private fun Lantern(modifier: Modifier, glow: Float) {
+internal fun Lantern(modifier: Modifier, glow: Float) {
     Canvas(modifier) {
         val k = size.width / 44f
         scale(k, k, pivot = Offset.Zero) {

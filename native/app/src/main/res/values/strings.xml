@@ -526,5 +526,6 @@
     <string name="ourAppsSubtitle">Apps and games by Sazen</string>
     <string name="splashTagline">Rafeeq: Quran &amp; Prayer Times</string>
     <string name="splashVersion">Version %1$s</string>
+    <string name="ramadanBadge">RAMADAN 2027</string>
     <string name="poweredBySazen">Powered by Sazen</string>
 </resources>
