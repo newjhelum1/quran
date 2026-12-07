@@ -34,8 +34,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Above the Flutter app's last release (1.2.23+52); 53 and 54 were 2.0.0.
-        versionCode = 55
-        versionName = "2.0.1"
+        versionCode = 56
+        versionName = "2.0.2"
         manifestPlaceholders["appName"] = "Rafeeq"
     }
 
