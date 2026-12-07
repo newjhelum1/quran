@@ -12,4 +12,5 @@
     <!-- Behind the icon's calligraphy: the same green as the foreground's own
          square, so the launch and exit animations show no other colour. -->
     <color name="ic_launcher_background">#033736</color>
+    <color name="ic_launcher_ramadan_background">#122247</color>
 </resources>

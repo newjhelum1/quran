@@ -16,9 +16,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
+    <!-- Ramadan 2027 icon (store/icons/ramadan-2027.html). After Eid ul-Fitr, set it back to @mipmap/ic_launcher. -->
     <application
         android:allowBackup="true"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_launcher_ramadan"
         android:label="${appName}"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
