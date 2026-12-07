@@ -1,5 +1,0 @@
-Revision 2: user rejected pale colors and synthetic CSS phone frames.
-Use built-in imagegen to create realistic photographic phone compositions.
-Strong emerald, saffron, and terracotta alternatives. Absolutely no notch or
-punch-hole camera. Compose fresh post-fix Samsung UI onto each display.
-Headlines, brand and supporting copy typeset separately for precise control.
