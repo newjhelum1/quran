@@ -30,7 +30,9 @@ and ask. That saves your time and ours.
 
 ## Building the app
 
-The Android app is in [`android/`](android) (Kotlin, Jetpack Compose).
+The Android app is in [`android/`](android) (Kotlin, Jetpack Compose). The
+iOS app is in [`ios/`](ios) (Swift, SwiftUI) and is being ported from it; it
+uses the Quran text, fonts and sounds in the Android app's assets.
 
 The 16 Line Quran is drawn with QuranWBW's IndoPak font, AlQuran Neo v5.x.
 Rafeeq has their written permission to use it, but not to share it, so it is
@@ -44,6 +46,10 @@ cd android
 ./gradlew installDebug        # build and install on a connected phone
 ./gradlew testDebugUnitTest   # unit tests
 ```
+
+For iOS, open `ios/Rafeeq.xcodeproj` in Xcode (the font above is needed there
+too). The project is made from `ios/project.yml`: after adding or removing files,
+run `xcodegen` in `ios/` ([XcodeGen](https://github.com/yonaskolb/XcodeGen)).
 
 Debug builds need no Firebase config. The landing page
 ([rafeeq.teamsazen.com](https://rafeeq.teamsazen.com)) is in

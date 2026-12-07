@@ -1,0 +1,566 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		055EF4556C31DEA20DEA235D /* quran.json in Resources */ = {isa = PBXBuildFile; fileRef = 02C0E7C360F7F46F0E46DBB7 /* quran.json */; };
+		1328A65074FE39F2E0AE25F6 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 547A60410A03D9C52A4FACCB /* FirebaseRemoteConfig */; };
+		20733782A84E982C6CC6EED2 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = 92939CF2019BE2CDB11E311F /* FirebaseAnalytics */; };
+		207CA13B8E0483C75CA1090A /* PDMSSaleemQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */; };
+		21CA83B79BAF4880F0144582 /* calligraphy.svg in Resources */ = {isa = PBXBuildFile; fileRef = 75A534935FFD7EAC343F4A18 /* calligraphy.svg */; };
+		2738C1994D2F9C2364C14502 /* quran_16_line.json in Resources */ = {isa = PBXBuildFile; fileRef = A3AA78EF5DFBA541AD7F97B6 /* quran_16_line.json */; };
+		617A3E0AB0DB44F72E8B0A90 /* google_sans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E581D1D8AFDA1221766AEDD /* google_sans.ttf */; };
+		677B3BA62064AA28E75144B1 /* AlQuranNeo5x3-Arabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */; };
+		6883B731C98F0B09CF51EB8F /* search in Resources */ = {isa = PBXBuildFile; fileRef = DA14A6DA8B3761DBF496F949 /* search */; };
+		7508720F6AC66F0201FF5A9F /* legal.json in Resources */ = {isa = PBXBuildFile; fileRef = 44E166CF3252ED21EAF76B36 /* legal.json */; };
+		756CC5500A7893A2D9FDE31A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7520BAE4AFE884E26AF2208 /* Theme.swift */; };
+		85121EFEF75CBFC9C3C4290F /* NotoNastaliqUrdu.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */; };
+		A0FBD2AAE58B3260D1F1875E /* RafeeqApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC9E062ABD46CDCA572C6F8B /* RafeeqApp.swift */; };
+		A828DEC545F1907A6F848117 /* logo.png in Resources */ = {isa = PBXBuildFile; fileRef = 27E0D131900FD4C573508AC6 /* logo.png */; };
+		B33F0313E90D1A887BCF8550 /* sounds in Resources */ = {isa = PBXBuildFile; fileRef = C4208BD974B3209513B2F0CB /* sounds */; };
+		BE9297E55EC4DF6ED88E9DB3 /* Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB2023E2121F0294F539C4F4 /* Features.swift */; };
+		BF507570E42BEAF2E2C0A57F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 02EFA89E3126C30F8DA7F005 /* Assets.xcassets */; };
+		C421BF30815D0CF9213E1DCB /* SurahNameV2.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 13EF6D08DFD13AAC8A8F6820 /* SurahNameV2.ttf */; };
+		C894137EE2AE63B34A86A0EE /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 176F81D8E9F7E36C06906A6E /* RootView.swift */; };
+		E52B2C6A7000CB667B743FCB /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = DB360287A60C3BC713412B30 /* FirebaseCrashlytics */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		02C0E7C360F7F46F0E46DBB7 /* quran.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = quran.json; sourceTree = "<group>"; };
+		02EFA89E3126C30F8DA7F005 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		13EF6D08DFD13AAC8A8F6820 /* SurahNameV2.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = SurahNameV2.ttf; sourceTree = "<group>"; };
+		176F81D8E9F7E36C06906A6E /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		27E0D131900FD4C573508AC6 /* logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = logo.png; sourceTree = "<group>"; };
+		44E166CF3252ED21EAF76B36 /* legal.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = legal.json; sourceTree = "<group>"; };
+		5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AlQuranNeo5x3-Arabic.ttf"; sourceTree = "<group>"; };
+		5E581D1D8AFDA1221766AEDD /* google_sans.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = google_sans.ttf; sourceTree = "<group>"; };
+		75A534935FFD7EAC343F4A18 /* calligraphy.svg */ = {isa = PBXFileReference; path = calligraphy.svg; sourceTree = "<group>"; };
+		79F3EF26EB47830121F8556B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NotoNastaliqUrdu.ttf; sourceTree = "<group>"; };
+		A3AA78EF5DFBA541AD7F97B6 /* quran_16_line.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = quran_16_line.json; sourceTree = "<group>"; };
+		A7520BAE4AFE884E26AF2208 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		ADD607ED85A5CE2898815C76 /* Rafeeq.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Rafeeq.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C4208BD974B3209513B2F0CB /* sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = sounds; path = ../android/app/src/main/assets/sounds; sourceTree = SOURCE_ROOT; };
+		CC9E062ABD46CDCA572C6F8B /* RafeeqApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RafeeqApp.swift; sourceTree = "<group>"; };
+		DA14A6DA8B3761DBF496F949 /* search */ = {isa = PBXFileReference; lastKnownFileType = folder; name = search; path = ../android/app/src/main/assets/search; sourceTree = SOURCE_ROOT; };
+		DB2023E2121F0294F539C4F4 /* Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
+		FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PDMSSaleemQuran.ttf; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		50D8E0853599085A63E0EB3A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				20733782A84E982C6CC6EED2 /* FirebaseAnalytics in Frameworks */,
+				E52B2C6A7000CB667B743FCB /* FirebaseCrashlytics in Frameworks */,
+				1328A65074FE39F2E0AE25F6 /* FirebaseRemoteConfig in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0FAAA2C628C51DD5EBC3A968 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				DB2023E2121F0294F539C4F4 /* Features.swift */,
+				CC9E062ABD46CDCA572C6F8B /* RafeeqApp.swift */,
+				176F81D8E9F7E36C06906A6E /* RootView.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		1F3FEDD78B9314C963013D75 = {
+			isa = PBXGroup;
+			children = (
+				5BF6D3A536AA1840E93583F7 /* Rafeeq */,
+				3E67141A89A55AF9590291EF /* Rafeeq */,
+				D2952666B94059D5C72F9DAC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		3CAB250B28BAA0B4C4F3E5E8 /* main */ = {
+			isa = PBXGroup;
+			children = (
+				6DF5BE34C4985041A658D016 /* assets */,
+				90DF4549A08F7314C5A4E59A /* res */,
+			);
+			path = main;
+			sourceTree = "<group>";
+		};
+		3E67141A89A55AF9590291EF /* Rafeeq */ = {
+			isa = PBXGroup;
+			children = (
+				91FA52F43D61C157C77136CB /* android */,
+			);
+			name = Rafeeq;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		5BF6D3A536AA1840E93583F7 /* Rafeeq */ = {
+			isa = PBXGroup;
+			children = (
+				02EFA89E3126C30F8DA7F005 /* Assets.xcassets */,
+				79F3EF26EB47830121F8556B /* Info.plist */,
+				0FAAA2C628C51DD5EBC3A968 /* App */,
+				7E0E4BE4445CEF4DD7A74725 /* UI */,
+			);
+			path = Rafeeq;
+			sourceTree = "<group>";
+		};
+		6DF5BE34C4985041A658D016 /* assets */ = {
+			isa = PBXGroup;
+			children = (
+				75A534935FFD7EAC343F4A18 /* calligraphy.svg */,
+				44E166CF3252ED21EAF76B36 /* legal.json */,
+				27E0D131900FD4C573508AC6 /* logo.png */,
+				A3AA78EF5DFBA541AD7F97B6 /* quran_16_line.json */,
+				02C0E7C360F7F46F0E46DBB7 /* quran.json */,
+				DA14A6DA8B3761DBF496F949 /* search */,
+				C4208BD974B3209513B2F0CB /* sounds */,
+				D45D9443D5F7F44E1E443B60 /* fonts */,
+			);
+			path = assets;
+			sourceTree = "<group>";
+		};
+		7E0E4BE4445CEF4DD7A74725 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				A7520BAE4AFE884E26AF2208 /* Theme.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		7FBDF32A87859E5198EC7699 /* font */ = {
+			isa = PBXGroup;
+			children = (
+				5E581D1D8AFDA1221766AEDD /* google_sans.ttf */,
+			);
+			path = font;
+			sourceTree = "<group>";
+		};
+		90DF4549A08F7314C5A4E59A /* res */ = {
+			isa = PBXGroup;
+			children = (
+				7FBDF32A87859E5198EC7699 /* font */,
+			);
+			path = res;
+			sourceTree = "<group>";
+		};
+		91FA52F43D61C157C77136CB /* android */ = {
+			isa = PBXGroup;
+			children = (
+				B730B836281E14AA21E54D96 /* app */,
+			);
+			path = android;
+			sourceTree = "<group>";
+		};
+		B730B836281E14AA21E54D96 /* app */ = {
+			isa = PBXGroup;
+			children = (
+				E55B44528856E3C655C79170 /* src */,
+			);
+			path = app;
+			sourceTree = "<group>";
+		};
+		D2952666B94059D5C72F9DAC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ADD607ED85A5CE2898815C76 /* Rafeeq.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D45D9443D5F7F44E1E443B60 /* fonts */ = {
+			isa = PBXGroup;
+			children = (
+				5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */,
+				7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */,
+				FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */,
+				13EF6D08DFD13AAC8A8F6820 /* SurahNameV2.ttf */,
+			);
+			path = fonts;
+			sourceTree = "<group>";
+		};
+		E55B44528856E3C655C79170 /* src */ = {
+			isa = PBXGroup;
+			children = (
+				3CAB250B28BAA0B4C4F3E5E8 /* main */,
+			);
+			path = src;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BE19559DB7AC465A17D174A5 /* Rafeeq */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A57E4C4EF4AFEB977DF75E88 /* Build configuration list for PBXNativeTarget "Rafeeq" */;
+			buildPhases = (
+				F2B67C4EF10F07CF89AAE453 /* Sources */,
+				BD1D9D251B7337D71E3FB93C /* Resources */,
+				50D8E0853599085A63E0EB3A /* Frameworks */,
+				722862DCAE5192C487F1A4BA /* Firebase config (Release) */,
+				2742A5418F6B8C6EB064D5D8 /* Crashlytics symbols (Release) */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Rafeeq;
+			packageProductDependencies = (
+				92939CF2019BE2CDB11E311F /* FirebaseAnalytics */,
+				DB360287A60C3BC713412B30 /* FirebaseCrashlytics */,
+				547A60410A03D9C52A4FACCB /* FirebaseRemoteConfig */,
+			);
+			productName = Rafeeq;
+			productReference = ADD607ED85A5CE2898815C76 /* Rafeeq.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7FB2798E86C78210CADF21C8 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					BE19559DB7AC465A17D174A5 = {
+						DevelopmentTeam = 57F97C6YKT;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 550EBC82E9EEED1192442973 /* Build configuration list for PBXProject "Rafeeq" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1F3FEDD78B9314C963013D75;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				E2474F47E862D378AD8A4AB3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D2952666B94059D5C72F9DAC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BE19559DB7AC465A17D174A5 /* Rafeeq */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BD1D9D251B7337D71E3FB93C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				677B3BA62064AA28E75144B1 /* AlQuranNeo5x3-Arabic.ttf in Resources */,
+				BF507570E42BEAF2E2C0A57F /* Assets.xcassets in Resources */,
+				85121EFEF75CBFC9C3C4290F /* NotoNastaliqUrdu.ttf in Resources */,
+				207CA13B8E0483C75CA1090A /* PDMSSaleemQuran.ttf in Resources */,
+				C421BF30815D0CF9213E1DCB /* SurahNameV2.ttf in Resources */,
+				21CA83B79BAF4880F0144582 /* calligraphy.svg in Resources */,
+				617A3E0AB0DB44F72E8B0A90 /* google_sans.ttf in Resources */,
+				7508720F6AC66F0201FF5A9F /* legal.json in Resources */,
+				A828DEC545F1907A6F848117 /* logo.png in Resources */,
+				055EF4556C31DEA20DEA235D /* quran.json in Resources */,
+				2738C1994D2F9C2364C14502 /* quran_16_line.json in Resources */,
+				6883B731C98F0B09CF51EB8F /* search in Resources */,
+				B33F0313E90D1A887BCF8550 /* sounds in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		2742A5418F6B8C6EB064D5D8 /* Crashlytics symbols (Release) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}",
+				"${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist",
+				"$(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)",
+			);
+			name = "Crashlytics symbols (Release)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CONFIGURATION\" = \"Release\" ] && [ -f \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\" ]; then\n  \"${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run\"\nfi\n";
+		};
+		722862DCAE5192C487F1A4BA /* Firebase config (Release) */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Firebase config (Release)";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "plist=\"$SRCROOT/Rafeeq/Release/GoogleService-Info.plist\"\nif [ \"$CONFIGURATION\" = \"Release\" ] && [ -f \"$plist\" ]; then\n  cp \"$plist\" \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F2B67C4EF10F07CF89AAE453 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE9297E55EC4DF6ED88E9DB3 /* Features.swift in Sources */,
+				A0FBD2AAE58B3260D1F1875E /* RafeeqApp.swift in Sources */,
+				C894137EE2AE63B34A86A0EE /* RootView.swift in Sources */,
+				756CC5500A7893A2D9FDE31A /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		144D7A777BF35E4F8FE573C7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 57F97C6YKT;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.2;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		1E4BB760F03D5E29A74BC967 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = "R-Debug";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Rafeeq/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.satechdev.rafeeqapp.debug;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		6CAB1993680DB5D1A463E03B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = Rafeeq;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Rafeeq/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.satechdev.rafeeqapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F53040646F20462732EF7A87 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 57F97C6YKT;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 2.0.2;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		550EBC82E9EEED1192442973 /* Build configuration list for PBXProject "Rafeeq" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F53040646F20462732EF7A87 /* Debug */,
+				144D7A777BF35E4F8FE573C7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A57E4C4EF4AFEB977DF75E88 /* Build configuration list for PBXNativeTarget "Rafeeq" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1E4BB760F03D5E29A74BC967 /* Debug */,
+				6CAB1993680DB5D1A463E03B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		E2474F47E862D378AD8A4AB3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		547A60410A03D9C52A4FACCB /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E2474F47E862D378AD8A4AB3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
+		92939CF2019BE2CDB11E311F /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E2474F47E862D378AD8A4AB3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		DB360287A60C3BC713412B30 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = E2474F47E862D378AD8A4AB3 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7FB2798E86C78210CADF21C8 /* Project object */;
+}
