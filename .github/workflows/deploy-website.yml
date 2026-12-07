@@ -12,8 +12,8 @@ on:
     branches: [main]
     paths:
       - 'website/**'
-      - 'native/app/src/main/assets/legal.json'
-      - 'native/app/src/main/assets/logo.png'
+      - 'android/app/src/main/assets/legal.json'
+      - 'android/app/src/main/assets/logo.png'
       - '.github/workflows/deploy-website.yml'
   workflow_dispatch:
 

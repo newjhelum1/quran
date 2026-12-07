@@ -30,7 +30,7 @@ and ask. That saves your time and ours.
 
 ## Building the app
 
-The Android app is in [`native/`](native) (Kotlin, Jetpack Compose).
+The Android app is in [`android/`](android) (Kotlin, Jetpack Compose).
 
 The 16 Line Quran is drawn with QuranWBW's IndoPak font, AlQuran Neo v5.x.
 Rafeeq has their written permission to use it, but not to share it, so it is
@@ -39,8 +39,8 @@ only shows correctly with the real one, which you can request from QuranWBW
 (quranwbw@gmail.com) for your own project:
 
 ```bash
-cp native/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
-cd native
+cp android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+cd android
 ./gradlew installDebug        # build and install on a connected phone
 ./gradlew testDebugUnitTest   # unit tests
 ```
@@ -55,7 +55,7 @@ Debug builds need no Firebase config. The landing page
    bookmarks or settings, no new warnings. A pull request that fixes one thing
    and breaks another is not accepted.
 2. **It must be tested by you**, on a real phone or an emulator, before you send it:
-   - `cd native && ./gradlew testDebugUnitTest :app:assembleDebug` passes
+   - `cd android && ./gradlew testDebugUnitTest :app:assembleDebug` passes
    - you used the change in the app yourself
    - every screen you touched looks right in **both light and dark**, and in
      **English and Urdu**

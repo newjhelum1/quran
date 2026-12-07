@@ -13,11 +13,12 @@
 .idea/
 
 # The Flutter app was removed from the tree (it is in git history). Old local
-# checkouts may still hold its folders and untracked secrets, such as
-# android/app/google-services.json and android/fastlane/service_account.json:
-# keep them out of git.
-/android/
-/ios/
+# checkouts may still hold its folders and untracked secrets: keep them out of git.
+/android/app/google-services.json
+/android/fastlane/
+/ios/Runner/
+/ios/Flutter/
+/ios/Pods/
 /lib/
 /test/
 /build/
@@ -30,11 +31,16 @@
 .commandcode/
 
 # QuranWBW's IndoPak font: Rafeeq has permission to use it, not to share it
-/native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+/android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
 
 
 # The Firebase config for release builds is project-specific; each developer adds their own.
-/native/app/src/release/google-services.json
+/android/app/src/release/google-services.json
+/ios/Rafeeq/Release/GoogleService-Info.plist
+
+# Xcode
+xcuserdata/
+DerivedData/
 # Local secrets written by `elevenlabs onboard`
 /.env
 
