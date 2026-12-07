@@ -1,0 +1,160 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq Play Screenshots</title>
+<!--
+  Play Store screenshots for Rafeeq, made the same way as the 99 Names listing: a headline
+  plus a real phone frame (frames/) holding a screenshot taken on a real phone. No people.
+  Pipeline (see README.md in this folder):
+    device/*.png   captures from the phone
+    ready/*.png    the same, status bar cleaned by tool/cleanbar.py
+    composed/*.png ready captures mapped onto the frames by tool/composite.py
+  Render with render.sh → out/*.png. Open index.html#s3 to see one screenshot alone.
+-->
+<style>
+@font-face { font-family: "GSans"; src: url("fonts/GoogleSans.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Nastaleeq"; src: url("fonts/NotoNastaliqUrdu.ttf"); }
+:root {
+  --stone: #F7F4EC; --title: #14201F; --muted: #6F7A77;
+  --teal: #157E7B; --ink: #0A1817; --gold: #D2B46E; --cream: #F6F6F2; --hero-muted: #A7B7B4;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #444; font-family: "GSans", sans-serif; display: flex; flex-wrap: wrap; gap: 40px; padding: 40px; }
+body.one { padding: 0; gap: 0; background: none; }
+body.one .shot:not(.on), body.one .fg:not(.on) { display: none; }
+
+.shot { position: relative; width: 1080px; height: 1920px; overflow: hidden; flex: none; }
+.stone { background: radial-gradient(120% 70% at 50% 100%, #E6E2D2 0%, var(--stone) 60%); color: var(--title); }
+.ink { background: radial-gradient(120% 70% at 70% 100%, #0F3A38 0%, var(--ink) 58%, #071010 100%); color: var(--cream); }
+
+.glow { position: absolute; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(closest-side, rgba(210,180,110,.22), rgba(210,180,110,0)); }
+.stone .glow { background: radial-gradient(closest-side, rgba(21,126,123,.14), rgba(21,126,123,0)); }
+
+.brand { position: absolute; top: 96px; left: 84px; right: 84px; display: flex; align-items: center; gap: 22px; z-index: 5; }
+.brand img { width: 88px; height: 88px; border-radius: 22px; box-shadow: 0 10px 24px -8px rgba(0,0,0,.35); }
+.brand div { display: flex; flex-direction: column; gap: 4px; }
+.brand b { font-weight: 650; font-size: 40px; letter-spacing: -.01em; line-height: 1; }
+.brand small { font-size: 22px; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; }
+.stone .brand small { color: var(--muted); } .ink .brand small { color: var(--hero-muted); }
+
+.hl { position: absolute; left: 80px; right: 60px; top: 250px; z-index: 4; font-weight: 750; font-size: 132px; line-height: .98; letter-spacing: -.04em; }
+.hl span { display: block; }
+.stone .hl .acc { color: var(--teal); }
+.ink .hl .acc { color: var(--gold); }
+.sub { position: absolute; left: 84px; right: 110px; top: 540px; z-index: 4; font-size: 42px; line-height: 1.28; font-weight: 450; }
+.stone .sub { color: var(--muted); } .ink .sub { color: rgba(246,246,242,.72); }
+.sub .ur { font-family: "Nastaleeq"; font-size: 40px; line-height: 1; }
+
+/* the framed phone: a 2:3 composite, bleeding off the bottom of the shot */
+.ph { position: absolute; z-index: 3; width: 1240px; left: -80px; top: 660px; }
+.ph.r { left: -60px; }
+.stone .ph { filter: drop-shadow(0 40px 60px rgba(20,45,40,.22)); }
+.ink .ph { filter: drop-shadow(0 50px 80px rgba(0,0,0,.55)); }
+
+/* Feature graphic 1024x500 */
+.fg { position: relative; width: 1024px; height: 500px; overflow: hidden; flex: none; color: var(--title);
+  background: radial-gradient(80% 120% at 85% 80%, #E6E2D2 0%, var(--stone) 60%); }
+/* Play crops the sides on some cards (about 16:9), so everything sits well inside. */
+.fg .logo { position: absolute; left: 124px; top: 84px; width: 124px; border-radius: 28px; box-shadow: 0 16px 28px -6px rgba(20,45,40,.35); }
+.fg .t1 { position: absolute; left: 272px; top: 96px; font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+.fg .t2 { position: absolute; left: 274px; top: 158px; font-size: 26px; color: var(--muted); font-weight: 500; }
+.fg .t3 { position: absolute; left: 126px; top: 254px; width: 440px; font-size: 28px; line-height: 1.3; color: var(--title); font-weight: 500; }
+.fg .t3 b { color: var(--teal); font-weight: 600; }
+.fg .pill { position: absolute; left: 126px; top: 364px; font-size: 18px; font-weight: 600; letter-spacing: .02em; padding: 11px 22px; border-radius: 99px; border: 2px solid var(--teal); color: var(--teal); }
+.fg .ph { width: 360px; left: 556px; top: 34px; filter: drop-shadow(0 26px 36px rgba(20,45,40,.28)); }
+</style>
+</head>
+<body>
+
+<!-- 1 · Hero: what the app is for -->
+<section class="shot stone" id="s1">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>Your daily</span><span class="acc">companion.</span></h1>
+  <p class="sub">Prayer times, the Quran, Qibla and more for every Muslim, in English and <span class="ur">اردو</span>.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/hero.png" style="width:1500px;left:-130px;top:690px">
+</section>
+
+<!-- 2 · Prayer times -->
+<section class="shot ink" id="s2">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>Every prayer,</span><span class="acc">on time.</span></h1>
+  <p class="sub">Times for your city, with adhan reminders, forbidden times, Suhoor and Iftar.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/prayer.png" style="top:700px">
+</section>
+
+<!-- 3 · Quran -->
+<section class="shot stone" id="s3">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>The complete</span><span class="acc">Quran.</span></h1>
+  <p class="sub">With English or Urdu translation, recited ayah by ayah.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph r" src="composed/quran.png">
+</section>
+
+<!-- 4 · 16 line IndoPak -->
+<section class="shot ink" id="s4">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>16 Line</span><span class="acc">IndoPak Quran.</span></h1>
+  <p class="sub">Just as it's printed at home. Tap any ayah to hear it.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/mushaf.png">
+</section>
+
+<!-- 5 · Qibla -->
+<section class="shot stone" id="s5">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>Find the Qibla,</span><span class="acc">anywhere.</span></h1>
+  <p class="sub">A live compass that tells you when you face the Kaaba.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/qibla.png" style="top:700px">
+</section>
+
+<!-- 6 · Namaz guide -->
+<section class="shot ink" id="s6">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>Learn Salah,</span><span class="acc">step by step.</span></h1>
+  <p class="sub">Every step of Namaz and Wudu, in Arabic with its meaning.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph r" src="composed/namaz.png">
+</section>
+
+<!-- 7 · Search -->
+<section class="shot stone" id="s7">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl"><span>Find anything</span><span class="acc">in seconds.</span></h1>
+  <p class="sub">Prayer times, surahs, ayahs and every feature, in one search.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/search.png" style="top:700px">
+</section>
+
+<!-- 8 · English or Urdu, light or dark -->
+<section class="shot ink" id="s8">
+  <div class="brand"><img src="logo.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+  <h1 class="hl" style="font-size:124px"><span>English or Urdu.</span><span class="acc">Light or dark.</span></h1>
+  <p class="sub">Completely free. No ads.</p>
+  <div class="glow" style="width:1200px;height:1200px;left:-60px;top:760px"></div>
+  <img class="ph" src="composed/modes.png" style="left:-90px;top:640px">
+</section>
+
+<!-- Feature graphic -->
+<section class="fg" id="fg">
+  <img class="logo" src="logo.png">
+  <div class="t1">Rafeeq</div>
+  <div class="t2">Quran &amp; Prayer Times</div>
+  <div class="t3">Prayer times, the Quran and Qibla in <b>English</b> and <b>Urdu</b>.</div>
+  <div class="pill">FREE · NO ADS · OPEN SOURCE</div>
+  <img class="ph" src="composed/fg.png">
+</section>
+
+<script>
+if (location.hash) {
+  document.body.classList.add('one');
+  document.querySelector(location.hash).classList.add('on');
+}
+</script>
+</body>
+</html>

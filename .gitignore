@@ -37,3 +37,8 @@
 /native/app/src/release/google-services.json
 # Local secrets written by `elevenlabs onboard`
 /.env
+
+# Store listing renders; the finished set is copied to store/playstore/
+/store/listing/out/
+/store/listing/ready/
+/store/listing/composed/
