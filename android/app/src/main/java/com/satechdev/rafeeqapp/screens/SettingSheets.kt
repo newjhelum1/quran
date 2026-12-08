@@ -154,20 +154,22 @@ private fun <T> ColumnScope.Options(
 
 // ---------- Our other apps and games ----------
 
-private class OtherApp(val name: String, @param:DrawableRes val icon: Int, val pkg: String, val waitsForRemoteConfig: Boolean = false)
+/** One of the team's apps: its name, a line on what it is for (English, Urdu), icon and package. */
+class OtherApp(val name: String, val tagline: String, val taglineUr: String, @param:DrawableRes val icon: Int, val pkg: String) {
+    val playUrl get() = "https://play.google.com/store/apps/details?id=$pkg"
+}
 
-/** The team's live apps and games on Google Play (developer "Sazen"). */
-private val otherApps = listOf(
-    // Listed once Remote Config wedding_app_live is true (it is still in review).
-    OtherApp("Wedding Invitation Card Maker", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free", waitsForRemoteConfig = true),
-    OtherApp("Exit Rush", R.drawable.other_app_exit_rush, "com.sazen.exit.rush"),
-    OtherApp("Quran Urdu Audio", R.drawable.other_app_quran_urdu_audio, "com.sazen.urdu.audio.quran.transcribed.shamshad.ali.khan"),
-    OtherApp("Budget AI", R.drawable.other_app_budget_ai, "com.budgetai.android"),
-    OtherApp("Bg Remover & Photo Enhancer", R.drawable.other_app_bg_remover, "com.sazen.bg.remover"),
-    OtherApp("99 Names", R.drawable.other_app_asmaul_husna, "com.muzamil.asmaulhusna"),
-    OtherApp("SalahLog", R.drawable.other_app_salah_log, "com.track_prayer"),
-    OtherApp("Quran Khatam Tracker", R.drawable.other_app_quran_khatam_tracker, "com.quran.khatam.tracker"),
-    OtherApp("FM Crafts", R.drawable.other_app_fm_crafts, "com.fmcrafts.fmcrafts"),
+/** The team's live apps and games on Google Play (developer "Sazen"), as its page orders them. */
+val otherApps = listOf(
+    OtherApp("Exit Rush", "A calm arrow puzzle. Tap them out in order", "تیر صحیح ترتیب سے نکالیں، ایک پرسکون پزل", R.drawable.other_app_exit_rush, "com.sazen.exit.rush"),
+    OtherApp("Wedding Invitation Card Maker", "Beautiful wedding cards, ready to share", "خوبصورت شادی کارڈ، شیئر کرنے کے لیے تیار", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free"),
+    OtherApp("Quran Urdu Audio", "The Quran's Urdu translation, word by word", "قرآن کا اردو ترجمہ، لفظ بہ لفظ", R.drawable.other_app_quran_urdu_audio, "com.sazen.urdu.audio.quran.transcribed.shamshad.ali.khan"),
+    OtherApp("Budget AI", "Track your spending and budgets with AI", "اپنے خرچ اور بجٹ کا آسان حساب", R.drawable.other_app_budget_ai, "com.budgetai.android"),
+    OtherApp("Bg Remover & Photo Enhancer", "Remove backgrounds and sharpen photos", "تصویر کا پس منظر ہٹائیں اور اسے نکھاریں", R.drawable.other_app_bg_remover, "com.sazen.bg.remover"),
+    OtherApp("Quran Khatam Tracker", "Plan and keep track of your khatam", "قرآن ختم کا منصوبہ اور ریکارڈ", R.drawable.other_app_quran_khatam_tracker, "com.quran.khatam.tracker"),
+    OtherApp("FM Crafts", "Handmade crochet gifts", "ہاتھ سے بنے کروشیا کے تحفے", R.drawable.other_app_fm_crafts, "com.fmcrafts.fmcrafts"),
+    OtherApp("99 Names", "The 99 names of Allah, with their meanings", "اللہ کے 99 نام، معانی کے ساتھ", R.drawable.other_app_asmaul_husna, "com.muzamil.asmaulhusna"),
+    OtherApp("SalahLog", "Keep a record of your daily salah", "روزانہ نماز کا ریکارڈ رکھیں", R.drawable.other_app_salah_log, "com.track_prayer"),
 )
 
 const val SAZEN_WEBSITE = "https://teamsazen.com"
@@ -176,7 +178,7 @@ fun showOtherAppsSheet() = Sheets.show {
     val context = LocalContext.current
     val p = palette
     val error = tr(R.string.aboutLinkOpenError)
-    val apps = otherApps.filter { !it.waitsForRemoteConfig || Features.weddingAppLive }
+    val apps = otherApps
     Reveal(60) {
         Image(painterResource(R.drawable.other_app_sazen), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
     }
@@ -190,7 +192,7 @@ fun showOtherAppsSheet() = Sheets.show {
             apps.forEachIndexed { i, app ->
                 AppRow(app.name, tr(R.string.otherAppsSubtitle), app.icon) {
                     Analytics.event("other_app_opened", "app" to app.pkg)
-                    context.openLink("https://play.google.com/store/apps/details?id=${app.pkg}", error)
+                    context.openLink(app.playUrl, error)
                 }
                 if (i != apps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
             }

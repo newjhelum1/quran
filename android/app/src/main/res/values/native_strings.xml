@@ -56,4 +56,5 @@
     <string name="feedbackTypeOther">Something else</string>
     <string name="versionEarlier">Earlier versions</string>
     <string name="openInStore">Open in Google Play</string>
+    <string name="moreFromSazen">More from Sazen</string>
 </resources>

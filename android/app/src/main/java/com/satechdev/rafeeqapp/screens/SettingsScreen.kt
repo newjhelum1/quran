@@ -1,5 +1,16 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.Txt
+import com.satechdev.rafeeqapp.ui.style
 import com.satechdev.rafeeqapp.LocalThemeReveal
 import androidx.compose.runtime.rememberCoroutineScope
 import com.satechdev.rafeeqapp.data.Analytics
@@ -82,7 +93,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle)) { Analytics.event("settings_privacy_opened"); context.open(Links.PRIVACY) },
             Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle)) { Analytics.event("settings_terms_opened"); context.open(Links.TERMS) },
             Row(Glyph.Description, tr(R.string.licenses), tr(R.string.licensesSubtitle)) { nav.push(Route.Licences) },
-            Row(Glyph.Public, tr(R.string.website), tr(R.string.websiteSubtitle)) { Analytics.event("settings_website_opened"); context.open(SAZEN_WEBSITE) },
+            Row(Glyph.Public, tr(R.string.website), tr(R.string.websiteSubtitle), mark = R.drawable.brand_sazen) { Analytics.event("settings_website_opened"); context.open(SAZEN_WEBSITE) },
             Row(Glyph.Tag, tr(R.string.version), "${tr(R.string.versionSubtitle)}  •  ${BuildConfig.VERSION_NAME}") { nav.push(Route.Version) },
         ),
     )
@@ -109,6 +120,47 @@ fun SettingsScreen(onBack: () -> Unit) {
                         SettingsCard(row.icon, row.title, row.subtitle, mark = row.mark, onClick = row.onClick)
                     }
                 }
+            }
+            item(key = "more-apps") {
+                Spacer(Modifier.height(24.dp))
+                SectionTitle(tr(R.string.moreFromSazen))
+                Spacer(Modifier.height(12.dp))
+                MoreApps()
+            }
+        }
+    }
+}
+
+/**
+ * The team's other apps at the end of Settings: each one's icon, name and a line on what it
+ * is for, so a glance tells what each is. A tap opens it on Google Play.
+ */
+@Composable
+private fun MoreApps() {
+    val context = LocalContext.current
+    val p = palette
+    val rtl = Settings.language.rtl
+    val error = tr(R.string.aboutLinkOpenError)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card)) {
+        otherApps.forEachIndexed { i, app ->
+            if (i > 0) Box(Modifier.padding(start = 76.dp, end = 12.dp).fillMaxWidth().height(1.dp).background(p.divider))
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().pressable({ Analytics.event("other_app_opened", "app" to app.pkg); context.openLink(app.playUrl, error) })
+                    .padding(horizontal = 12.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(app.icon), null,
+                    Modifier.size(52.dp).clip(RoundedCornerShape(13.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Txt(app.name, style(15.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
+                    Spacer(Modifier.height(3.dp))
+                    Txt(if (rtl) app.taglineUr else app.tagline, style(13.sp, p.subtitle, lineHeight = if (rtl) 1.6f else 1.3f), maxLines = 2)
+                }
+                Spacer(Modifier.width(8.dp))
+                AppIcon(Glyph.ChevronRight, p.subtitle, 20.dp, Modifier.graphicsLayer { scaleX = if (rtl) -1f else 1f })
             }
         }
     }

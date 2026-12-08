@@ -30,9 +30,6 @@ object Features {
     /** Remote Config key: JSON for the Home countdown to Ramadan and the Eids (data/Countdown.kt). */
     const val HOME_COUNTDOWN = "home_countdown"
 
-    /** Remote Config key: true lists the Wedding Invitation Card Maker app, once it is live on Play. */
-    const val WEDDING_APP_LIVE = "wedding_app_live"
-
     private const val PREFS = "features"
 
     /** Show the Prophet's ﷺ 99 names. On by default; set false in the console to hide them. */
@@ -41,32 +38,26 @@ object Features {
     /** The countdown's settings; empty means every default (all on). */
     var homeCountdown by mutableStateOf(""); private set
 
-    /** Show the Wedding Invitation app in "Our other apps" (hidden until it is live). */
-    var weddingAppLive by mutableStateOf(false); private set
-
     fun init(context: Context) {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val debug = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
         asmaUnNabi = debug || prefs.getBoolean(ASMA_UN_NABI, true)
         homeCountdown = prefs.getString(HOME_COUNTDOWN, "") ?: ""
-        weddingAppLive = prefs.getBoolean(WEDDING_APP_LIVE, false)
         if (debug || FirebaseApp.getApps(app).isEmpty()) return
 
         // Nothing here may ever stop the app: any failure keeps the last value.
         runCatching {
             val config = FirebaseRemoteConfig.getInstance()
             config.setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = 3600 })
-            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to true, HOME_COUNTDOWN to "", WEDDING_APP_LIVE to false))
+            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to true, HOME_COUNTDOWN to ""))
             fun apply() {
                 runCatching {
                     val on = config.getBoolean(ASMA_UN_NABI)
                     val countdown = config.getString(HOME_COUNTDOWN)
-                    val wedding = config.getBoolean(WEDDING_APP_LIVE)
                     asmaUnNabi = on
                     homeCountdown = countdown
-                    weddingAppLive = wedding
-                    prefs.edit().putBoolean(ASMA_UN_NABI, on).putString(HOME_COUNTDOWN, countdown).putBoolean(WEDDING_APP_LIVE, wedding).apply()
+                    prefs.edit().putBoolean(ASMA_UN_NABI, on).putString(HOME_COUNTDOWN, countdown).apply()
                 }
             }
             // Only a successful fetch changes anything; offline, the stored value stays.
@@ -74,7 +65,7 @@ object Features {
             // Changes made in the console reach open apps without a restart.
             config.addOnConfigUpdateListener(object : ConfigUpdateListener {
                 override fun onUpdate(update: ConfigUpdate) {
-                    if (update.updatedKeys.any { it == ASMA_UN_NABI || it == HOME_COUNTDOWN || it == WEDDING_APP_LIVE }) config.activate().addOnSuccessListener { apply() }
+                    if (update.updatedKeys.any { it == ASMA_UN_NABI || it == HOME_COUNTDOWN }) config.activate().addOnSuccessListener { apply() }
                 }
                 override fun onError(error: FirebaseRemoteConfigException) = Unit
             })

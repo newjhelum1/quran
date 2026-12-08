@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sazen's S (Sazen/brand/svg/sazen-s-black.svg), tinted where it is drawn. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="620"
+    android:viewportHeight="620">
+    <group android:translateX="310" android:translateY="310">
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M118.95 -300H-75A187.5 187.5 0 0 0 -75 75H75A37.5 37.5 0 0 1 75 150H-170.55A32.25 32.25 0 0 0 -170.55 214.5H-80.25A10.5 10.5 0 0 1 -80.25 235.5H-118.95A32.25 32.25 0 0 0 -118.95 300H75A187.5 187.5 0 0 0 75 -75H-75A37.5 37.5 0 0 1 -75 -150H170.55A32.25 32.25 0 0 0 170.55 -214.5H80.25A10.5 10.5 0 0 1 80.25 -235.5H118.95A32.25 32.25 0 0 0 118.95 -300Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M204.45 -300.00H230.25A32.25 32.25 0 0 1 230.25 -235.50H204.45A32.25 32.25 0 0 1 204.45 -300.00Z" />
+        <path
+            android:fillColor="#FF000000"
+            android:pathData="M-230.25 235.50H-204.45A32.25 32.25 0 0 1 -204.45 300.00H-230.25A32.25 32.25 0 0 1 -230.25 235.50Z" />
+    </group>
+</vector>
