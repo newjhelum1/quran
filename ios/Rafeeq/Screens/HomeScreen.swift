@@ -229,14 +229,12 @@ private struct PrayerDayCard: View {
             if sky.stars { Stars(ink: .white) }
             VStack(alignment: .leading, spacing: 0) {
                 // The next prayer's time is in the row below; the top keeps to the countdown.
-                // On the trailing side, clear of the sun's high noon on the leading side.
-                VStack(alignment: .trailing, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     Txt(tr("timeUntilPrayer", nextPrayer), 13, ink.opacity(0.85), .medium, lines: 1)
                         .id(nextPrayer)
                         .transition(.opacity)
                     Txt(countdown, 28, ink, .semibold, lines: 1, tracking: 1, tabular: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal, 14)
                 .animation(Motion.easeOut(Motion.page), value: nextPrayer)
                 SunPath(count: prayers.count, position: position, ink: ink, sky: sky.top)
