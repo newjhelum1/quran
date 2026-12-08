@@ -16,7 +16,6 @@ private struct FirstLaunchNote: ViewModifier {
     @State private var visible = false
     @State private var height: CGFloat = 640
     @Environment(\.palette) private var p
-    @Environment(\.openURL) private var openURL
 
     func body(content: Content) -> some View {
         content
@@ -26,16 +25,7 @@ private struct FirstLaunchNote: ViewModifier {
                 if !Task.isCancelled { visible = true }
             }
             .sheet(isPresented: $visible) {
-                NoteContent(
-                    onHeight: { height = $0 },
-                    begin: close,
-                    report: {
-                        close()
-                        openURL(URL(string: Links.reportMistake)!) { opened in
-                            if !opened { Toast.show(Links.reportEmail) }
-                        }
-                    }
-                )
+                NoteContent(onHeight: { height = $0 }, begin: close)
                 .presentationDetents([.height(height)])
                 .presentationBackground(p.background)
                 .interactiveDismissDisabled()
@@ -52,7 +42,6 @@ private struct FirstLaunchNote: ViewModifier {
 private struct NoteContent: View {
     let onHeight: (CGFloat) -> Void
     let begin: () -> Void
-    let report: () -> Void
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
 
@@ -91,7 +80,6 @@ private struct NoteContent: View {
                 .padding(.top, 16)
                 .reveal(0.32)
                 Pill(label: tr("firstNoteBegin"), filled: true, action: begin).padding(.top, 24).reveal(0.4)
-                Pill(label: tr("reportMistake"), filled: false, icon: .mail, action: report).padding(.top, 10).reveal(0.46)
             }
             .padding(.horizontal, 24)
             .frame(maxWidth: 560)

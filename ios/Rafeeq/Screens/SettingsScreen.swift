@@ -45,6 +45,11 @@ struct SettingsScreen: View {
             ("settingsSectionSupport", [
                 Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackSubtitle")) { open(Links.feedback) },
                 Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(Links.website) },
+                Row(id: "reportMistake", icon: .mail, subtitle: tr("reportMistakeSubtitle")) {
+                    openURL(URL(string: Links.reportMistake)!) { opened in
+                        if !opened { Toast.show(Links.reportEmail) }
+                    }
+                },
                 Row(id: "reportIssue", icon: .bugReport, subtitle: tr("reportIssueSubtitle")) { open(Links.reportIssue) },
                 Row(id: "contribute", icon: .code, subtitle: tr("contributeSubtitle")) { open(Links.repository) },
             ]),

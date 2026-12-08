@@ -31,8 +31,10 @@ def escape(s):
 
 # Strings only the iOS app has, added over the Android ones.
 IOS_ONLY = {
-    "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times"},
-    "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات"},
+    "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times",
+           "reportMistakeSubtitle": "Something wrong in the Quran, a translation or the times? Email us"},
+    "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
+           "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں"},
 }
 
 for folder, lang in (("values", "en"), ("values-ur", "ur")):

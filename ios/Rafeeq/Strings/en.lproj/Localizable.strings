@@ -371,6 +371,7 @@
 "reportIssue" = "Report an issue";
 "reportIssueSubtitle" = "Found a bug? Let us know on GitHub";
 "reportMistake" = "Report a mistake";
+"reportMistakeSubtitle" = "Something wrong in the Quran, a translation or the times? Email us";
 "reset" = "Reset";
 "resetSettingsMessage" = "This will reset all Quran view settings including font sizes, theme, translation edition, and reciter to their default values. This action cannot be undone.";
 "resetSettingsTitle" = "Reset Settings?";
