@@ -206,10 +206,9 @@ private struct TodayDates: View {
     }
 }
 
-/// The day's prayers on the photo for the time of day: the time left until the next one at
-/// the top, and all five along a line at the bottom, the one in its time marked, the line
-/// filled up to now. Each text sits on a soft fade of the opposite shade, so it reads on
-/// light photos and dark ones alike.
+/// The day's prayers on a sky drawn for the time of day, no photo: the time left until the
+/// next prayer at the top, then the sun's path across the day with the five prayers on it,
+/// the sun (or the moon, below the horizon) where now is, and the five names and times.
 private struct PrayerDayCard: View {
     let nextPrayer: String
     let nextTime: String
@@ -220,104 +219,198 @@ private struct PrayerDayCard: View {
     let action: () -> Void
 
     @Environment(\.palette) private var p
-    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        let topInk = scene.lightTop ? Color.white : Color(hex: 0x14292D)
-        let topVeil = scene.lightTop ? Color.black : Color.white
-        let ink = scene.lightBottom ? Color.white : Color(hex: 0x14292D)
-        let veil = scene.lightBottom ? Color.black : Color.white
+        let sky = DaySky(scene)
+        let ink = sky.ink
         ZStack(alignment: .topLeading) {
-            (p.dark ? Color(hex: 0x193438) : Color(hex: 0xC8EDF7))
-            PrayerSceneArt(scene: scene)
-            LinearGradient(stops: [.init(color: topVeil.opacity(0.42), location: 0), .init(color: .clear, location: 0.5)], startPoint: .top, endPoint: .bottom)
-            LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: veil.opacity(0.62), location: 1)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [sky.top, sky.bottom], startPoint: .top, endPoint: .bottom)
+            if sky.stars { Stars(ink: .white) }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Txt(tr("timeUntilPrayer", nextPrayer), 14, topInk.opacity(0.9), .medium, lines: 1)
+                        Txt(tr("timeUntilPrayer", nextPrayer), 14, ink.opacity(0.85), .medium, lines: 1)
                             .id(nextPrayer)
                             .transition(.opacity)
-                        Txt(countdown, 32, topInk, .semibold, lines: 1, tracking: 1, tabular: true)
+                        Txt(countdown, 32, ink, .semibold, lines: 1, tracking: 1, tabular: true)
                     }
                     Spacer(minLength: 0)
-                    Txt(nextTime, 15, topInk, .semibold, lines: 1, tabular: true)
+                    Txt(nextTime, 15, ink, .semibold, lines: 1, tabular: true)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(topInk.opacity(0.16), in: Capsule())
+                        .background(ink.opacity(0.14), in: Capsule())
                         .padding(.top, 2)
                 }
+                .padding(.horizontal, 14)
                 .animation(Motion.easeOut(Motion.page), value: nextPrayer)
-                Spacer(minLength: 12)
-                DayLine(count: prayers.count, position: position, current: prayers.firstIndex { $0.active }, ink: ink)
-                Spacer().frame(height: 8)
+                SunPath(count: prayers.count, position: position, ink: ink, sky: sky.top)
+                    .frame(maxHeight: .infinity)
                 HStack(spacing: 0) {
                     ForEach(prayers.indices, id: \.self) { i in
                         let active = prayers[i].active
                         VStack(spacing: 2) {
-                            Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.85), active ? .bold : .medium, lines: 1)
-                            Txt(prayers[i].time, 13, ink, active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
+                            Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.75), active ? .bold : .medium, lines: 1)
+                            Txt(prayers[i].time, 13, ink.opacity(active ? 1 : 0.9), active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
                         }
+                        .padding(.vertical, 5)
                         .frame(maxWidth: .infinity)
+                        .background { if active { RoundedRectangle(cornerRadius: 10).fill(ink.opacity(0.14)).padding(.horizontal, 3) } }
                     }
                 }
+                .padding(.horizontal, 6)
+                .animation(Motion.easeOut(Motion.page), value: prayers.firstIndex { $0.active })
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 12)
-            .padding(.bottom, 10)
+            .padding(.top, 14)
+            .padding(.bottom, 8)
         }
         .animation(.easeOut(duration: 1.6), value: scene)
-        .frame(height: 216)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(height: 244)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
         .pressable(action)
     }
 }
 
-/// The five prayers' dots on a line, the line filled up to now and the prayer in its time a
-/// bigger dot. The dots sit over the columns below them.
-private struct DayLine: View {
+/// The sky for each part of the day, and the text colour that reads on it.
+private struct DaySky {
+    let top: Color
+    let bottom: Color
+    let night: Bool
+    let stars: Bool
+    var ink: Color { night ? .white : Color(hex: 0x14292D) }
+
+    init(_ scene: PrayerScene) {
+        switch scene {
+        case .isha: (top, bottom, night, stars) = (Color(hex: 0x0A1430), Color(hex: 0x1F2D57), true, true)
+        case .fajr: (top, bottom, night, stars) = (Color(hex: 0x16224A), Color(hex: 0xC9827A), true, true)
+        case .sunrise: (top, bottom, night, stars) = (Color(hex: 0x8CC2EA), Color(hex: 0xF9D3A5), false, false)
+        case .dhuhr: (top, bottom, night, stars) = (Color(hex: 0x76C1F0), Color(hex: 0xDDF2FC), false, false)
+        case .asr: (top, bottom, night, stars) = (Color(hex: 0x9CCBEA), Color(hex: 0xF6DDAE), false, false)
+        case .sunset: (top, bottom, night, stars) = (Color(hex: 0x3A3F7E), Color(hex: 0xEE8A5E), true, false)
+        case .maghrib: (top, bottom, night, stars) = (Color(hex: 0x1E1C4C), Color(hex: 0x9A4F78), true, true)
+        }
+    }
+}
+
+/// A scatter of small stars in the upper sky, the same every time.
+private struct Stars: View {
+    let ink: Color
+
+    var body: some View {
+        Canvas { context, size in
+            var seed: UInt64 = 0x9E3779B97F4A7C15
+            func next() -> CGFloat {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                return CGFloat(seed >> 33) / CGFloat(1 << 31)
+            }
+            for _ in 0..<34 {
+                let x = next() * size.width, y = next() * size.height * 0.62
+                let r = 0.5 + next() * 1.1
+                context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                             with: .color(ink.opacity(0.25 + next() * 0.55)))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The sun's path over the day: low at Fajr, highest at Dhuhr, down to the horizon at
+/// Maghrib and under it by Isha. The five prayers are dots on it, above their columns; the
+/// path is drawn solid up to now and dashed after, with the sun (or the moon, under the
+/// horizon) glowing where now is.
+private struct SunPath: View {
     let count: Int
     let position: Double
-    let current: Int?
     let ink: Color
+    /// The sky behind, for the moon's dark side.
+    let sky: Color
     @Environment(\.appLanguage) private var language
+
+    /// Each prayer's height over the horizon, Fajr to Isha, as a share of the arc's height.
+    private static let heights: [CGFloat] = [-0.12, 1, 0.58, 0, -0.3]
 
     var body: some View {
         GeometryReader { geo in
-            // Laid out left to right and mirrored by hand in Urdu, where Fajr is on the right.
             let rtl = language.rtl
-            let width = geo.size.width
+            let width = geo.size.width - 12
             let column = width / CGFloat(count)
-            let x = { (at: Double) -> CGFloat in
-                let ltr = column / 2 + column * CGFloat(at)
-                return rtl ? width - ltr : ltr
+            let horizon = geo.size.height * 0.68
+            let lift = geo.size.height * 0.56
+            let point = { (i: Int) -> CGPoint in
+                let i = min(max(i, 0), count - 1)
+                let ltr = 6 + column / 2 + column * CGFloat(i)
+                return CGPoint(x: rtl ? geo.size.width - ltr : ltr, y: horizon - Self.heights[i] * lift)
+            }
+            // A smooth curve through the five points (Catmull-Rom).
+            let along = { (s: Double) -> CGPoint in
+                let s = min(max(s, 0), Double(count - 1))
+                let i = min(Int(s), count - 2)
+                let t = CGFloat(s - Double(i))
+                let p0 = point(i - 1), p1 = point(i), p2 = point(i + 1), p3 = point(i + 2)
+                func c(_ a: CGFloat, _ b: CGFloat, _ c: CGFloat, _ d: CGFloat) -> CGFloat {
+                    0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+                }
+                return CGPoint(x: c(p0.x, p1.x, p2.x, p3.x), y: c(p0.y, p1.y, p2.y, p3.y))
             }
             let reached = min(max(position, 0), Double(count - 1))
-            let lineStart = min(x(0), x(Double(count - 1)))
-            let lineLength = abs(x(Double(count - 1)) - x(0))
-            let fillLength = abs(x(reached) - x(0))
-            ZStack(alignment: .leading) {
-                Capsule().fill(ink.opacity(0.3))
-                    .frame(width: lineLength, height: 3)
-                    .offset(x: lineStart)
-                Capsule().fill(ink)
-                    .frame(width: fillLength, height: 3)
-                    .offset(x: rtl ? x(0) - fillLength : x(0))
-                    .animation(Motion.easeOut(Motion.page), value: position)
-                ForEach(0..<count, id: \.self) { i in
-                    let big = i == current
-                    let size: CGFloat = big ? 16 : 8
-                    Circle()
-                        .fill(Double(i) <= reached + 0.001 ? ink : ink.opacity(0.45))
-                        .overlay { if big { Circle().stroke(ink.opacity(0.35), lineWidth: 5).padding(-4) } }
-                        .frame(width: size, height: size)
-                        .offset(x: x(Double(i)) - size / 2)
-                        .animation(Motion.easeOut(Motion.page), value: big)
+            let sun = along(reached)
+            let up = sun.y < horizon
+            ZStack(alignment: .topLeading) {
+                // The glow the sun or moon throws on the sky.
+                Circle()
+                    .fill(RadialGradient(colors: [(up ? Color(hex: 0xFFD27A) : .white).opacity(up ? 0.55 : 0.22), .clear],
+                                         center: .center, startRadius: 0, endRadius: 60))
+                    .frame(width: 120, height: 120)
+                    .position(sun)
+                Canvas { context, size in
+                    // The land under the horizon, a shade darker.
+                    context.fill(Path(CGRect(x: 0, y: horizon, width: size.width, height: size.height - horizon)),
+                                 with: .linearGradient(Gradient(colors: [ink.opacity(0.10), ink.opacity(0.02)]),
+                                                       startPoint: CGPoint(x: 0, y: horizon), endPoint: CGPoint(x: 0, y: size.height)))
+                    var line = Path()
+                    line.move(to: CGPoint(x: 0, y: horizon))
+                    line.addLine(to: CGPoint(x: size.width, y: horizon))
+                    context.stroke(line, with: .color(ink.opacity(0.22)), lineWidth: 1)
+
+                    func curve(from a: Double, to b: Double) -> Path {
+                        var path = Path()
+                        guard b > a else { return path }
+                        path.move(to: along(a))
+                        var s = a
+                        while s < b { s = min(s + 0.04, b); path.addLine(to: along(s)) }
+                        return path
+                    }
+                    context.stroke(curve(from: reached, to: Double(count - 1)), with: .color(ink.opacity(0.35)),
+                                   style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [3, 5]))
+                    context.stroke(curve(from: 0, to: reached), with: .color(ink.opacity(0.9)),
+                                   style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    for i in 0..<count {
+                        let at = point(i)
+                        let r: CGFloat = 3.5
+                        context.fill(Path(ellipseIn: CGRect(x: at.x - r, y: at.y - r, width: r * 2, height: r * 2)),
+                                     with: .color(Double(i) <= reached + 0.001 ? ink : ink.opacity(0.4)))
+                    }
                 }
+                // The sun, warm and bright; or the moon, pale, once it is under the horizon.
+                Group {
+                    if up {
+                        Circle()
+                            .fill(RadialGradient(colors: [Color(hex: 0xFFF4C9), Color(hex: 0xFFB648)], center: .center, startRadius: 0, endRadius: 10))
+                            .frame(width: 20, height: 20)
+                            .shadow(color: Color(hex: 0xFFB648).opacity(0.8), radius: 8)
+                    } else {
+                        // A crescent: the sky's colour laid over most of a pale disc.
+                        Circle()
+                            .fill(Color(hex: 0xF3F0E4))
+                            .overlay { Circle().fill(sky).offset(x: 5, y: -3) }
+                            .clipShape(Circle())
+                            .frame(width: 16, height: 16)
+                            .shadow(color: .white.opacity(0.6), radius: 7)
+                    }
+                }
+                .position(sun)
+                    .animation(Motion.easeOut(Motion.page), value: up)
             }
-            .frame(width: width, height: geo.size.height, alignment: .leading)
         }
-        .frame(height: 20)
         .environment(\.layoutDirection, .leftToRight)
     }
 }
