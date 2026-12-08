@@ -31,6 +31,10 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>googlegmail</string>
+	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.</string>
 	<key>UIAppFonts</key>
