@@ -202,6 +202,7 @@ struct SettingSheetView: View {
         .presentationDetents([height > maxSheetHeight ? .large : .height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(p.background)
+        .blursBehind()
     }
 }
 

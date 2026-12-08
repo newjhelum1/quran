@@ -33,6 +33,7 @@
 "arabicFontSize" = "عربی فونٹ کا سائز";
 "arabicLabel" = "عربی";
 "arabicText" = "عربی متن";
+"ashura" = "عاشورہ";
 "asmaFavouritesEmpty" = "ابھی کوئی پسندیدہ نام نہیں";
 "asmaFavouritesHint" = "کوئی نام کھولیں اور دل پر ٹیپ کریں، وہ یہاں آ جائے گا۔";
 "asmaNoResults" = "کوئی نام نہیں ملا";
@@ -80,6 +81,9 @@
 "calcMethodTurkey" = " ترکی";
 "calcMethodUmmAlQura" = "ام القراء یونیورسٹی، مکہ";
 "calculationMethod" = "حساب کا طریقہ";
+"calendarInDays" = "%@ دن میں";
+"calendarTomorrow" = "کل";
+"calendarUpcoming" = "آنے والے دن";
 "calendarView" = "کیلنڈر";
 "cancel" = "منسوخ کریں";
 "change" = "تبدیل کریں";
@@ -109,6 +113,10 @@
 "countdownMinutes" = "منٹ";
 "countdownRamadan" = "رمضان المبارک کی آمد میں";
 "countdownSeconds" = "سیکنڈ";
+"countdownTipBig" = "بڑی";
+"countdownTipBody" = "ہوم پر رمضان اور عید کی الٹی گنتی بڑی دکھ سکتی ہے، یا عنوان کے نیچے پتلی پٹی بن کر۔ ایک چن لیں۔ اسے اور ہوم کی باقی چیزیں \"ہوم اپنی مرضی کا\" میں بدل سکتے ہیں۔";
+"countdownTipSlim" = "پتلی پٹی";
+"countdownTipTitle" = "بڑی الٹی گنتی یا پتلی پٹی؟";
 "country" = "ملک";
 "currentOption" = "موجودہ آپشن";
 "customizeHome" = "ہوم اپنی مرضی کا";
@@ -248,6 +256,7 @@
 "includeNameMeaning" = "تصویر میں نام کا معنی شامل کریں";
 "includeTranslation" = "تصویر میں منتخب ترجمہ شامل کریں";
 "installNow" = "ابھی انسٹال کریں";
+"islamicNewYear" = "اسلامی نیا سال";
 "jumpToAyah" = "آیت پر جائیں";
 "juristicMethod" = "فقہی طریقہ";
 "juz" = "جز";
@@ -377,6 +386,7 @@
 "quranViewSettings" = "قرآن دیکھنے کی ترتیبات";
 "qurbaniDay" = "یوم قربانی";
 "ramadanBadge" = "رمضان ۲۰۲۷";
+"ramadanBegins" = "آغازِ رمضان";
 "ramadanCalendarTitle" = "رمضان کلینڈر";
 "ramadanCard" = "رمضان کارڈ";
 "ramadanCardSubtitle" = "آج کے سحری اور افطار کے اوقات";

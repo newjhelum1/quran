@@ -66,6 +66,8 @@ struct HomeScreen: View {
             }
         }
         .background(p.background)
+        // Once: the big countdown can shrink to the slim bar (Settings › Customize Home).
+        .countdownTip(showing: countdown != nil && nav.tab == .home && nav.path.isEmpty)
         .overlay(alignment: .bottomTrailing) {
             SearchFab().padding(.horizontal, 16).padding(.bottom, 16)
         }

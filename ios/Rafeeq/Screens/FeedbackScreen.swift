@@ -293,6 +293,7 @@ private struct SendWithSheet: View {
         .presentationDetents([.height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(p.background)
+        .blursBehind()
     }
 }
 

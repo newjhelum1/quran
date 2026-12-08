@@ -33,6 +33,7 @@
 "arabicFontSize" = "Arabic Font Size";
 "arabicLabel" = "Arabic";
 "arabicText" = "Arabic Text";
+"ashura" = "Ashura";
 "asmaFavouritesEmpty" = "No favourites yet";
 "asmaFavouritesHint" = "Open a name and tap the heart to keep it here.";
 "asmaNoResults" = "No matching names";
@@ -80,6 +81,9 @@
 "calcMethodTurkey" = "Turkey";
 "calcMethodUmmAlQura" = "Umm al-Qura University, Makkah";
 "calculationMethod" = "Calculation Method";
+"calendarInDays" = "In %@ days";
+"calendarTomorrow" = "Tomorrow";
+"calendarUpcoming" = "Upcoming";
 "calendarView" = "Calendar View";
 "cancel" = "Cancel";
 "change" = "Change";
@@ -109,6 +113,10 @@
 "countdownMinutes" = "Min";
 "countdownRamadan" = "Ramadan begins in";
 "countdownSeconds" = "Sec";
+"countdownTipBig" = "Big";
+"countdownTipBody" = "Home can show the Ramadan and Eid countdown big, or as a slim bar under the title. Pick one. You can change it, and the rest of Home, in Customize Home.";
+"countdownTipSlim" = "Slim bar";
+"countdownTipTitle" = "Big countdown or a slim bar?";
 "country" = "Country";
 "currentOption" = "Current Option";
 "customizeHome" = "Customize Home";
@@ -248,6 +256,7 @@
 "includeNameMeaning" = "Include the name meaning in the picture";
 "includeTranslation" = "Include the selected translation in the picture";
 "installNow" = "Install Now";
+"islamicNewYear" = "Islamic New Year";
 "jumpToAyah" = "Jump To Ayah";
 "juristicMethod" = "Juristic Method";
 "juz" = "Juz";
@@ -377,6 +386,7 @@
 "quranViewSettings" = "Qur'an View Settings";
 "qurbaniDay" = "Qurbani Day";
 "ramadanBadge" = "RAMADAN 2027";
+"ramadanBegins" = "Ramadan begins";
 "ramadanCalendarTitle" = "Ramadan Calendar";
 "ramadanCard" = "Ramadan Card";
 "ramadanCardSubtitle" = "Suhoor & Iftar times for today";

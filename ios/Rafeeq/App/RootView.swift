@@ -38,6 +38,8 @@ struct RootView: View {
             // the end, as the tabs do; the tabs and the reader place it themselves.
             MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer, floating: true)
         }
+        // Softly out of focus behind an open sheet.
+        .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
         .overlay { ToastHost() }
         .overlay {
             if splashing { Splash { splashing = false } }

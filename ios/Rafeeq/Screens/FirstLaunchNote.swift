@@ -1,7 +1,7 @@
 import RafeeqCore
 import SwiftUI
 
-private let seenKey = "firstNoteSeen.v1"
+let firstNoteSeenKey = "firstNoteSeen.v1"
 
 extension View {
     /// The one-time note: the content was prepared with care, any mistake was never
@@ -12,7 +12,7 @@ extension View {
 
 private struct FirstLaunchNote: ViewModifier {
     let onHome: Bool
-    @State private var seen = RafeeqCore.Settings.shared.flag(seenKey)
+    @State private var seen = RafeeqCore.Settings.shared.flag(firstNoteSeenKey)
     @State private var visible = false
     @State private var height: CGFloat = 640
     @Environment(\.palette) private var p
@@ -29,11 +29,12 @@ private struct FirstLaunchNote: ViewModifier {
                 .presentationDetents([.height(height)])
                 .presentationBackground(p.background)
                 .interactiveDismissDisabled()
+                .blursBehind()
             }
     }
 
     private func close() {
-        RafeeqCore.Settings.shared.setFlag(seenKey)
+        RafeeqCore.Settings.shared.setFlag(firstNoteSeenKey)
         seen = true
         visible = false
     }
@@ -93,7 +94,7 @@ private struct NoteContent: View {
     }
 }
 
-private struct Pill: View {
+struct Pill: View {
     let label: String
     let filled: Bool
     var icon: Glyph?

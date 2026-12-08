@@ -45,10 +45,23 @@ struct HijriCalendarScreen: View {
             withAnimation(still ? nil : .easeOut(duration: 0.28)) { shown = month.plus(n) }
         }
 
+        let upcoming = upcomingDays(today: today, now: LocalDate.today()) { gregorian($0, $1) }
+        // Tapping a coming day turns the calendar to its month, picks its day and scrolls up to it.
+        let openDay = { (day: UpcomingDay, scroll: ScrollViewProxy) in
+            forward = day.month.index > month.index
+            withAnimation(still ? nil : .easeOut(duration: 0.28)) {
+                shown = day.month
+                selected = DayKey(year: day.month.year, month: day.month.month, day: day.day)
+            }
+            withAnimation(.easeInOut(duration: 0.4)) { scroll.scrollTo("top", anchor: .top) }
+        }
+
         VStack(spacing: 0) {
             AppBar(tr("hijriCalendarTitle"), onBack: { nav.pop() })
+            ScrollViewReader { scroll in
             ScrollView {
                 VStack(spacing: 12) {
+                    Color.clear.frame(height: 0).id("top")
                     MonthHeader(
                         month: month, first: gregorian(month, 1), isCurrent: month == todayMonth,
                         previous: { step(-1) }, next: { step(1) },
@@ -87,14 +100,133 @@ struct HijriCalendarScreen: View {
                         let dx = value.translation.width
                         if abs(dx) > 64 { step((rtl ? dx > 0 : dx < 0) ? 1 : -1) }
                     })
+
+                    if !upcoming.isEmpty {
+                        SectionTitle(tr("calendarUpcoming"))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 12)
+                        UpcomingGrid(days: upcoming) { openDay($0, scroll) }
+                    }
                 }
                 .padding(12)
                 .padding(.bottom, screenBottomPadding)
                 .frame(maxWidth: 620)
                 .frame(maxWidth: .infinity)
             }
+            }
         }
         .background(p.background)
+        // Each visit opens on this month, not the one looked at last time.
+        .onAppear {
+            shown = nil
+            selected = nil
+        }
+    }
+}
+
+/// The main days of the Islamic year, by Hijri month and day.
+private enum IslamicDay: CaseIterable {
+    case newYear, ashura, ramadan, eidUlFitr, arafah, eidUlAdha
+
+    var month: Int { switch self { case .newYear, .ashura: 1; case .ramadan: 9; case .eidUlFitr: 10; case .arafah, .eidUlAdha: 12 } }
+    var day: Int { switch self { case .newYear, .eidUlFitr, .ramadan: 1; case .ashura, .eidUlAdha: 10; case .arafah: 9 } }
+    var title: String {
+        switch self {
+        case .newYear: "islamicNewYear"
+        case .ashura: "ashura"
+        case .ramadan: "ramadanBegins"
+        case .eidUlFitr: "eidUlFitr"
+        case .arafah: "dayOfArafah"
+        case .eidUlAdha: "eidUlAdha"
+        }
+    }
+    var icon: Glyph {
+        switch self {
+        case .newYear: .islamicCalendar
+        case .ashura: .calendar
+        case .ramadan: .nightlight
+        case .eidUlFitr, .eidUlAdha: .mosque
+        case .arafah: .kaabaSolid
+        }
+    }
+}
+
+/// One of them in a given year, with the Gregorian day it falls on.
+private struct UpcomingDay: Identifiable {
+    let kind: IslamicDay
+    let month: HijriMonth
+    let day: Int
+    let date: LocalDate
+    let daysLeft: Int
+    var id: String { "\(month.year)-\(kind)" }
+}
+
+/// The next main days from today, soonest first: this Hijri year's still to come, then next year's.
+private func upcomingDays(today: HijriDate?, now: LocalDate, gregorian: (HijriMonth, Int) -> LocalDate?) -> [UpcomingDay] {
+    guard let today else { return [] }
+    let days = [today.year, today.year + 1].flatMap { year in
+        IslamicDay.allCases.compactMap { kind -> UpcomingDay? in
+            let month = HijriMonth(year: year, month: kind.month)
+            guard let date = gregorian(month, kind.day) else { return nil }
+            let left = date.epochDay - now.epochDay
+            return left < 0 ? nil : UpcomingDay(kind: kind, month: month, day: kind.day, date: date, daysLeft: left)
+        }
+    }
+    return Array(days.sorted { $0.date.epochDay < $1.date.epochDay }.prefix(6))
+}
+
+private struct UpcomingGrid: View {
+    let days: [UpcomingDay]
+    let open: (UpcomingDay) -> Void
+
+    var body: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+            ForEach(days) { day in
+                UpcomingTile(day: day, first: day.id == days.first?.id) { open(day) }
+            }
+        }
+    }
+}
+
+/// A coming day: its name, Hijri and Gregorian dates and how soon. The soonest is filled in the accent.
+private struct UpcomingTile: View {
+    let day: UpcomingDay
+    let first: Bool
+    let action: () -> Void
+    @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
+
+    var body: some View {
+        let ink = first ? p.background : p.title
+        let sub = first ? p.background.opacity(0.82) : p.subtitle
+        let soon = switch day.daysLeft {
+        case 0: tr("homeToday")
+        case 1: tr("calendarTomorrow")
+        default: tr("calendarInDays", localNumber(day.daysLeft))
+        }
+        let calendar = Calendar(identifier: .gregorian)
+        let date = calendar.date(from: DateComponents(year: day.date.year, month: day.date.month, day: day.date.day)) ?? Date()
+        let gregorian = date.formatted(Date.FormatStyle(locale: Locale(identifier: language.code), calendar: calendar).weekday(.abbreviated).day().month(.abbreviated).year())
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Icon(day.kind.icon, first ? p.background : p.accent, 22)
+                Spacer()
+                Txt(soon, 11, first ? p.background : p.accent, .semibold, lines: 1)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(first ? p.background.opacity(0.18) : p.accent.opacity(0.1), in: Capsule())
+            }
+            Spacer().frame(height: 12)
+            Txt(tr(day.kind.title), 15, ink, .bold, lines: 1)
+            Spacer().frame(height: 4)
+            Txt("\(localNumber(day.day)) \(hijriMonth(day.month.month)) \(localNumber(day.month.year))", 13, sub, .medium, lines: 1)
+            Spacer().frame(height: 2)
+            Txt(gregorian, 12, sub, lines: 1)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(first ? p.accent : p.card, in: RoundedRectangle(cornerRadius: 16))
+        .pressable(scale: 0.96, action)
     }
 }
 

@@ -47,6 +47,7 @@ struct SixteenLineIndexScreen: View {
                 }
                 .presentationDetents([.height(380)])
                 .presentationCornerRadius(20)
+                .blursBehind()
             }
         }
         .task {
