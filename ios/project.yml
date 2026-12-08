@@ -118,6 +118,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - audio
         NSLocationWhenInUseUsageDescription: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
         UIAppFonts:
           - google_sans.ttf

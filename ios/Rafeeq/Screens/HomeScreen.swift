@@ -283,7 +283,7 @@ private struct ExploreGrid: View {
         if features.asmaUnNabi {
             items.append(ExploreItem(id: "homeProphetsNames", icon: .muhammadSolid) { nav.push(.asmaList(nabi: true)) })
         }
-        items.append(ExploreItem(id: "homeAyahPicture", icon: .photoOnRectangle) { nav.push(.ayahPicture) })
+        items.append(ExploreItem(id: "homeAyahPicture", icon: .photoOnRectangle) { nav.push(.ayahPicture(surah: nil, ayah: nil)) })
         items.append(ExploreItem(id: "sixteenLineQuran", icon: .quranBookSolid) { nav.push(.sixteenLine) })
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(items) { item in

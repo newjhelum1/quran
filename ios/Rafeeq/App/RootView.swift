@@ -32,6 +32,10 @@ struct RootView: View {
                         .background(palette.background.ignoresSafeArea())
                 }
         }
+        .overlay(alignment: .bottom) {
+            // The player floats over pushed screens; the tabs and the reader place it themselves.
+            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer)
+        }
         .overlay { ToastHost() }
         .environment(nav)
         .environment(\.zoomSpace, zoom)
@@ -42,6 +46,15 @@ struct RootView: View {
         .preferredColorScheme(mode == .system ? nil : (mode == .dark ? .dark : .light))
         .tint(palette.accent)
         .task(priority: .background) { await AppData.shared.warmUp() }
+    }
+
+    /// Whether the screen on top shows the mini player itself.
+    private var ownsPlayer: Bool {
+        guard nav.onboarded, let top = nav.path.last else { return true }
+        switch top {
+        case .quranReader, .ayahFocus, .sixteenLine: return true
+        default: return false
+        }
     }
 
     @ViewBuilder
@@ -68,9 +81,12 @@ struct RootView: View {
         case .licenceDetail(let i): LicenceDetailScreen(index: i)
         case .version: VersionScreen()
         case .developer: ComingSoon(title: "Developer")
-        case .chooseReciter: ComingSoon(title: tr("chooseReciter"))
+        case .chooseReciter: ChooseReciterScreen()
         case .translationPicker: ComingSoon(title: tr("selectTranslation"))
-        case .quranReader: ComingSoon(title: tr("quran"))
+        case .quranReader(let surah, let ayah, let juz): ReaderScreen(surah: surah, ayah: ayah, juz: juz)
+        case .quranSectionPicker(let juz, let audio): QuranSectionPickerScreen(juz: juz, audio: audio)
+        case .quranAyahPicker(let audio): QuranAyahPickerScreen(audio: audio)
+        case .ayahFocus: AyahFocusScreen()
         }
     }
 }

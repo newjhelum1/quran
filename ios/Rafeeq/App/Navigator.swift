@@ -14,7 +14,7 @@ enum Route: Hashable {
     case namaz(tab: Int)
     case namazGuide
     case wudu
-    case ayahPicture
+    case ayahPicture(surah: Int?, ayah: Int?)
     case sixteenLine
     case notificationEditor(String)
     case search
@@ -28,6 +28,9 @@ enum Route: Hashable {
     case chooseReciter
     case translationPicker
     case quranReader(surah: Int?, ayah: Int?, juz: Int?)
+    case quranSectionPicker(juz: Bool, audio: Bool)
+    case quranAyahPicker(audio: Bool)
+    case ayahFocus
 }
 
 /// The tab shown and the screens pushed over it.

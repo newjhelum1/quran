@@ -10,7 +10,7 @@ struct AppShell: View {
             Group {
                 switch nav.tab {
                 case .home: HomeScreen()
-                case .quran: ComingSoon(title: tr("quran"), tab: true)
+                case .quran: QuranHomeScreen()
                 case .qibla: ComingSoon(title: tr("qibla"), tab: true)
                 case .settings: SettingsScreen()
                 }
@@ -18,7 +18,11 @@ struct AppShell: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .transition(.opacity)
             .animation(.easeInOut(duration: Motion.fast), value: nav.tab)
-            BottomBar()
+            VStack(spacing: 0) {
+                // The mini player rides on the tab bar.
+                MiniPlayerSlot(place: .elsewhere)
+                BottomBar()
+            }
         }
         .background(p.background)
         .firstLaunchNote(onHome: nav.tab == .home && nav.path.isEmpty)

@@ -1,0 +1,367 @@
+import AVFoundation
+import MediaPlayer
+import RafeeqCore
+
+enum PlaybackScope: Sendable { case surah, juz }
+
+/// What the player shows. Times in milliseconds.
+struct AudioState {
+    var surahNumber: Int?
+    var surahName = ""
+    var scope = PlaybackScope.surah
+    var scopeNumber: Int?
+    var reciter = Reciter.allCases[0]
+    var ayahs: [Ayah] = []
+    var currentIndex = 0
+    var position = 0
+    var duration = 0
+    var isPlaying = false
+    var isLoading = false
+    var isBuffering = false
+    var isVisible = false
+    var isComplete = false
+    /// Counts down after the last ayah before the player hides.
+    var endRemaining = 0
+
+    static let provisional = 10_000
+    static let endGrace = 10_000
+
+    var currentAyah: Ayah? { currentIndex < ayahs.count ? ayahs[currentIndex] : nil }
+    var canGoPrevious: Bool { currentIndex > 0 }
+    var canGoNext: Bool { currentIndex + 1 < ayahs.count }
+    var lastNumber: Int { scope == .juz ? 30 : 114 }
+    var canPlayPreviousSelection: Bool { (scopeNumber ?? 1) > 1 }
+    var canPlayNextSelection: Bool { (scopeNumber ?? lastNumber) < lastNumber }
+
+    /// Until a duration is known, progress runs against ten seconds.
+    var effectiveDuration: Int { (position == 0 && (isLoading || isBuffering)) || duration <= 0 ? Self.provisional : duration }
+
+    var endProgress: Double {
+        isComplete ? min(1, max(0, Double(Self.endGrace - endRemaining) / Double(Self.endGrace))) : 0
+    }
+}
+
+/**
+ * Quran recitation, as the Android app's QuranAudio: a surah or juz as a queue of
+ * ayah recordings. The player holds the ayah playing and the next one, so ayahs
+ * follow each other without a gap; it keeps playing with the screen locked and
+ * shows on the lock screen.
+ */
+@MainActor @Observable
+final class QuranAudio {
+    static let shared = QuranAudio()
+
+    private static let lastPlayed = "global_last_played_index"
+    static let selectedReciterKey = "KEY_SELECTED_RECITER"
+
+    private(set) var state = AudioState()
+    /// The ayah reciter chosen in Quran settings.
+    private(set) var selectedReciter = Reciter.of(RafeeqCore.Settings.shared.string(selectedReciterKey))
+
+    @ObservationIgnored private let player = AVQueuePlayer()
+    @ObservationIgnored private var indexes: [ObjectIdentifier: Int] = [:]
+    @ObservationIgnored private var queuedThrough = -1
+    @ObservationIgnored private var switching = false
+    @ObservationIgnored private var endTimer: Task<Void, Never>?
+    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var observations: [NSKeyValueObservation] = []
+    @ObservationIgnored private var timeObserver: Any?
+
+    private init() {
+        player.actionAtItemEnd = .advance
+        observations.append(player.observe(\.currentItem, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in self?.itemChanged() }
+        })
+        observations.append(player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
+            Task { @MainActor in self?.statusChanged() }
+        })
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 5), queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+        remoteCommands()
+    }
+
+    // MARK: - Choosing
+
+    /// Saves [reciter] and, if something is playing, carries on with it from the same ayah.
+    func chooseReciter(_ reciter: Reciter) async {
+        guard reciter != selectedReciter else { return }
+        selectedReciter = reciter
+        RafeeqCore.Settings.shared.setString(Self.selectedReciterKey, reciter.identifier)
+        await reload()
+    }
+
+    func playSurah(_ surah: Int, startAyah: Int = 1) async {
+        guard let text = try? await AppData.shared.quran() else { return }
+        let ayahs = text.surah(surah).ayahs
+        let index = max(0, ayahs.firstIndex { $0.numberInSurah == startAyah } ?? 0)
+        await play(.surah, surah, ayahs, index)
+    }
+
+    func playJuz(_ juz: Int, startGlobal: Int? = nil) async {
+        guard let ayahs = try? await AppData.shared.quran().juz(juz), !ayahs.isEmpty else { return }
+        let index = startGlobal.flatMap { g in ayahs.firstIndex { $0.number == g } } ?? 0
+        await play(.juz, juz, ayahs, index)
+    }
+
+    /// Plays the chosen reciter from the current ayah, after a change of reciter.
+    func reload() async {
+        let s = state
+        guard let number = s.scopeNumber, !s.ayahs.isEmpty else { return }
+        await play(s.scope, number, s.ayahs, s.currentIndex, force: true)
+    }
+
+    private func play(_ scope: PlaybackScope, _ number: Int, _ ayahs: [Ayah], _ index: Int, force: Bool = false) async {
+        guard !ayahs.isEmpty else { return }
+        endTimer?.cancel()
+        // The same selection again: start from the ayah without reloading.
+        if !force, state.scope == scope, state.scopeNumber == number, state.ayahs.count == ayahs.count, !state.ayahs.isEmpty {
+            state.isVisible = true
+            state.isComplete = false
+            state.endRemaining = 0
+            // The paused ayah resumes where it stopped; another starts from its beginning.
+            if index != state.currentIndex || player.currentItem == nil { load(index) }
+            activate()
+            player.play()
+            return
+        }
+        generation += 1
+        let load = generation
+        guard let text = try? await AppData.shared.quran(), load == generation else { return }
+        let reciter = selectedReciter
+        state = AudioState(
+            surahNumber: ayahs[index].surahNumber,
+            surahName: text.surah(ayahs[index].surahNumber).englishName,
+            scope: scope,
+            scopeNumber: number,
+            reciter: reciter,
+            ayahs: ayahs,
+            currentIndex: index,
+            isLoading: true,
+            isVisible: true
+        )
+        activate()
+        self.load(index)
+        player.play()
+        state.isLoading = false
+    }
+
+    // MARK: - Controls
+
+    func togglePlayPause() {
+        guard !state.isLoading, !state.ayahs.isEmpty else { return }
+        if player.timeControlStatus != .paused {
+            player.pause()
+        } else {
+            if state.isComplete || player.currentItem == nil {
+                endTimer?.cancel()
+                state.isComplete = false
+                state.endRemaining = 0
+                state.isVisible = true
+                load(0)
+            }
+            activate()
+            player.play()
+        }
+    }
+
+    func previous() {
+        if state.canGoPrevious { load(state.currentIndex - 1) } else { player.seek(to: .zero) }
+    }
+
+    func next() {
+        if state.canGoNext { load(state.currentIndex + 1) }
+    }
+
+    func previousOrPreviousSelection() {
+        if state.canGoPrevious {
+            previous()
+        } else if state.canPlayPreviousSelection {
+            Task { await playAdjacent(-1, startAtEnd: true) }
+        }
+    }
+
+    func nextOrNextSelection() {
+        if state.canGoNext {
+            next()
+        } else if state.canPlayNextSelection {
+            Task { await playAdjacent(1) }
+        }
+    }
+
+    func jumpTo(globalAyah: Int) {
+        if let index = state.ayahs.firstIndex(where: { $0.number == globalAyah }) { load(index) }
+    }
+
+    func playAdjacent(_ offset: Int, startAtEnd: Bool = false) async {
+        guard let current = state.scopeNumber else { return }
+        let target = current + offset
+        guard target >= 1, target <= state.lastNumber else { return }
+        endTimer?.cancel()
+        if state.scope == .juz {
+            let start = startAtEnd ? (try? await AppData.shared.quran().juz(target).last?.number) : nil
+            await playJuz(target, startGlobal: start ?? nil)
+        } else {
+            guard let surah = try? await AppData.shared.quran().surah(target) else { return }
+            await playSurah(target, startAyah: startAtEnd ? (surah.ayahs.last?.numberInSurah ?? 1) : 1)
+        }
+    }
+
+    func stop() {
+        endTimer?.cancel()
+        generation += 1
+        switching = true
+        player.pause()
+        player.removeAllItems()
+        indexes = [:]
+        queuedThrough = -1
+        switching = false
+        state = AudioState()
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    // MARK: - Internals
+
+    private func activate() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio)
+        try? session.setActive(true)
+    }
+
+    private func item(_ index: Int) -> AVPlayerItem {
+        let ayah = state.ayahs[index]
+        let url = state.reciter.ayahLink(ayah: ayah.number, surah: ayah.surahNumber, ayahInSurah: ayah.numberInSurah)
+        let item = AVPlayerItem(url: url)
+        indexes[ObjectIdentifier(item)] = index
+        return item
+    }
+
+    /// Starts the queue at [index]: that ayah and the one after it.
+    private func load(_ index: Int) {
+        switching = true
+        player.removeAllItems()
+        indexes = [:]
+        state.currentIndex = index
+        state.position = 0
+        state.duration = 0
+        player.insert(item(index), after: nil)
+        queuedThrough = index
+        enqueueNext()
+        switching = false
+        itemChanged()
+    }
+
+    private func enqueueNext() {
+        let next = queuedThrough + 1
+        guard next < state.ayahs.count, next <= state.currentIndex + 1 else { return }
+        player.insert(item(next), after: player.items().last)
+        queuedThrough = next
+    }
+
+    private func itemChanged() {
+        guard !switching else { return }
+        guard let current = player.currentItem else {
+            // The queue ran out: the last ayah has ended.
+            if !state.ayahs.isEmpty, !state.isComplete, generation > 0, queuedThrough == state.ayahs.count - 1 { startEndCountdown() }
+            return
+        }
+        guard let index = indexes[ObjectIdentifier(current)] else { return }
+        state.currentIndex = index
+        if let ayah = state.currentAyah {
+            state.surahNumber = ayah.surahNumber
+            Task {
+                if let text = try? await AppData.shared.quran() { state.surahName = text.surah(ayah.surahNumber).englishName }
+                nowPlaying()
+            }
+            RafeeqCore.Settings.shared.setInt(Self.lastPlayed, ayah.number - 1)
+        }
+        enqueueNext()
+        nowPlaying()
+    }
+
+    private func statusChanged() {
+        guard !state.ayahs.isEmpty else { return }
+        switch player.timeControlStatus {
+        case .playing:
+            state.isPlaying = true
+            state.isBuffering = false
+        case .waitingToPlayAtSpecifiedRate:
+            state.isPlaying = true
+            state.isBuffering = true
+        default:
+            state.isPlaying = false
+            state.isBuffering = false
+        }
+        nowPlaying()
+    }
+
+    private func tick() {
+        guard let item = player.currentItem, !state.ayahs.isEmpty else { return }
+        state.position = Self.millis(item.currentTime())
+        state.duration = Self.millis(item.duration)
+    }
+
+    private static func millis(_ time: CMTime) -> Int {
+        guard time.isNumeric, time.seconds.isFinite else { return 0 }
+        return max(0, Int(time.seconds * 1000))
+    }
+
+    /// After the last ayah the player stays for ten seconds, offering the next selection, then hides.
+    private func startEndCountdown() {
+        endTimer?.cancel()
+        state.position = state.duration
+        state.isPlaying = false
+        state.isLoading = false
+        state.isBuffering = false
+        state.isVisible = true
+        state.isComplete = true
+        state.endRemaining = AudioState.endGrace
+        endTimer = Task {
+            while state.endRemaining > 0 {
+                try? await Task.sleep(for: .milliseconds(100))
+                if Task.isCancelled { return }
+                state.endRemaining = max(0, state.endRemaining - 100)
+            }
+            state.isVisible = false
+        }
+    }
+
+    // MARK: - Lock screen
+
+    private func nowPlaying() {
+        guard let ayah = state.currentAyah else { return }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+            MPMediaItemPropertyTitle: "\(state.surahName) \(ayah.numberInSurah)",
+            MPMediaItemPropertyArtist: state.reciter.englishName,
+            MPMediaItemPropertyAlbumTitle: "Quran",
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: Double(state.position) / 1000,
+            MPMediaItemPropertyPlaybackDuration: Double(state.duration) / 1000,
+            MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? 1.0 : 0.0,
+        ]
+    }
+
+    private func remoteCommands() {
+        let center = MPRemoteCommandCenter.shared()
+        center.playCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { if self?.player.timeControlStatus == .paused { self?.togglePlayPause() } }
+            return .success
+        }
+        center.pauseCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.player.pause() }
+            return .success
+        }
+        center.togglePlayPauseCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.togglePlayPause() }
+            return .success
+        }
+        center.nextTrackCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.nextOrNextSelection() }
+            return .success
+        }
+        center.previousTrackCommand.addTarget { [weak self] _ in
+            MainActor.assumeIsolated { self?.previousOrPreviousSelection() }
+            return .success
+        }
+    }
+}
