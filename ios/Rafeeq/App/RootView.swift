@@ -37,7 +37,8 @@ struct RootView: View {
         switch route {
         case .prayerTimes: PrayerTimesScreen()
         case .hijriCalendar: HijriCalendarScreen()
-        case .asmaList(let nabi): ComingSoon(title: tr(nabi ? "homeProphetsNames" : "homeAllahsNames"))
+        case .asmaList(let nabi): AsmaListScreen(nabi: nabi)
+        case .asmaDetail(let refs, let index): AsmaDetailScreen(refs: refs, start: index)
         case .namaz: ComingSoon(title: tr("dailyPrayerLabel"))
         case .ayahPicture: ComingSoon(title: tr("homeAyahPicture"))
         case .sixteenLine: ComingSoon(title: tr("sixteenLineQuran"))

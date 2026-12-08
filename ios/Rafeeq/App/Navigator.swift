@@ -7,6 +7,7 @@ enum Route: Hashable {
     case location
     case hijriCalendar
     case asmaList(nabi: Bool)
+    case asmaDetail(refs: [String], index: Int)
     case namaz
     case ayahPicture
     case sixteenLine

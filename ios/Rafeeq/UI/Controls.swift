@@ -182,3 +182,37 @@ extension View {
         background(color, in: RoundedRectangle(cornerRadius: radius))
     }
 }
+
+/// Tab labels with an accent line under the selected one that slides to the next.
+struct Tabs: View {
+    let labels: [String]
+    let selected: Int
+    let select: (Int) -> Void
+    @Environment(\.palette) private var p
+    @Namespace private var line
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 0) {
+                ForEach(labels.indices, id: \.self) { i in
+                    let on = i == selected
+                    Txt(labels[i], 15, on ? p.title : p.subtitle, on ? .semibold : .medium, lines: 1)
+                        .fixedSize()
+                        .frame(maxHeight: .infinity)
+                        .overlay(alignment: .bottom) {
+                            if on {
+                                Rectangle().fill(p.accent).frame(height: 2)
+                                    .matchedGeometryEffect(id: "line", in: line)
+                            }
+                        }
+                        .padding(.horizontal, 14)
+                        .contentShape(Rectangle())
+                        .onTapGesture { select(i) }
+                }
+            }
+            .padding(.horizontal, 8)
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: selected)
+        }
+        .frame(height: 48)
+    }
+}
