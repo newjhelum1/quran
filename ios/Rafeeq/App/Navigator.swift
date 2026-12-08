@@ -18,6 +18,7 @@ enum Route: Hashable {
     case pictureSurahPicker
     case pictureAyahPicker
     case sixteenLine
+    case sixteenLineIndex(page: Int)
     case notificationEditor(String)
     case search
     case calculationMethod

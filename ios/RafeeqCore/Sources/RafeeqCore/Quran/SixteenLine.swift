@@ -30,6 +30,11 @@ public enum SixteenLine: Hashable, Sendable {
 public struct SixteenLinePosition: Hashable, Sendable {
     public let page: Int
     public let line: Int?
+
+    public init(page: Int, line: Int? = nil) {
+        self.page = page
+        self.line = line
+    }
 }
 
 /// Where a juz is read in four: its start, rub', nisf and thalatha.
