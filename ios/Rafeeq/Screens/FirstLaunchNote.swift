@@ -93,7 +93,7 @@ private struct NoteContent: View {
             }
             .padding(.horizontal, 24)
             .padding(.top, 32)
-            .padding(.bottom, 24)
+            .padding(.bottom, 8)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
             // The sheet takes the note's height, so nothing empty sits under the buttons.
@@ -103,7 +103,7 @@ private struct NoteContent: View {
     }
 }
 
-/// The app's logo, springing in with a soft ring behind it.
+/// The app's logo, a square with softly rounded corners, springing in with a soft frame behind it.
 private struct Logo: View {
     @Environment(\.palette) private var p
     @Environment(\.accessibilityReduceMotion) private var still
@@ -112,16 +112,16 @@ private struct Logo: View {
 
     var body: some View {
         ZStack {
-            Circle()
+            RoundedRectangle(cornerRadius: 8)
                 .fill(p.accent.opacity(0.1))
-                .frame(width: 112, height: 112)
+                .frame(width: 148, height: 148)
                 .scaleEffect(ring ? 1 : 0.7)
                 .opacity(ring ? 1 : 0)
-            AppLogo(size: 84)
+            AppLogo(size: 120, corner: 4)
                 .scaleEffect(shown ? 1 : 0.6)
                 .opacity(shown ? 1 : 0)
         }
-        .frame(width: 112, height: 112)
+        .frame(width: 148, height: 148)
         .onAppear {
             if still {
                 shown = true

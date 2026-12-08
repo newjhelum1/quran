@@ -117,7 +117,9 @@ struct Txt: View {
         }
     }
 
-    private var label: some View {
+    @Environment(\.self) private var environment
+
+    private func label(_ color: Color) -> some View {
         Text(verbatim: text)
             .font(tabular ? font.monospacedDigit() : font)
             .tracking(tracking)
@@ -129,10 +131,38 @@ struct Txt: View {
 
     var body: some View {
         if weight.synthetic {
-            label.overlay { label.offset(x: size * (weight == .bold ? 0.04 : 0.03)) }
+            // Drawn opaque and faded as one, so the copies do not darken a see-through colour.
+            var ink = color.resolve(in: environment)
+            let opacity = Double(ink.opacity)
+            let _ = ink.opacity = 1
+            SyntheticBold(size: size, opacity: opacity) { label(Color(ink)) }
         } else {
-            label
+            label(color)
         }
+    }
+}
+
+/**
+ * GoogleSans ships one weight. Heavier text is thickened evenly all round, as Android's
+ * fake bold strokes the outline (about a 28th of the size), by drawing the text in a
+ * small ring of copies under itself.
+ */
+struct SyntheticBold<Content: View>: View {
+    let size: CGFloat
+    var opacity: Double = 1
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let r = size * 0.018
+        ZStack {
+            ForEach(0..<8, id: \.self) { i in
+                let a = Double(i) * .pi / 4
+                content().offset(x: r * cos(a), y: r * sin(a)).accessibilityHidden(true)
+            }
+            content()
+        }
+        .compositingGroup()
+        .opacity(opacity)
     }
 }
 

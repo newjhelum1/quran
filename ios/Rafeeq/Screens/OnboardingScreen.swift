@@ -239,8 +239,8 @@ private struct WelcomeTitle: View {
         let text = (Text(tr("onboardingAppName")).foregroundColor(p.accent) + Text(" - " + tr("onboardingTagline")).foregroundColor(p.title))
             .font(font)
             .lineSpacing(urdu ? 8 : 2)
-        // One weight of GoogleSans: bold is drawn twice, a little apart.
-        text.overlay(alignment: .topLeading) { if !urdu { text.offset(x: 32 * 0.04) } }
+        // One weight of GoogleSans: bold is thickened all round.
+        if urdu { text } else { SyntheticBold(size: 32) { text } }
     }
 }
 
