@@ -1,14 +1,6 @@
 import RafeeqCore
 import SwiftUI
 
-private let feedbackForm = "https://forms.gle/cDLne2RtGvfmqrJn9"
-private let repository = "https://github.com/teamsazen/Rafeeq"
-private let reportIssue = "https://github.com/teamsazen/Rafeeq/issues/new"
-private let privacy = "https://rafeeq.teamsazen.com/privacy"
-private let terms = "https://rafeeq.teamsazen.com/terms"
-private let website = "https://rafeeq.teamsazen.com"
-private let sazen = "https://teamsazen.com"
-
 /// The settings shown on a sheet.
 enum SettingSheet: String, Identifiable {
     case language, theme, juristic, highLatitude, hijriCorrection, timeFormat
@@ -51,16 +43,16 @@ struct SettingsScreen: View {
                 Row(id: "quranViewSettings", icon: .menuBook, subtitle: tr("settingsQuranViewSubtitle")) { nav.push(.quranSettings) },
             ]),
             ("settingsSectionSupport", [
-                Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackSubtitle")) { open(feedbackForm) },
-                Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(website) },
-                Row(id: "reportIssue", icon: .bugReport, subtitle: tr("reportIssueSubtitle")) { open(reportIssue) },
-                Row(id: "contribute", icon: .code, subtitle: tr("contributeSubtitle")) { open(repository) },
+                Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackSubtitle")) { open(Links.feedback) },
+                Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(Links.website) },
+                Row(id: "reportIssue", icon: .bugReport, subtitle: tr("reportIssueSubtitle")) { open(Links.reportIssue) },
+                Row(id: "contribute", icon: .code, subtitle: tr("contributeSubtitle")) { open(Links.repository) },
             ]),
             ("settingsSectionAppInfo", [
-                Row(id: "privacyPolicy", icon: .privacyTip, subtitle: tr("privacyPolicySubtitle")) { open(privacy) },
-                Row(id: "termsAndConditions", icon: .gavel, subtitle: tr("termsAndConditionsSubtitle")) { open(terms) },
+                Row(id: "privacyPolicy", icon: .privacyTip, subtitle: tr("privacyPolicySubtitle")) { open(Links.privacy) },
+                Row(id: "termsAndConditions", icon: .gavel, subtitle: tr("termsAndConditionsSubtitle")) { open(Links.terms) },
                 Row(id: "licenses", icon: .description, subtitle: tr("licensesSubtitle")) { nav.push(.licences) },
-                Row(id: "settingsSectionOtherApps", icon: .apps, subtitle: tr("ourAppsSubtitle")) { open(sazen) },
+                Row(id: "settingsSectionOtherApps", icon: .apps, subtitle: tr("ourAppsSubtitle")) { open(Links.sazen) },
                 Row(id: "version", icon: .tag, subtitle: "\(tr("versionSubtitle"))  •  \(version)") { nav.push(.version) },
             ]),
         ]
@@ -132,7 +124,7 @@ struct SettingsScreen: View {
 
 /// A settings choice on a sheet: an icon and title, then the options. Picking one moves
 /// the check, then the sheet slides away. Theme and language change after it has gone.
-private struct SettingSheetView: View {
+struct SettingSheetView: View {
     let sheet: SettingSheet
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var p

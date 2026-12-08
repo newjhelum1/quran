@@ -8,7 +8,7 @@ enum Route: Hashable {
     case hijriCalendar
     case asmaList(nabi: Bool)
     case asmaDetail(refs: [String], index: Int)
-    case namaz
+    case namaz(tab: Int)
     case namazGuide
     case wudu
     case ayahPicture
@@ -21,6 +21,9 @@ enum Route: Hashable {
     case licences
     case version
     case developer
+    case chooseReciter
+    case translationPicker
+    case quranReader(surah: Int?, ayah: Int?, juz: Int?)
 }
 
 /// The tab shown and the screens pushed over it.

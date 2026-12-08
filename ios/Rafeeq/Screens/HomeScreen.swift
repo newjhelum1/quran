@@ -274,7 +274,7 @@ private struct ExploreGrid: View {
     var body: some View {
         var items = [
             ExploreItem(id: "quran", icon: .quranSolid) { nav.tab = .quran },
-            ExploreItem(id: "dailyPrayerLabel", icon: .menuBookRounded) { nav.push(.namaz) },
+            ExploreItem(id: "dailyPrayerLabel", icon: .menuBookRounded) { nav.push(.namaz(tab: 0)) },
             ExploreItem(id: "qibla", icon: .kaabaSolid) { nav.tab = .qibla },
             ExploreItem(id: "homeCalendar", icon: .islamicCalendar) { nav.push(.hijriCalendar) },
             ExploreItem(id: "homeAllahsNames", icon: .allahSolid) { nav.push(.asmaList(nabi: false)) },

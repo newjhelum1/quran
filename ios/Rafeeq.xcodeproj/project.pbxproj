@@ -22,6 +22,7 @@
 		2F46F824A45E3C99D06BDCFB /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35044FFE47A1D8E5F972F73 /* Art.swift */; };
 		34F084634BE0526508362D3D /* PrayerScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65608D21D015D015E07B95F1 /* PrayerScene.swift */; };
 		34F1B2271604647DB8804EF2 /* AsmaScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DB98671D1758BD5DCE45E /* AsmaScreens.swift */; };
+		4712179DACA0F31AB164C8E5 /* AppSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74D213962AC99BBDC866CECB /* AppSearch.swift */; };
 		4C23C1AD3EE480E034C148A9 /* cupertino_icons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA137C422A7C7A7BABD712BB /* cupertino_icons.ttf */; };
 		4FB1195AC2D220EEE8E433CD /* Navigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = D89CE1785FD867BB3BE12C49 /* Navigator.swift */; };
 		507842CB4FB0F2368DFBA743 /* AppShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB433DFDDBFDD3BBAE297AE7 /* AppShell.swift */; };
@@ -87,6 +88,7 @@
 		65608D21D015D015E07B95F1 /* PrayerScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerScene.swift; sourceTree = "<group>"; };
 		68591F3D361AF8EA70EC2AAA /* AppData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppData.swift; sourceTree = "<group>"; };
 		6C793C556C720C57B417FB48 /* ur */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ur; path = ur.lproj/Localizable.strings; sourceTree = "<group>"; };
+		74D213962AC99BBDC866CECB /* AppSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSearch.swift; sourceTree = "<group>"; };
 		74E4DA1BC72EE1208643FB60 /* RafeeqCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = RafeeqCore; path = RafeeqCore; sourceTree = SOURCE_ROOT; };
 		75A534935FFD7EAC343F4A18 /* calligraphy.svg */ = {isa = PBXFileReference; path = calligraphy.svg; sourceTree = "<group>"; };
 		79F3EF26EB47830121F8556B /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -324,6 +326,7 @@
 		F2429D1CDC95502E6056C3F0 /* Screens */ = {
 			isa = PBXGroup;
 			children = (
+				74D213962AC99BBDC866CECB /* AppSearch.swift */,
 				BB433DFDDBFDD3BBAE297AE7 /* AppShell.swift */,
 				585DB98671D1758BD5DCE45E /* AsmaScreens.swift */,
 				C1FF21820EA7752A49E85751 /* HijriCalendarScreen.swift */,
@@ -494,6 +497,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				BFD2025256E386724E86593A /* AppData.swift in Sources */,
+				4712179DACA0F31AB164C8E5 /* AppSearch.swift in Sources */,
 				507842CB4FB0F2368DFBA743 /* AppShell.swift in Sources */,
 				2F46F824A45E3C99D06BDCFB /* Art.swift in Sources */,
 				34F1B2271604647DB8804EF2 /* AsmaScreens.swift in Sources */,

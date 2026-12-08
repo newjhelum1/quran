@@ -221,7 +221,9 @@ struct NamazScreen: View {
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
-    @State private var page = 0
+    @State private var page: Int
+
+    init(tab: Int = 0) { _page = State(initialValue: min(max(tab, 0), 3)) }
 
     var body: some View {
         let urdu = language == .urdu
