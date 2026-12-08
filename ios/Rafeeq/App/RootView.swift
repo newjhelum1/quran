@@ -75,10 +75,14 @@ struct RootView: View {
         case .location: LocationScreen()
         case .countryPicker: CountryPickerScreen()
         case .cityPicker: CityPickerScreen()
-        case .notificationEditor: ComingSoon(title: tr("notification"))
+        case .notificationEditor(let id):
+            if let key = NotifKey.of(id) { NotificationEditorScreen(key: key) }
+        case .notificationSound(let id):
+            if let key = NotifKey.of(id) { NotificationSoundScreen(key: key) }
+        case .notificationTiming: NotificationTimingScreen()
         case .search: AppSearchScreen().searchZoomDestination()
         case .calculationMethod: CalculationMethodScreen()
-        case .notificationSettings: ComingSoon(title: tr("notification"))
+        case .notificationSettings: NotificationSettingsScreen()
         case .quranSettings: QuranSettingsScreen()
         case .licences: LicencesScreen()
         case .licenceDetail(let i): LicenceDetailScreen(index: i)

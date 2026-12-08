@@ -9,12 +9,19 @@ struct RafeeqApp: App {
             FirebaseApp.configure()
         }
         Features.shared.start()
+        Reminders.shared.start()
     }
+
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(Features.shared)
+        }
+        // Top the prayer reminders up whenever the app comes forward.
+        .onChange(of: phase, initial: true) {
+            if phase == .active { Reminders.shared.scheduleSoon() }
         }
     }
 }

@@ -76,6 +76,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Hijri correction", "ہجری کورکشن"), place: prayer, icon: .calendar, keys: "hijri correction date adjust moon ہجری") { $0.sheet(.hijriCorrection) },
         AppEntry(title: Bi("Time format", "وقت کا فارمیٹ"), place: prayer, icon: .schedule, keys: "time format 12 24 hour clock وقت") { $0.sheet(.timeFormat) },
         AppEntry(title: Bi("Notifications", "اطلاعات"), place: prayer, icon: .notifications, keys: "notification azan adhan alarm reminder sound اذان اطلاع") { $0.push(.notificationSettings) },
+        AppEntry(title: Bi("Notification time", "اطلاع کا وقت"), place: prayer, icon: .schedule, keys: "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { $0.push(.notificationTiming) },
         AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Choose reciter", "قاری منتخب کریں"), place: quran, icon: .recordVoice, keys: "reciter qari audio recitation sudais alafasy قاری تلاوت") { $0.push(.chooseReciter) },
         AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker(forPicture: false)) },

@@ -44,6 +44,7 @@ public final class Settings {
     public private(set) var timeFormat = TimeFormat.twelveHour
     /// The ongoing live prayer status; on unless turned off.
     public private(set) var liveNotification = true
+    public private(set) var notifications = NotificationSettings()
     public private(set) var location: UserLocation?
     public private(set) var quranView = QuranViewSettings()
     public private(set) var bookmarks: [Bookmark] = []
@@ -72,6 +73,7 @@ public final class Settings {
         highLatitude = HighLatitude.of(prayer["highLatitudeAdjustment"] as? String)
         timeFormat = TimeFormat.of(prayer["timeFormat"] as? String)
         liveNotification = prayer["liveNotificationEnabled"] as? Bool ?? true
+        notifications = NotificationSettings.parse(prayer)
 
         let place = json(Self.userLocation)
         if let latitude = (place["latitude"] as? NSNumber)?.doubleValue, let longitude = (place["longitude"] as? NSNumber)?.doubleValue {
@@ -138,6 +140,31 @@ public final class Settings {
     public func setLiveNotification(_ enabled: Bool) {
         liveNotification = enabled
         update(Self.prayerSettings) { $0["liveNotificationEnabled"] = enabled }
+    }
+
+    public func setNotificationEnabled(_ key: NotifKey, _ enabled: Bool) {
+        var value = notifications
+        value.enabled[key] = enabled
+        saveNotifications(value)
+    }
+
+    public func setNotificationSound(_ key: NotifKey, _ sound: NotificationSound) {
+        guard key.availableSounds.contains(sound) else { return }
+        var value = notifications
+        value.sounds[key] = sound
+        saveNotifications(value)
+    }
+
+    public func setNotificationTiming(_ timing: NotificationTiming) {
+        var value = notifications
+        value.timing = timing
+        saveNotifications(value)
+    }
+
+    private func saveNotifications(_ value: NotificationSettings) {
+        notifications = value
+        update(Self.prayerSettings) { value.write(&$0) }
+        onRemindersChanged?()
     }
 
     /// Replaces the location, as the Flutter app's UserLocation.toMap wrote it.

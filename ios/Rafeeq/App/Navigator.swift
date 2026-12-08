@@ -23,6 +23,8 @@ enum Route: Hashable {
     case search
     case calculationMethod
     case notificationSettings
+    case notificationSound(String)
+    case notificationTiming
     case quranSettings
     case licences
     case licenceDetail(Int)

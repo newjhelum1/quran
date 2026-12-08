@@ -77,7 +77,8 @@ struct OnboardingScreen: View {
         case .notifications:
             busy = true
             Task {
-                _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+                _ = await Reminders.shared.requestPermission()
+                Reminders.shared.scheduleSoon()
                 busy = false
                 next()
             }
