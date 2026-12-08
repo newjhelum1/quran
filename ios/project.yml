@@ -62,8 +62,6 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/res/raw/licenses.json
         buildPhase: resources
-      - path: ../android/app/src/main/res/font/google_sans.ttf
-        buildPhase: resources
       # The icon fonts are read for their outlines (UI/Glyph.swift), not registered.
       - path: ../android/app/src/main/res/font/material_icons.otf
         buildPhase: resources
@@ -131,7 +129,6 @@ targets:
           - com.sazen.rafeeq.quran.prayertimes.qiblah.reminders
         NSLocationWhenInUseUsageDescription: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
         UIAppFonts:
-          - google_sans.ttf
           - NotoNastaliqUrdu.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf

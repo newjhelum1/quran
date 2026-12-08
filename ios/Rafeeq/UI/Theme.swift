@@ -93,8 +93,8 @@ extension EnvironmentValues {
 
 /// The app's fonts, the same files as the Android app (listed in Info.plist's UIAppFonts).
 enum AppFont {
-    /// Google Sans, cut to the Latin scripts; one weight, heavier text is synthesised.
-    static func sans(_ size: CGFloat) -> Font { .custom("GoogleSans-Regular", size: size) }
+    /// The iPhone's own font (San Francisco) for English, in its real weights.
+    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: size, weight: weight) }
     /// Noto Nastaliq Urdu, scaled to sit like the old Jameel Noori.
     static func urdu(_ size: CGFloat) -> Font { .custom("NotoNastaliqUrdu-Regular", size: size) }
     /// PDMS Saleem for the Quran's Arabic.

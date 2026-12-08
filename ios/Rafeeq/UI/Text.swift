@@ -62,7 +62,7 @@ func time(_ value: LocalDateTime?) -> String {
 }
 
 enum FontFamily {
-    /// GoogleSans, or Noto Nastaliq Urdu in Urdu.
+    /// The iPhone's font, or Noto Nastaliq Urdu in Urdu.
     case ui
     case sans
     case urdu
@@ -72,8 +72,17 @@ enum FontFamily {
 enum Weight {
     case regular, medium, semibold, bold
 
-    /// GoogleSans ships one weight; heavier text is drawn bolder, as Android synthesises it.
+    /// The Urdu and Quran fonts ship one weight; heavier text in them is drawn bolder, as Android synthesises it.
     var synthetic: Bool { self == .semibold || self == .bold }
+
+    var system: Font.Weight {
+        switch self {
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        }
+    }
 }
 
 /// Text in the app's fonts, as the Android app's Txt and style().
@@ -108,13 +117,18 @@ struct Txt: View {
 
     @Environment(\.appLanguage) private var language
 
-    private var font: Font {
+    /// The iPhone's font has every weight; the others are drawn bolder by hand.
+    private var isSystem: Bool {
         switch family {
-        case .ui: language == .urdu ? AppFont.urdu(size) : AppFont.sans(size)
-        case .sans: AppFont.sans(size)
-        case .urdu: AppFont.urdu(size)
-        case .quran: AppFont.quran(size)
+        case .ui: language != .urdu
+        case .sans: true
+        case .urdu, .quran: false
         }
+    }
+
+    private var font: Font {
+        if isSystem { return AppFont.sans(size, weight.system) }
+        return family == .quran ? AppFont.quran(size) : AppFont.urdu(size)
     }
 
     @Environment(\.self) private var environment
@@ -130,7 +144,7 @@ struct Txt: View {
     }
 
     var body: some View {
-        if weight.synthetic {
+        if weight.synthetic && !isSystem {
             // Drawn opaque and faded as one, so the copies do not darken a see-through colour.
             var ink = color.resolve(in: environment)
             let opacity = Double(ink.opacity)
@@ -143,7 +157,7 @@ struct Txt: View {
 }
 
 /**
- * GoogleSans ships one weight. Heavier text is thickened evenly all round, as Android's
+ * The Urdu and Quran fonts ship one weight. Heavier text is thickened evenly all round, as Android's
  * fake bold strokes the outline (about a 28th of the size), by drawing the text in a
  * small ring of copies under itself.
  */

@@ -39,7 +39,6 @@
 		5AF7921D69454DFAF44AC144 /* asma_ul_husna.json in Resources */ = {isa = PBXBuildFile; fileRef = 13ED5F83A4185C374CF398B6 /* asma_ul_husna.json */; };
 		5B502EAF891144B08ED43568 /* LocationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD598CC46777DD40FD7DFF59 /* LocationService.swift */; };
 		5BFE6E92BD954D731B69EF67 /* ReaderScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AA810633D5A5377705ABDF6 /* ReaderScreen.swift */; };
-		617A3E0AB0DB44F72E8B0A90 /* google_sans.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5E581D1D8AFDA1221766AEDD /* google_sans.ttf */; };
 		677B3BA62064AA28E75144B1 /* AlQuranNeo5x3-Arabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */; };
 		6883B731C98F0B09CF51EB8F /* search in Resources */ = {isa = PBXBuildFile; fileRef = DA14A6DA8B3761DBF496F949 /* search */; };
 		6CF45139DE3F5395D9053C9E /* prayer_sunrise.webp in Resources */ = {isa = PBXBuildFile; fileRef = 5AF9C2EF59DE57B5C2213A4C /* prayer_sunrise.webp */; };
@@ -117,7 +116,6 @@
 		5AF9C2EF59DE57B5C2213A4C /* prayer_sunrise.webp */ = {isa = PBXFileReference; path = prayer_sunrise.webp; sourceTree = "<group>"; };
 		5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AlQuranNeo5x3-Arabic.ttf"; sourceTree = "<group>"; };
 		5E2D55FDF14736A02F0A89C9 /* Glyph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyph.swift; sourceTree = "<group>"; };
-		5E581D1D8AFDA1221766AEDD /* google_sans.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = google_sans.ttf; sourceTree = "<group>"; };
 		6049AD2FF0D584DAC5790913 /* QuranSettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranSettingsScreen.swift; sourceTree = "<group>"; };
 		625C7F352BA72A37E4C9A475 /* Widgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widgets.swift; sourceTree = "<group>"; };
 		65608D21D015D015E07B95F1 /* PrayerScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerScene.swift; sourceTree = "<group>"; };
@@ -290,7 +288,6 @@
 			isa = PBXGroup;
 			children = (
 				BA137C422A7C7A7BABD712BB /* cupertino_icons.ttf */,
-				5E581D1D8AFDA1221766AEDD /* google_sans.ttf */,
 				17710A82A2DB2A57FF1C17DA /* islamic_icons.ttf */,
 				3ECE5C82B34F360C43F27B05 /* material_icons.otf */,
 			);
@@ -502,7 +499,6 @@
 				21CA83B79BAF4880F0144582 /* calligraphy.svg in Resources */,
 				A7ACDC45E9732D3470788B5A /* calligraphy_path.txt in Resources */,
 				4C23C1AD3EE480E034C148A9 /* cupertino_icons.ttf in Resources */,
-				617A3E0AB0DB44F72E8B0A90 /* google_sans.ttf in Resources */,
 				AB203D5076359AF61A7DDE62 /* islamic_icons.ttf in Resources */,
 				7508720F6AC66F0201FF5A9F /* legal.json in Resources */,
 				2882A09A8A9B883F6CE9400F /* licenses.json in Resources */,

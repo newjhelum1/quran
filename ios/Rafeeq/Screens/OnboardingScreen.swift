@@ -198,7 +198,7 @@ private struct Page<Content: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         if welcome {
-                            AppLogo(size: 72).padding(.bottom, 24)
+                            AppLogo(size: 88, corner: 12).padding(.bottom, 24)
                             WelcomeTitle()
                         } else if let title {
                             Txt(title, 28, p.title, .bold)
@@ -235,12 +235,11 @@ private struct WelcomeTitle: View {
 
     var body: some View {
         let urdu = language.rtl
-        let font = urdu ? AppFont.urdu(32) : AppFont.sans(32)
+        let font = urdu ? AppFont.urdu(32) : AppFont.sans(32, .bold)
         let text = (Text(tr("onboardingAppName")).foregroundColor(p.accent) + Text(" - " + tr("onboardingTagline")).foregroundColor(p.title))
             .font(font)
             .lineSpacing(urdu ? 8 : 2)
-        // One weight of GoogleSans: bold is thickened all round.
-        if urdu { text } else { SyntheticBold(size: 32) { text } }
+        text
     }
 }
 
