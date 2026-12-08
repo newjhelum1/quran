@@ -22,8 +22,8 @@ extension View {
     }
 }
 
-/// Room for the bottom bar under a tab's list.
-let tabBottomPadding: CGFloat = 128
+/// Room under a tab's list; the tab bar and mini player keep their own room in the safe area.
+let tabBottomPadding: CGFloat = 24
 /// Room under a pushed screen's list.
 let screenBottomPadding: CGFloat = 60
 

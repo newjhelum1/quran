@@ -54,7 +54,7 @@ struct HomeScreen: View {
         }
         .background(p.background)
         .overlay(alignment: .bottomTrailing) {
-            SearchFab().padding(.horizontal, 16).padding(.bottom, 84)
+            SearchFab().padding(.horizontal, 16).padding(.bottom, 16)
         }
         .task {
             // The clock ticks every second, on the second.

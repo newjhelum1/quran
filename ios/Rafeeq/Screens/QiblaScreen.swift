@@ -125,7 +125,7 @@ struct QiblaScreen: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Spacer().frame(height: tabBottomPadding + (audio.state.isVisible ? miniPlayerHeight : 0))
+                Spacer().frame(height: tabBottomPadding)
             }
             .frame(maxWidth: 620)
             .frame(maxWidth: .infinity)

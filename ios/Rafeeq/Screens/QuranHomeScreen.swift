@@ -141,7 +141,7 @@ private struct IndexList<Content: View>: View {
             LazyVStack(spacing: 8, content: content)
                 .padding(.horizontal, 12)
                 .padding(.top, 12)
-                .padding(.bottom, tabBottomPadding + (audio.state.isVisible ? miniPlayerHeight : 0))
+                .padding(.bottom, tabBottomPadding)
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
         }

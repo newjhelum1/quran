@@ -60,10 +60,12 @@ private struct NoteContent: View {
         let urdu = language.rtl
         ScrollView {
             VStack(spacing: 0) {
-                Emblem(width: 200, card: true)
+            // The sky runs to the sheet's edges and fades into it at the bottom.
+            Emblem(width: 200, card: true)
+            VStack(spacing: 0) {
                 Txt(tr("firstNoteTitle"), 22, p.title, .bold, align: .center, leading: urdu ? 8 : 22 * 0.05)
                     .frame(maxWidth: .infinity)
-                    .padding(.top, 18)
+                    .padding(.top, 2)
                     .reveal(0.16)
                 Txt(tr("firstNoteMessage"), 16, p.subtitle, align: .center, leading: urdu ? 6 : 16 * 0.25)
                     .frame(maxWidth: .infinity)
@@ -92,9 +94,9 @@ private struct NoteContent: View {
                 Pill(label: tr("reportMistake"), filled: false, icon: .mail, action: report).padding(.top, 10).reveal(0.46)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 32)
-            .padding(.bottom, 8)
             .frame(maxWidth: 560)
+            }
+            .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             // The sheet takes the note's height, so nothing empty sits under the buttons.
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }

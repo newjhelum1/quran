@@ -198,13 +198,15 @@ struct Emblem: View {
                     .shown(shown >= 2, still)
             }
         }
-        .padding(.top, card ? width * 0.26 : 0)
-        .padding(.bottom, card ? width * 0.14 : 0)
+        .padding(.top, card ? width * 0.3 : 0)
+        .padding(.bottom, card ? width * 0.32 : 0)
         .frame(maxWidth: card ? .infinity : nil)
         .background {
             if card {
                 EmblemSky(sky: sky, shown: shown)
-                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                    // Into the sheet's own colour, no hard edge.
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.5), .init(color: .clear, location: 1)],
+                                         startPoint: .top, endPoint: .bottom))
             }
         }
         .onAppear {
@@ -243,7 +245,7 @@ private struct EmblemSky: View {
             .opacity(shown >= 1 ? 1 : 0.6)
             if Ramadan.on {
                 Canvas { g, size in
-                    Crescent.draw(&g, center: CGPoint(x: size.width - 44, y: 40), radius: 18, sky: sky)
+                    Crescent.draw(&g, center: CGPoint(x: size.width - 48, y: 48), radius: 20, sky: sky)
                 }
                 .opacity(shown >= 3 ? 1 : 0)
                 SwayingLantern()

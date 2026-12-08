@@ -33,6 +33,8 @@ enum PlayerPlace { case elsewhere, reader, ayahFocus }
 struct MiniPlayerSlot: View {
     let place: PlayerPlace
     var show = true
+    /// Over the tabs: a rounded card floating above the tab bar, glass on iOS 26.
+    var floating = false
     @State private var audio = QuranAudio.shared
     @Environment(\.palette) private var p
     @Environment(\.accessibilityReduceMotion) private var still
@@ -40,13 +42,18 @@ struct MiniPlayerSlot: View {
     var body: some View {
         VStack(spacing: 0) {
             if show && audio.state.isVisible {
-                MiniPlayer(place: place)
-                    .background(p.card)
+                Group {
+                    if floating {
+                        MiniPlayer(place: place).floatingCard(p.card)
+                    } else {
+                        MiniPlayer(place: place).background(p.card)
+                    }
+                }
                     .transition(still ? .opacity : .move(edge: .bottom).combined(with: .opacity))
             }
         }
         .background(alignment: .bottom) {
-            if show && audio.state.isVisible { p.card.ignoresSafeArea(edges: .bottom) }
+            if show && audio.state.isVisible && !floating { p.card.ignoresSafeArea(edges: .bottom) }
         }
         .animation(still ? nil : .spring(response: 0.36, dampingFraction: 0.82), value: show && audio.state.isVisible)
     }
@@ -231,5 +238,20 @@ struct PlayingWave: View {
             }
         }
         .frame(width: 24, height: 24)
+    }
+}
+
+private extension View {
+    func floatingCard(_ color: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
+        return Group {
+            if #available(iOS 26, *) {
+                clipShape(shape).glassEffect(.regular, in: shape)
+            } else {
+                background(color, in: shape).clipShape(shape).shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 }
