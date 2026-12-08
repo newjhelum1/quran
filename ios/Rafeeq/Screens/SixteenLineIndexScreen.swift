@@ -172,7 +172,7 @@ private struct QuarterSheet: View {
                 PickerTile(title: tr(title), selected: false, subtitle: tr("sixteenLinePageNumber", localNumber(position.page))) { pick(position) }
             }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 12)
         .padding(.top, 24)
         .frame(maxHeight: .infinity, alignment: .top)
         .background(p.background)

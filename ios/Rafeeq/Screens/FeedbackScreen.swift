@@ -286,7 +286,7 @@ private struct SendWithSheet: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 12)
         .padding(.top, 28)
         .padding(.bottom, 12)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }

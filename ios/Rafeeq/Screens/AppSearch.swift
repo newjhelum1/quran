@@ -70,6 +70,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Language", "زبان"), place: general, icon: .translate, keys: "language english urdu زبان اردو") { $0.sheet(.language) },
         AppEntry(title: Bi("Location", "مقام"), place: general, icon: .location, keys: "location city country gps مقام شہر") { $0.push(.location) },
         AppEntry(title: Bi("App theme", "ایپ تھیم"), place: general, icon: .palette, keys: "theme dark light mode night تھیم") { $0.sheet(.theme) },
+        AppEntry(title: Bi("Customize Home", "ہوم اپنی مرضی کا"), place: general, icon: .tune, keys: "customize home layout show hide explore countdown cards today forbidden share ہوم ترتیب") { $0.push(.customizeHome) },
         AppEntry(title: Bi("Advanced options", "ایڈوانس آپشنز"), place: prayer, icon: .tune, keys: "advanced options prayer calculation juristic high latitude ایڈوانس") { $0.push(.prayerAdvanced) },
         AppEntry(title: Bi("Calculation method", "حساب کا طریقہ"), place: prayer, icon: .clock, keys: "calculation method karachi isna mwl umm al qura حساب") { $0.push(.calculationMethod) },
         AppEntry(title: Bi("Juristic method", "فقہی طریقہ"), place: prayer, icon: .layers, keys: "juristic method hanafi shafi asr fiqh فقہی حنفی") { $0.sheet(.juristic) },

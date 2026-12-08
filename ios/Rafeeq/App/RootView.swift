@@ -102,6 +102,7 @@ struct RootView: View {
         case .ayahFocus: AyahFocusScreen()
         case .prayerAdvanced: PrayerAdvancedScreen()
         case .feedback: FeedbackScreen()
+        case .customizeHome: CustomizeHomeScreen()
         }
     }
 }

@@ -31,6 +31,7 @@
 		34F1B2271604647DB8804EF2 /* AsmaScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DB98671D1758BD5DCE45E /* AsmaScreens.swift */; };
 		3734BF0D2043467FA61589D5 /* Splash.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CB2B88DF281F5C48B33F16 /* Splash.swift */; };
 		3BA9358F7E6EB7A4A7BA7438 /* ReciterPhotoLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */; };
+		437BDF5DE1730539B61CF37A /* HomeLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4612A81C63DDE5C394A92419 /* HomeLayout.swift */; };
 		4712179DACA0F31AB164C8E5 /* AppSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74D213962AC99BBDC866CECB /* AppSearch.swift */; };
 		488E27F0454039FCE68CEE03 /* QuranSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6049AD2FF0D584DAC5790913 /* QuranSettingsScreen.swift */; };
 		4C23C1AD3EE480E034C148A9 /* cupertino_icons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA137C422A7C7A7BABD712BB /* cupertino_icons.ttf */; };
@@ -54,6 +55,7 @@
 		8260917111AC145B03DEED49 /* QiblaScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84AFA00A0C69F413D5682222 /* QiblaScreen.swift */; };
 		85121EFEF75CBFC9C3C4290F /* NotoNastaliqUrdu.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */; };
 		85643BD5E2F2147C6B5C0CBA /* releases.json in Resources */ = {isa = PBXBuildFile; fileRef = 8CF8B6DF85D5A15C95FD12F8 /* releases.json */; };
+		8581CCB6048A0E5EE30BE284 /* CustomizeHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B8B432B6E1191DA29022CA2 /* CustomizeHomeScreen.swift */; };
 		86C756F034A967EC213A7A9A /* Widgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 625C7F352BA72A37E4C9A475 /* Widgets.swift */; };
 		86FA842B44F6C21FE17099C0 /* prayer_dhuhr.webp in Resources */ = {isa = PBXBuildFile; fileRef = 29547FD5042227D6D16A421A /* prayer_dhuhr.webp */; };
 		897DF2393772BB859758C6A8 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = 547A60410A03D9C52A4FACCB /* FirebaseRemoteConfig */; };
@@ -120,6 +122,7 @@
 		40D7CA1B1FBEACC35EE5102B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		416D6950E246E8D266705AE0 /* azan1.caf */ = {isa = PBXFileReference; path = azan1.caf; sourceTree = "<group>"; };
 		44E166CF3252ED21EAF76B36 /* legal.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = legal.json; sourceTree = "<group>"; };
+		4612A81C63DDE5C394A92419 /* HomeLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeLayout.swift; sourceTree = "<group>"; };
 		48C38D1084B1B98F8B556A4D /* LocationScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationScreen.swift; sourceTree = "<group>"; };
 		4912409F93B5086EE4D0E3B5 /* Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Text.swift; sourceTree = "<group>"; };
 		5278FAA1110FC65224E91CC1 /* AboutScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutScreens.swift; sourceTree = "<group>"; };
@@ -143,6 +146,7 @@
 		7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = NotoNastaliqUrdu.ttf; sourceTree = "<group>"; };
 		84257437458C2FD4BBCB4CA3 /* SixteenLineScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixteenLineScreen.swift; sourceTree = "<group>"; };
 		84AFA00A0C69F413D5682222 /* QiblaScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaScreen.swift; sourceTree = "<group>"; };
+		8B8B432B6E1191DA29022CA2 /* CustomizeHomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomizeHomeScreen.swift; sourceTree = "<group>"; };
 		8C1811591E6302F057851AFF /* QuranAudio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranAudio.swift; sourceTree = "<group>"; };
 		8CF8B6DF85D5A15C95FD12F8 /* releases.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = releases.json; sourceTree = "<group>"; };
 		91028EA2CB07D24EC6036B7A /* SixteenLinePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SixteenLinePage.swift; sourceTree = "<group>"; };
@@ -205,6 +209,7 @@
 			children = (
 				68591F3D361AF8EA70EC2AAA /* AppData.swift */,
 				DB2023E2121F0294F539C4F4 /* Features.swift */,
+				4612A81C63DDE5C394A92419 /* HomeLayout.swift */,
 				FD598CC46777DD40FD7DFF59 /* LocationService.swift */,
 				D89CE1785FD867BB3BE12C49 /* Navigator.swift */,
 				8C1811591E6302F057851AFF /* QuranAudio.swift */,
@@ -428,6 +433,7 @@
 				BB433DFDDBFDD3BBAE297AE7 /* AppShell.swift */,
 				585DB98671D1758BD5DCE45E /* AsmaScreens.swift */,
 				32073BD66B1C898961CB3F2B /* AyahPictureScreen.swift */,
+				8B8B432B6E1191DA29022CA2 /* CustomizeHomeScreen.swift */,
 				FA2308CD6C4F10FA9D7B4F53 /* ExpandedPlayer.swift */,
 				01043E0E477351E164465301 /* FeedbackScreen.swift */,
 				1498C567C9A3E14857F7F796 /* FirstLaunchNote.swift */,
@@ -628,6 +634,7 @@
 				56C98DD36133077B7FFB3C8D /* AyahPictureScreen.swift in Sources */,
 				D34F7C6736756F279BEDDE69 /* Calligraphy.swift in Sources */,
 				008693ACDEA0414EC3BECEC0 /* Controls.swift in Sources */,
+				8581CCB6048A0E5EE30BE284 /* CustomizeHomeScreen.swift in Sources */,
 				6F00A5EED84193C92FBF0424 /* EventArt.swift in Sources */,
 				20BB8877961943E7A45CE6DD /* ExpandedPlayer.swift in Sources */,
 				BE9297E55EC4DF6ED88E9DB3 /* Features.swift in Sources */,
@@ -636,6 +643,7 @@
 				F559B824A5325451C75EDEB3 /* Glyph.swift in Sources */,
 				51B656BDA1510F89DC6B7BAB /* HijriCalendarScreen.swift in Sources */,
 				C8287310496EF5DCF64F3F81 /* HomeCountdown.swift in Sources */,
+				437BDF5DE1730539B61CF37A /* HomeLayout.swift in Sources */,
 				A09B94E21C2ED018D8896EE1 /* HomeScreen.swift in Sources */,
 				92F8A0FF6B67B20D8289E9F2 /* LocationScreen.swift in Sources */,
 				5B502EAF891144B08ED43568 /* LocationService.swift in Sources */,

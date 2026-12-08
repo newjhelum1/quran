@@ -18,13 +18,16 @@ struct HomeScreen: View {
         let location = settings.location
         let day = cache.day(location, date, settings)
         let hijri = settings.hijriCorrection.hijri(date)
-        let countdown = Countdown.at(now, cache.occasions(location, date, settings, features.homeCountdown))
+        let layout = HomeLayout.shared
+        let upcoming = Countdown.at(now, cache.occasions(location, date, settings, features.homeCountdown))
+        // The big banner, unless the person chose the slim bar under the title instead.
+        let countdown = layout.bigCountdown ? upcoming : nil
         let sky = CountdownColors.of(dark: p.dark)
         // While the sky shows, the app bar takes its colour (night or dawn), easing back as the banner folds away.
         let night = countdown == nil ? 0 : 1 - folded / countdownHeight
 
         VStack(spacing: 0) {
-            AppBar(title: tr("appTitle"), divider: countdown == nil, countdown: false, background: p.background.mix(sky.top, night), content: p.title.mix(sky.ink, night)) {
+            AppBar(title: tr("appTitle"), divider: countdown == nil, countdown: !layout.bigCountdown, background: p.background.mix(sky.top, night), content: p.title.mix(sky.ink, night)) {
                 LocationPill(
                     label: location?.city ?? location?.country ?? tr("locationNotSet"),
                     ink: p.title.mix(sky.ink, night),
@@ -96,8 +99,8 @@ struct HomeScreen: View {
         let local = { (millis: Int?) -> LocalDateTime? in millis.flatMap { day?.local($0) } }
 
         return VStack(alignment: .leading, spacing: 0) {
+            let layout = HomeLayout.shared
             TodayDates(hijri: hijriLong(hijri), date: date, language: language)
-            Spacer().frame(height: 16)
             let pair = day?.previousAndNext(now)
             let five: [(String, Int?, Prayer)] = [
                 ("prayerFajr", today?.fajr, .fajr),
@@ -106,6 +109,8 @@ struct HomeScreen: View {
                 ("prayerMaghrib", today?.maghrib, .maghrib),
                 ("prayerIsha", today?.isha, .isha),
             ]
+            if layout.prayerCard {
+            Spacer().frame(height: 16)
             PrayerDayCard(
                 nextPrayer: tr(prayerNameKey(pair?.next.prayer ?? .none, today: date)),
                 countdown: formatCountdown(millis: pair.map { now.millis(until: $0.next.time) }),
@@ -117,12 +122,14 @@ struct HomeScreen: View {
                 scene: PrayerScene.at(now, day),
                 action: prayerTimes
             )
+            }
 
             Spacer().frame(height: 24)
             SectionTitle(tr("homeExplore"))
             Spacer().frame(height: 12)
             ExploreGrid()
 
+            if layout.today {
             Spacer().frame(height: 24)
             SectionTitle(tr("homeToday"))
             Spacer().frame(height: 12)
@@ -131,7 +138,9 @@ struct HomeScreen: View {
                 TimeCard(icon: .sunny, label: tr("iftar"), time: time(local(today?.maghrib)), action: prayerTimes)
                 TimeCard(icon: .nightlight, label: tr("homeTahajjud"), time: time(day?.tahajjudStart), action: prayerTimes)
             }
+            }
 
+            if layout.forbidden {
             Spacer().frame(height: 24)
             SectionTitle(tr("homeForbiddenSalatTimes"))
             Spacer().frame(height: 12)
@@ -141,11 +150,14 @@ struct HomeScreen: View {
                 ForbiddenCard(label: tr("homeNoon"), start: time(dhuhr?.plusMinutes(-10)), end: time(dhuhr), scene: .noon, action: prayerTimes)
                 ForbiddenCard(label: tr("homeSunset"), start: time(maghrib?.plusMinutes(-15)), end: time(maghrib), scene: .sunset, action: prayerTimes)
             }
+            }
 
+            if layout.share {
             Spacer().frame(height: 24)
             SectionTitle(tr("homeShareRafeeq"))
             Spacer().frame(height: 12)
             SharingCard()
+            }
         }
     }
 }
@@ -467,6 +479,20 @@ private struct SunPath: View {
     }
 }
 
+/// Explore's items, in order: the id (also its title's key) and icon. Customize Home lists
+/// the same ones.
+@MainActor func exploreCatalog(asmaUnNabi: Bool) -> [(id: String, icon: Glyph)] {
+    var items: [(id: String, icon: Glyph)] = [
+        ("quran", .quranSolid), ("prayerTimes", .mosque), ("dailyPrayerLabel", .menuBookRounded),
+        ("qibla", .kaabaSolid), ("homeCalendar", .islamicCalendar), ("homeAllahsNames", .allahSolid),
+    ]
+    // Hidden until the list is verified; switched on from Remote Config.
+    if asmaUnNabi { items.append(("homeProphetsNames", .muhammadSolid)) }
+    items.append(("homeAyahPicture", .photoOnRectangle))
+    items.append(("sixteenLineQuran", .quranBookSolid))
+    return items
+}
+
 private struct ExploreItem: Identifiable {
     let id: String
     let icon: Glyph
@@ -478,21 +504,24 @@ private struct ExploreGrid: View {
     @Environment(Features.self) private var features
     @Environment(\.palette) private var p
 
-    var body: some View {
-        var items = [
-            ExploreItem(id: "quran", icon: .quranSolid) { nav.tab = .quran },
-            ExploreItem(id: "prayerTimes", icon: .mosque) { nav.push(.prayerTimes) },
-            ExploreItem(id: "dailyPrayerLabel", icon: .menuBookRounded) { nav.push(.namaz(tab: 0)) },
-            ExploreItem(id: "qibla", icon: .kaabaSolid) { nav.tab = .qibla },
-            ExploreItem(id: "homeCalendar", icon: .islamicCalendar) { nav.push(.hijriCalendar) },
-            ExploreItem(id: "homeAllahsNames", icon: .allahSolid) { nav.push(.asmaList(nabi: false)) },
-        ]
-        // Hidden until the list is verified; switched on from Remote Config.
-        if features.asmaUnNabi {
-            items.append(ExploreItem(id: "homeProphetsNames", icon: .muhammadSolid) { nav.push(.asmaList(nabi: true)) })
+    private func open(_ id: String) {
+        switch id {
+        case "quran": nav.tab = .quran
+        case "prayerTimes": nav.push(.prayerTimes)
+        case "dailyPrayerLabel": nav.push(.namaz(tab: 0))
+        case "qibla": nav.tab = .qibla
+        case "homeCalendar": nav.push(.hijriCalendar)
+        case "homeAllahsNames": nav.push(.asmaList(nabi: false))
+        case "homeProphetsNames": nav.push(.asmaList(nabi: true))
+        case "homeAyahPicture": nav.push(.ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false))
+        default: nav.push(.sixteenLine)
         }
-        items.append(ExploreItem(id: "homeAyahPicture", icon: .photoOnRectangle) { nav.push(.ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false)) })
-        items.append(ExploreItem(id: "sixteenLineQuran", icon: .quranBookSolid) { nav.push(.sixteenLine) })
+    }
+
+    var body: some View {
+        let items = exploreCatalog(asmaUnNabi: features.asmaUnNabi)
+            .filter { HomeLayout.shared.shows($0.id) }
+            .map { item in ExploreItem(id: item.id, icon: item.icon) { open(item.id) } }
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
             ForEach(items) { item in
                 ExploreCard(label: tr(item.id), icon: item.icon, action: item.action)

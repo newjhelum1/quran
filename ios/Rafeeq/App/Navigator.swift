@@ -38,6 +38,7 @@ enum Route: Hashable {
     case ayahFocus
     case prayerAdvanced
     case feedback
+    case customizeHome
 }
 
 /// The tab shown and the screens pushed over it.

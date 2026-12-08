@@ -31,6 +31,7 @@ struct SettingsScreen: View {
                 Row(id: "language", icon: .translate, subtitle: languageLabel(s.language)) { sheet = .language },
                 Row(id: "location", icon: .explore, subtitle: locationLabel()) { nav.push(.location) },
                 Row(id: "appTheme", icon: .palette, subtitle: themeLabel(s.themeMode)) { sheet = .theme },
+                Row(id: "customizeHome", icon: .tune, subtitle: tr("customizeHomeSubtitle")) { nav.push(.customizeHome) },
             ]),
             ("settingsSectionPrayer", [
                 Row(id: "hijriCorrection", icon: .calendar, subtitle: tr(s.hijriCorrection.labelKey)) { sheet = .hijriCorrection },
@@ -192,7 +193,7 @@ struct SettingSheetView: View {
                     }
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 12)
             .padding(.top, 28)
             .padding(.bottom, 8)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
