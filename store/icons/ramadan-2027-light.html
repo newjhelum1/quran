@@ -1,0 +1,32 @@
+<!doctype html>
+<!-- Ramadan 2027 launcher icon, light (dawn) version for light mode, full 108dp adaptive layer (768px; the middle 512px is what phones show).
+     Render: Chrome headless --window-size=768,768 --force-device-scale-factor=2, then resize into the mipmaps. --><html><head><meta charset="utf-8"><style>
+@font-face{font-family:GS;src:url("../listing/fonts/GoogleSans.ttf");font-weight:100 900}
+@font-face{font-family:UR;src:url("../listing/fonts/NotoNastaliqUrdu.ttf")}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:768px;height:768px;position:relative;overflow:hidden}
+body.one{padding:0;background:none} body.one .ic:not(.on){display:none}
+.ic{position:relative;width:512px;height:512px;overflow:hidden;background:#033736;font-family:GS}
+.cal{position:absolute;left:50%;width:270px;transform:translateX(-50%)}
+.t{position:absolute;left:0;right:0;text-align:center}
+svg{position:absolute}
+</style></head><body>
+<div class="ic" id="b" style="background:none;overflow:visible;position:absolute;left:128px;top:128px">
+  <div style="position:absolute;left:-128px;top:-128px;width:768px;height:768px;background:radial-gradient(614px 461px at 384px 128px,#FFFBF1 0%,#F8ECCF 48%,#DCEBE3 100%)"></div>
+  <svg width="512" height="512" style="left:0;top:0;overflow:visible">
+    <g fill="#C9A75A" opacity=".75"><circle cx="150" cy="96" r="3"/><circle cx="300" cy="60" r="2.5"/><circle cx="236" cy="118" r="2"/><circle cx="440" cy="214" r="2.5"/><circle cx="76" cy="228" r="2"/><circle cx="350" cy="150" r="2"/></g>
+    <defs><mask id="mb"><rect width="512" height="512" fill="#fff"/><circle cx="398" cy="102" r="34" fill="#000"/></mask></defs>
+    <circle cx="384" cy="114" r="38" fill="#D9A93F" mask="url(#mb)"/>
+    <line x1="118" y1="-128" x2="118" y2="80" stroke="#C9A75A" stroke-width="3"/>
+    <path d="M106 80 h24 l9 19 v44 l-9 19 h-24 l-9 -19 v-44z" fill="#D9B860"/>
+    <rect x="108" y="102" width="20" height="38" rx="4" fill="#FFF1C4"/>
+    <path d="M111 162 h14 l-7 12z" fill="#D9B860"/>
+    <path transform="translate(0,26)" d="M98 342 h48 v66 h-48 l18 -33z" fill="#9C7B35"/>
+    <path transform="translate(0,26)" d="M414 342 h-48 v66 h48 l-18 -33z" fill="#9C7B35"/>
+    <path transform="translate(0,26)" d="M128 392 l18 16 v-16z M384 392 l-18 16 v-16z" fill="#6E5524"/>
+    <rect transform="translate(0,26)" x="128" y="326" width="256" height="66" fill="#D7B867"/>
+  </svg>
+  <div class="cal" style="top:162px;width:236px;height:180px;background:#033736;-webkit-mask:url(../../android/app/src/main/assets/calligraphy.svg) center/contain no-repeat;mask:url(../../android/app/src/main/assets/calligraphy.svg) center/contain no-repeat"></div>
+  <div class="t" style="top:367px;font-size:30px;font-weight:800;letter-spacing:.05em;color:#03312F">RAMADAN 2027</div>
+</div>
+</body></html>

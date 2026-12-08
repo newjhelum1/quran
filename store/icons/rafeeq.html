@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Rafeeq's everyday launcher icon (outside Ramadan), 1024px. Dark by default; add #light for the light mode version.
+     Render: Chrome headless --window-size=1024,1024 --screenshot. --><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1024px;height:1024px;position:relative;overflow:hidden;background:radial-gradient(900px 700px at 512px 260px,#0B4A47 0%,#033736 55%,#022B2A 100%)}
+body.light{background:radial-gradient(900px 700px at 512px 260px,#FFFBF1 0%,#F6EBD3 55%,#E9DDBF 100%)}
+.cal{position:absolute;left:50%;top:50%;width:640px;height:489px;transform:translate(-50%,-54%);background:#F5E5C8;
+  -webkit-mask:url(../../android/app/src/main/assets/calligraphy.svg) center/contain no-repeat;mask:url(../../android/app/src/main/assets/calligraphy.svg) center/contain no-repeat}
+body.light .cal{background:#033736}
+</style></head><body><div class="cal"></div>
+<script>if(location.hash==='#light')document.body.className='light'</script>
+</body></html>

@@ -1,0 +1,134 @@
+import RafeeqCore
+import SwiftUI
+
+let firstNoteSeenKey = "firstNoteSeen.v1"
+
+extension View {
+    /// The one-time note: the content was prepared with care, any mistake was never
+    /// intended, and here is how to report one. Shown once, a moment after Home first
+    /// appears; only its buttons close it, and it never comes back after that.
+    func firstLaunchNote(onHome: Bool) -> some View { modifier(FirstLaunchNote(onHome: onHome)) }
+}
+
+private struct FirstLaunchNote: ViewModifier {
+    let onHome: Bool
+    @State private var seen = RafeeqCore.Settings.shared.flag(firstNoteSeenKey)
+    @State private var visible = false
+    @State private var height: CGFloat = 640
+    @Environment(\.palette) private var p
+
+    func body(content: Content) -> some View {
+        content
+            .task(id: onHome && !seen) {
+                guard onHome && !seen else { return }
+                try? await Task.sleep(for: .milliseconds(700)) // let Home settle first
+                if !Task.isCancelled { visible = true }
+            }
+            .sheet(isPresented: $visible) {
+                NoteContent(onHeight: { height = $0 }, begin: close)
+                .presentationDetents([.height(height)])
+                .presentationBackground(p.background)
+                .interactiveDismissDisabled()
+                .blursBehind()
+            }
+    }
+
+    private func close() {
+        RafeeqCore.Settings.shared.setFlag(firstNoteSeenKey)
+        seen = true
+        visible = false
+    }
+}
+
+private struct NoteContent: View {
+    let onHeight: (CGFloat) -> Void
+    let begin: () -> Void
+    @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
+
+    var body: some View {
+        let urdu = language.rtl
+        ScrollView {
+            VStack(spacing: 0) {
+            // The sky runs to the sheet's edges and fades into it at the bottom.
+            Emblem(width: 200, card: true)
+            VStack(spacing: 0) {
+                Txt(tr("firstNoteTitle"), 22, p.title, .bold, align: .center, leading: urdu ? 8 : 22 * 0.05)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 2)
+                    .reveal(0.16)
+                Txt(tr("firstNoteMessage"), 16, p.subtitle, align: .center, leading: urdu ? 6 : 16 * 0.25)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 10)
+                    .reveal(0.24)
+                VStack(spacing: 4) {
+                    Txt(tr("firstNoteDua"), 20, p.title, family: .urdu, align: .center)
+                        .frame(maxWidth: .infinity)
+                        .environment(\.layoutDirection, .rightToLeft)
+                    if !urdu {
+                        Text(tr("firstNoteDuaEnglish"))
+                            .font(AppFont.sans(13))
+                            .italic()
+                            .foregroundStyle(p.subtitle)
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(13 * 0.2)
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 14)
+                .frame(maxWidth: .infinity)
+                .background(p.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
+                .padding(.top, 16)
+                .reveal(0.32)
+                Pill(label: tr("firstNoteBegin"), filled: true, action: begin).padding(.top, 24).reveal(0.4)
+            }
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 560)
+            }
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            // The sheet takes the note's height, so nothing empty sits under the buttons.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+
+struct Pill: View {
+    let label: String
+    let filled: Bool
+    var icon: Glyph?
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        let fg = filled ? p.checkForeground : p.accent
+        HStack(spacing: 8) {
+            if let icon { Icon(icon, fg, 22) }
+            Txt(label, 16, fg, .semibold, lines: 1)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: 52)
+        .background(filled ? p.accent : p.accent.opacity(0.1), in: Capsule())
+        .pressable(scale: 0.97, action)
+    }
+}
+
+private struct Reveal: ViewModifier {
+    let delay: Double
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown ? 0 : 14)
+            .onAppear {
+                if still { shown = true } else { withAnimation(Motion.easeOut(0.42).delay(delay)) { shown = true } }
+            }
+    }
+}
+
+private extension View {
+    func reveal(_ delay: Double) -> some View { modifier(Reveal(delay: delay)) }
+}

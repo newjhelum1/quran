@@ -93,8 +93,9 @@ extension EnvironmentValues {
 
 /// The app's fonts, the same files as the Android app (listed in Info.plist's UIAppFonts).
 enum AppFont {
-    /// Google Sans, cut to the Latin scripts; one weight, heavier text is synthesised.
-    static func sans(_ size: CGFloat) -> Font { .custom("GoogleSans-Regular", size: size) }
+    /// The iPhone's own font (San Francisco) for English. It runs larger than Google Sans,
+    /// whose sizes the screens were laid out for, so it is set a little smaller.
+    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .system(size: (size * 0.94).rounded(), weight: weight) }
     /// Noto Nastaliq Urdu, scaled to sit like the old Jameel Noori.
     static func urdu(_ size: CGFloat) -> Font { .custom("NotoNastaliqUrdu-Regular", size: size) }
     /// PDMS Saleem for the Quran's Arabic.
@@ -103,4 +104,70 @@ enum AppFont {
     static func indopak(_ size: CGFloat) -> Font { .custom("AlQuranNeo5x3-Arabic", size: size) }
     /// QUL's surah name font: the text "surah001" draws surah 1's banner.
     static func surahNames(_ size: CGFloat) -> Font { .custom("surah-name-v2", size: size) }
+}
+
+/// The app's motion: one easing and a few durations, as the Android app's AppMotion.
+enum Motion {
+    static let press = 0.1
+    static let release = 0.18
+    static let fast = 0.2
+    static let page = 0.38
+
+    static func easeOut(_ duration: Double) -> Animation { .timingCurve(0.23, 1, 0.32, 1, duration: duration) }
+}
+
+extension Color {
+    /// Blends towards [other] in Oklab, as Compose's lerp, so the blends match the Android app's.
+    func mix(_ other: Color, _ t: Double) -> Color {
+        let a = Oklab(self), b = Oklab(other)
+        let f = min(max(t, 0), 1)
+        return Oklab(
+            l: a.l + (b.l - a.l) * f, a: a.a + (b.a - a.a) * f, b: a.b + (b.b - a.b) * f,
+            alpha: a.alpha + (b.alpha - a.alpha) * f
+        ).color
+    }
+}
+
+private struct Oklab {
+    var l, a, b, alpha: Double
+
+    init(l: Double, a: Double, b: Double, alpha: Double) {
+        self.l = l
+        self.a = a
+        self.b = b
+        self.alpha = alpha
+    }
+
+    init(_ color: Color) {
+        let c = color.resolve(in: EnvironmentValues())
+        func linear(_ v: Float) -> Double {
+            let v = Double(v)
+            return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+        }
+        let r = linear(c.red), g = linear(c.green), bl = linear(c.blue)
+        let lm = cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * bl)
+        let m = cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * bl)
+        let s = cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * bl)
+        l = 0.2104542553 * lm + 0.7936177850 * m - 0.0040720468 * s
+        a = 1.9779984951 * lm - 2.4285922050 * m + 0.4505937099 * s
+        b = 0.0259040371 * lm + 0.7827717662 * m - 0.8086757660 * s
+        alpha = Double(c.opacity)
+    }
+
+    var color: Color {
+        let lm = pow(l + 0.3963377774 * a + 0.2158037573 * b, 3)
+        let m = pow(l - 0.1055613458 * a - 0.0638541728 * b, 3)
+        let s = pow(l - 0.0894841775 * a - 1.2914855480 * b, 3)
+        func gamma(_ v: Double) -> Double {
+            let v = min(max(v, 0), 1)
+            return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055
+        }
+        return Color(
+            .sRGB,
+            red: gamma(4.0767416621 * lm - 3.3077115913 * m + 0.2309699292 * s),
+            green: gamma(-1.2684380046 * lm + 2.6097574011 * m - 0.3413193965 * s),
+            blue: gamma(-0.0041960863 * lm - 0.7034186147 * m + 1.7076147010 * s),
+            opacity: alpha
+        )
+    }
 }

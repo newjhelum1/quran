@@ -50,6 +50,9 @@ cd android
 For iOS, open `ios/Rafeeq.xcodeproj` in Xcode (the font above is needed there
 too). The project is made from `ios/project.yml`: after adding or removing files,
 run `xcodegen` in `ios/` ([XcodeGen](https://github.com/yonaskolb/XcodeGen)).
+The app's logic (prayer times, Hijri, the Quran text, search, settings) is the
+Swift package `ios/RafeeqCore`; its tests run on the Mac:
+`cd ios/RafeeqCore && swift test`.
 
 Debug builds need no Firebase config. The landing page
 ([rafeeq.teamsazen.com](https://rafeeq.teamsazen.com)) is in
