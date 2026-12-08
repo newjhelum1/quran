@@ -4,6 +4,12 @@ import SwiftUI
 /// The mini player's height.
 let miniPlayerHeight: CGFloat = 56
 
+extension EnvironmentValues {
+    /// The room the mini player takes over a tab while it shows (0 when it is gone), for
+    /// lists that do not get it from the safe area.
+    @Entry var miniPlayerRoom: CGFloat = 0
+}
+
 /// Plays the open section from [ayah]: the whole juz in a juz, else the surah.
 @MainActor
 func playFrom(_ section: QuranSection, _ ayah: Ayah) {

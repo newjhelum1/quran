@@ -8,6 +8,8 @@ import SwiftUI
 struct AppShell: View {
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
+    /// The mini player's height over the tabs while it shows, for the Qur'an tab's pages.
+    @State private var miniPlayerRoom: CGFloat = 0
 
     var body: some View {
         @Bindable var nav = nav
@@ -26,7 +28,11 @@ struct AppShell: View {
         let selected = nav.tab == tab
         return screen()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(place: .elsewhere, floating: true) }
+            .environment(\.miniPlayerRoom, miniPlayerRoom)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                MiniPlayerSlot(place: .elsewhere, floating: true)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { miniPlayerRoom = $0 }
+            }
             .tabItem {
                 Label {
                     Text(tr(label))
