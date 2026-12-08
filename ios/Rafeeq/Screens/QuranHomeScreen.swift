@@ -10,6 +10,8 @@ struct QuranHomeScreen: View {
     @State private var searching = false
     @State private var query = ""
     @State private var page = 0
+    /// The tab's room at the bottom (the tab bar, and the mini player while it shows).
+    @State private var bottomRoom: CGFloat = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -63,6 +65,8 @@ struct QuranHomeScreen: View {
                         BookmarksList(quran: quran).tag(2)
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
+                    .environment(\.bottomRoom, bottomRoom)
+                    .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomRoom = $0 }
                     .ignoresSafeArea(edges: .bottom)
                 }
             } else if failed {
@@ -136,20 +140,30 @@ private struct JuzList: View {
     }
 }
 
+extension EnvironmentValues {
+    /// The Qur'an tab's room at the bottom, for its pages, which run under the tab bar.
+    @Entry var bottomRoom: CGFloat = 0
+}
+
 private struct IndexList<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @State private var audio = QuranAudio.shared
+    @Environment(\.bottomRoom) private var bottomRoom
+    /// The room the page itself is given (the tab bar's, from UIKit). The mini player's is
+    /// lost on the way into the pages, so the list adds what is missing.
+    @State private var ownRoom: CGFloat = 0
 
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 8, content: content)
                 .padding(.horizontal, 12)
                 .padding(.top, 12)
-                .padding(.bottom, tabBottomPadding)
+                .padding(.bottom, tabBottomPadding + max(0, bottomRoom - ownRoom))
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.immediately)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { ownRoom = $0 }
     }
 }
 

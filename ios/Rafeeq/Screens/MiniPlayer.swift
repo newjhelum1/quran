@@ -71,9 +71,9 @@ private struct MiniPlayer: View {
         let state = audio.state
         let urdu = language.rtl
         HStack(spacing: 0) {
-            Icon(.cupertinoClear, p.title, 16)
-                .frame(width: 44, height: 44)
-                .pressable(scale: 0.85) { audio.stop() }
+            // The reciter, round; stopping lives in the expanded player.
+            ReciterPhoto(reciter: state.reciter, size: 36)
+                .padding(.horizontal, 6)
             VStack(alignment: .leading, spacing: 0) {
                 let unit = tr(state.scope == .juz ? "juz" : "surah")
                 let idle = switch place {
