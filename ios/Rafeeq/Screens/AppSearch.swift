@@ -63,7 +63,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         entries.append(AppEntry(title: Bi("Asma un Nabi", "اسماء النبی"), place: Bi("99 names of the Prophet ﷺ", "نبی ﷺ کے 99 نام"), icon: .muhammadSolid, keys: "asma un nabi asmaul prophet muhammad names 99 اسماء النبی نبی") { $0.push(.asmaList(nabi: true)) })
     }
     entries += [
-        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper آیت تصویر") { $0.push(.ayahPicture) },
+        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper آیت تصویر") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
         AppEntry(title: Bi("16 Line Quran", "16 سطری قرآن"), place: explore, icon: .quranBookSolid, keys: "16 line quran hafizi mushaf page sixteen سطری") { $0.push(.sixteenLine) },
         AppEntry(title: Bi("Prayer times", "نماز کے اوقات"), place: Bi("Prayer", "نماز"), icon: .accessTime, keys: "prayer times timings schedule namaz waqt اوقات") { $0.push(.prayerTimes) },
         // Settings
@@ -607,8 +607,9 @@ private struct VerseCard: View {
                 .foregroundStyle(p.title)
                 .lineSpacing(22 * 0.3)
                 .lineLimit(3)
-                .multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                // In a right-to-left layout, leading is the right-hand edge.
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .environment(\.layoutDirection, .rightToLeft)
                 .padding(.top, 8)
             if let translation {
@@ -620,8 +621,8 @@ private struct VerseCard: View {
                     .foregroundStyle(p.subtitle)
                     .lineSpacing(translation.rtl ? 2 : 14 * 0.2)
                     .lineLimit(4)
-                    .multilineTextAlignment(translation.rtl ? .trailing : .leading)
-                    .frame(maxWidth: .infinity, alignment: translation.rtl ? .trailing : .leading)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .environment(\.layoutDirection, translation.rtl ? .rightToLeft : .leftToRight)
                     .padding(.top, 6)
             }
