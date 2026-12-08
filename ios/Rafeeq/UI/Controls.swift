@@ -110,6 +110,8 @@ struct SectionTitle: View {
 /// A settings row: icon, title, subtitle, on a rounded card.
 struct SettingsCard: View {
     let icon: Glyph
+    /// A mark from the assets (as GitHub's), drawn in the icon's colour in place of [icon].
+    var mark: String?
     let title: String
     var subtitle: String?
     var toggle: Bool?
@@ -120,7 +122,16 @@ struct SettingsCard: View {
 
     var body: some View {
         let row = HStack(spacing: 12) {
-            Icon(icon, foreground ?? p.accent, 22).frame(width: 24)
+            Group {
+                if let mark {
+                    Image(mark).renderingMode(.template).resizable().scaledToFit()
+                        .foregroundStyle(foreground ?? p.accent)
+                        .frame(width: 21, height: 21)
+                } else {
+                    Icon(icon, foreground ?? p.accent, 22)
+                }
+            }
+            .frame(width: 24)
             VStack(alignment: .leading, spacing: 4) {
                 Txt(title, 14, p.title, .semibold, lines: 2)
                 if let subtitle { Txt(subtitle, 14, p.subtitle) }

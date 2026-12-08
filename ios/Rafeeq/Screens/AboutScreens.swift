@@ -39,9 +39,24 @@ private struct Local: View {
     }
 }
 
-/// What changed in this release.
+/// One earlier release's notes, from releases.json (shared with the Android app).
+struct Release: Decodable {
+    let title: String
+    let notes: [String]
+
+    static let earlier: [Release] = {
+        guard let url = Bundle.main.url(forResource: "releases", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([Release].self, from: data)) ?? []
+    }()
+}
+
+/// What changed in this release, then in the ones before it. The store's mark in the app
+/// bar opens Rafeeq in the App Store.
 struct VersionScreen: View {
+    @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -51,17 +66,63 @@ struct VersionScreen: View {
             ("versionDetailsEnhancements", "release200EnhancementsBody"),
             ("versionDetailsBugFixes", "release200BugFixesBody"),
         ]
-        ReadingPage(title: tr("version")) {
-            Local(text: version, size: 24, color: p.title, weight: .bold)
-            Local(text: tr("release200Intro"), size: 15, color: p.subtitle, lineHeight: 1.6).padding(.top, 8)
-            ForEach(sections, id: \.0) { title, body in
-                VStack(alignment: .leading, spacing: 8) {
-                    Local(text: tr(title), size: 17, color: p.title, weight: .bold, lineHeight: 1.35)
-                    Local(text: tr(body), size: 15, color: p.subtitle, lineHeight: 1.65)
+        VStack(spacing: 0) {
+            AppBar(title: tr("version"), onBack: { nav.pop() }) {
+                Image("BrandAppStore").renderingMode(.template).resizable().scaledToFit()
+                    .foregroundStyle(p.title)
+                    .frame(width: 22, height: 22)
+                    .frame(width: 48, height: 48)
+                    .contentShape(Rectangle())
+                    .pressable(scale: 0.85) { openURL(URL(string: Links.store)!) }
+                    .accessibilityLabel(tr("openInStore"))
+            }
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    Local(text: version, size: 24, color: p.title, weight: .bold)
+                    Local(text: tr("release200Intro"), size: 15, color: p.subtitle, lineHeight: 1.6).padding(.top, 8)
+                    ForEach(sections, id: \.0) { title, body in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Local(text: tr(title), size: 17, color: p.title, weight: .bold, lineHeight: 1.35)
+                            Local(text: tr(body), size: 15, color: p.subtitle, lineHeight: 1.65)
+                        }
+                        .padding(.top, 24)
+                    }
+                    if !Release.earlier.isEmpty {
+                        Local(text: tr("versionEarlier"), size: 20, color: p.title, weight: .bold)
+                            .padding(.top, 36)
+                        ForEach(Release.earlier.indices, id: \.self) { i in
+                            let release = Release.earlier[i]
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(release.title)
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(p.title)
+                                ForEach(release.notes.indices, id: \.self) { n in
+                                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                        Circle().fill(p.accent).frame(width: 5, height: 5).offset(y: -2)
+                                        Text(release.notes[n])
+                                            .font(.system(size: 14))
+                                            .foregroundStyle(p.subtitle)
+                                            .lineSpacing(3)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                }
+                            }
+                            .padding(14)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(p.card, in: RoundedRectangle(cornerRadius: 12))
+                            .padding(.top, i == 0 ? 14 : 8)
+                            .environment(\.layoutDirection, .leftToRight)
+                        }
+                    }
                 }
-                .padding(.top, 24)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, screenBottomPadding)
+                .frame(maxWidth: 760)
+                .frame(maxWidth: .infinity)
             }
         }
+        .background(p.background)
     }
 }
 

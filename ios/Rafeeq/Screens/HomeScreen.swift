@@ -481,6 +481,7 @@ private struct ExploreGrid: View {
     var body: some View {
         var items = [
             ExploreItem(id: "quran", icon: .quranSolid) { nav.tab = .quran },
+            ExploreItem(id: "prayerTimes", icon: .mosque) { nav.push(.prayerTimes) },
             ExploreItem(id: "dailyPrayerLabel", icon: .menuBookRounded) { nav.push(.namaz(tab: 0)) },
             ExploreItem(id: "qibla", icon: .kaabaSolid) { nav.tab = .qibla },
             ExploreItem(id: "homeCalendar", icon: .islamicCalendar) { nav.push(.hijriCalendar) },

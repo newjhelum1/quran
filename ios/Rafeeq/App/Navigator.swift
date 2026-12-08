@@ -36,6 +36,8 @@ enum Route: Hashable {
     case quranSectionPicker(juz: Bool, audio: Bool)
     case quranAyahPicker(audio: Bool)
     case ayahFocus
+    case prayerAdvanced
+    case feedback
 }
 
 /// The tab shown and the screens pushed over it.

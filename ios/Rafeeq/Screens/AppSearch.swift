@@ -70,6 +70,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Language", "زبان"), place: general, icon: .translate, keys: "language english urdu زبان اردو") { $0.sheet(.language) },
         AppEntry(title: Bi("Location", "مقام"), place: general, icon: .location, keys: "location city country gps مقام شہر") { $0.push(.location) },
         AppEntry(title: Bi("App theme", "ایپ تھیم"), place: general, icon: .palette, keys: "theme dark light mode night تھیم") { $0.sheet(.theme) },
+        AppEntry(title: Bi("Advanced options", "ایڈوانس آپشنز"), place: prayer, icon: .tune, keys: "advanced options prayer calculation juristic high latitude ایڈوانس") { $0.push(.prayerAdvanced) },
         AppEntry(title: Bi("Calculation method", "حساب کا طریقہ"), place: prayer, icon: .clock, keys: "calculation method karachi isna mwl umm al qura حساب") { $0.push(.calculationMethod) },
         AppEntry(title: Bi("Juristic method", "فقہی طریقہ"), place: prayer, icon: .layers, keys: "juristic method hanafi shafi asr fiqh فقہی حنفی") { $0.sheet(.juristic) },
         AppEntry(title: Bi("High latitude rule", "اعلی عرض البلد کا قاعدہ"), place: prayer, icon: .public, keys: "high latitude rule angle seventh night") { $0.sheet(.highLatitude) },
@@ -81,14 +82,13 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Choose reciter", "قاری منتخب کریں"), place: quran, icon: .recordVoice, keys: "reciter qari audio recitation sudais alafasy قاری تلاوت") { $0.push(.chooseReciter) },
         AppEntry(title: Bi("Sleep timer", "سلیپ ٹائمر"), place: quran, icon: .nightlight, keys: "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { $0.push(.ayahFocus) },
         AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker(forPicture: false)) },
-        AppEntry(title: Bi("Feedback", "تبصرہ"), place: support, icon: .chatBubble, keys: "feedback suggestion contact تبصرہ") { $0.open(Links.feedback) },
-        AppEntry(title: Bi("Report a mistake", "غلطی کی اطلاع دیں"), place: support, icon: .mail, keys: "report mistake error wrong ghalti email غلطی") { $0.open(Links.reportMistake) },
-        AppEntry(title: Bi("Report an issue", "مسئلہ رپورٹ کریں"), place: support, icon: .bugReport, keys: "report issue bug crash مسئلہ") { $0.open(Links.reportIssue) },
+        AppEntry(title: Bi("Feedback", "فیڈبیک"), place: support, icon: .chatBubble, keys: "feedback suggestion contact report mistake error wrong ghalti feature request bug issue email support تبصرہ غلطی فیچر") { $0.push(.feedback) },
+        AppEntry(title: Bi("Share this app", "ایپ شیئر کریں"), place: support, icon: .share, keys: "share app friends family download link شیئر") { $0.open(Links.download) },
         AppEntry(title: Bi("Contribute", "تعاون کریں"), place: support, icon: .code, keys: "contribute github code open source") { $0.open(Links.repository) },
         AppEntry(title: Bi("Privacy policy", "رازداری کی پالیسی"), place: info, icon: .privacyTip, keys: "privacy policy data رازداری") { $0.open(Links.privacy) },
         AppEntry(title: Bi("Terms and conditions", "شرائط و ضوابط"), place: info, icon: .gavel, keys: "terms conditions شرائط") { $0.open(Links.terms) },
         AppEntry(title: Bi("Licences", "لائسنس"), place: info, icon: .description, keys: "licence license open source credits لائسنس") { $0.push(.licences) },
-        AppEntry(title: Bi("Our other apps and games", "ہماری دیگر ایپس اور گیمز"), place: info, icon: .apps, keys: "other apps games sazen about website ایپس") { $0.open(Links.sazen) },
+        AppEntry(title: Bi("Website", "ویب سائٹ"), place: info, icon: .public, keys: "website official site sazen other apps games about ویب سائٹ") { $0.open(Links.sazen) },
         AppEntry(title: Bi("Version", "ورژن"), place: info, icon: .tag, keys: "version what's new update ورژن") { $0.push(.version) },
     ]
     return entries
@@ -666,24 +666,15 @@ private struct VerseCard: View {
 
 /// The links the app opens outside itself.
 enum Links {
-    static let feedback = "https://forms.gle/cDLne2RtGvfmqrJn9"
     static let repository = "https://github.com/teamsazen/Rafeeq"
-    static let reportIssue = "https://github.com/teamsazen/Rafeeq/issues/new"
     static let privacy = "https://rafeeq.teamsazen.com/privacy"
     static let terms = "https://rafeeq.teamsazen.com/terms"
     static let website = "https://rafeeq.teamsazen.com"
+    /// The page that sends each phone to its store; what Share this app shares.
+    static let download = "https://rafeeq.teamsazen.com/download"
     static let sazen = "https://teamsazen.com"
-    static let reportEmail = "teamsazen@gmail.com"
-
-    /// An email draft to report a mistake in the content.
-    static var reportMistake: String {
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let subject = "Rafeeq: mistake report"
-        let body = "Where in the app (e.g. Surah and ayah, or the screen):\n\nWhat is wrong:\n\n\nApp version: \(version)\n"
-        var c = URLComponents()
-        c.scheme = "mailto"
-        c.path = reportEmail
-        c.queryItems = [URLQueryItem(name: "subject", value: subject), URLQueryItem(name: "body", value: body)]
-        return c.string ?? "mailto:\(reportEmail)"
-    }
+    static let supportEmail = "support@teamsazen.com"
+    /// Rafeeq on the App Store, once it is there; until then the download page.
+    static let appStore: String? = nil
+    static var store: String { appStore ?? download }
 }

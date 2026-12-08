@@ -17,6 +17,8 @@ struct SettingsScreen: View {
     private struct Row: Identifiable {
         let id: String
         let icon: Glyph
+        var mark: String?
+        var title: String?
         let subtitle: String?
         let action: () -> Void
     }
@@ -31,33 +33,21 @@ struct SettingsScreen: View {
                 Row(id: "appTheme", icon: .palette, subtitle: themeLabel(s.themeMode)) { sheet = .theme },
             ]),
             ("settingsSectionPrayer", [
-                Row(id: "calculationMethod", icon: .clock, subtitle: tr(s.calcMethod.labelKey)) { nav.push(.calculationMethod) },
-                Row(id: "juristicMethod", icon: .layers, subtitle: tr(s.asrMethod.labelKey)) { sheet = .juristic },
-                Row(id: "highLatitudeRule", icon: .public, subtitle: tr(s.highLatitude.labelKey)) { sheet = .highLatitude },
                 Row(id: "hijriCorrection", icon: .calendar, subtitle: tr(s.hijriCorrection.labelKey)) { sheet = .hijriCorrection },
                 Row(id: "timeFormat", icon: .schedule, subtitle: tr(s.timeFormat.labelKey)) { sheet = .timeFormat },
-                Row(id: "prayerTimes", icon: .accessTime, subtitle: locationLabel()) { nav.push(.prayerTimes) },
                 Row(id: "notification", icon: .notifications, subtitle: tr("settingsNotificationSubtitle")) { nav.push(.notificationSettings) },
-            ]),
-            ("quran", [
-                Row(id: "quranViewSettings", icon: .menuBook, subtitle: tr("settingsQuranViewSubtitle")) { nav.push(.quranSettings) },
+                Row(id: "advancedOptions", icon: .tune, subtitle: tr("advancedOptionsSubtitle")) { nav.push(.prayerAdvanced) },
             ]),
             ("settingsSectionSupport", [
-                Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackSubtitle")) { open(Links.feedback) },
-                Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(Links.website) },
-                Row(id: "reportMistake", icon: .mail, subtitle: tr("reportMistakeSubtitle")) {
-                    openURL(URL(string: Links.reportMistake)!) { opened in
-                        if !opened { Toast.show(Links.reportEmail) }
-                    }
-                },
-                Row(id: "reportIssue", icon: .bugReport, subtitle: tr("reportIssueSubtitle")) { open(Links.reportIssue) },
-                Row(id: "contribute", icon: .code, subtitle: tr("contributeSubtitle")) { open(Links.repository) },
+                Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackRowSubtitle")) { nav.push(.feedback) },
+                Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(Links.download) },
+                Row(id: "contribute", icon: .code, mark: "BrandGitHub", subtitle: tr("contributeSubtitle")) { open(Links.repository) },
             ]),
             ("settingsSectionAppInfo", [
                 Row(id: "privacyPolicy", icon: .privacyTip, subtitle: tr("privacyPolicySubtitle")) { open(Links.privacy) },
                 Row(id: "termsAndConditions", icon: .gavel, subtitle: tr("termsAndConditionsSubtitle")) { open(Links.terms) },
                 Row(id: "licenses", icon: .description, subtitle: tr("licensesSubtitle")) { nav.push(.licences) },
-                Row(id: "settingsSectionOtherApps", icon: .apps, subtitle: tr("ourAppsSubtitle")) { open(Links.sazen) },
+                Row(id: "website", icon: .public, subtitle: tr("websiteSubtitle")) { open(Links.sazen) },
                 Row(id: "version", icon: .tag, subtitle: "\(tr("versionSubtitle"))  •  \(version)") { nav.push(.version) },
             ]),
         ]
@@ -76,7 +66,7 @@ struct SettingsScreen: View {
                         Spacer().frame(height: 12)
                         VStack(spacing: 8) {
                             ForEach(sections[i].1) { row in
-                                SettingsCard(icon: row.icon, title: tr(row.id), subtitle: row.subtitle, action: row.action)
+                                SettingsCard(icon: row.icon, mark: row.mark, title: tr(row.id), subtitle: row.subtitle, action: row.action)
                             }
                         }
                     }
@@ -207,6 +197,23 @@ struct SettingSheetView: View {
         .presentationDetents([height > maxSheetHeight ? .large : .height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(p.background)
+    }
+}
+
+/// Prayer & Calendar's advanced choices, in the settings' own cards: the calculation
+/// method, the juristic method for Asr and the rule for high latitudes.
+struct PrayerAdvancedScreen: View {
+    @Environment(Navigator.self) private var nav
+    @State private var sheet: SettingSheet?
+
+    var body: some View {
+        let s = RafeeqCore.Settings.shared
+        PushedScreen(title: tr("advancedOptions")) {
+            SettingsCard(icon: .clock, title: tr("calculationMethod"), subtitle: tr(s.calcMethod.labelKey)) { nav.push(.calculationMethod) }
+            SettingsCard(icon: .layers, title: tr("juristicMethod"), subtitle: tr(s.asrMethod.labelKey)) { sheet = .juristic }
+            SettingsCard(icon: .public, title: tr("highLatitudeRule"), subtitle: tr(s.highLatitude.labelKey)) { sheet = .highLatitude }
+        }
+        .sheet(item: $sheet) { SettingSheetView(sheet: $0) }
     }
 }
 

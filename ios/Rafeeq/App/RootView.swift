@@ -100,6 +100,8 @@ struct RootView: View {
         case .quranSectionPicker(let juz, let audio): QuranSectionPickerScreen(juz: juz, audio: audio)
         case .quranAyahPicker(let audio): QuranAyahPickerScreen(audio: audio)
         case .ayahFocus: AyahFocusScreen()
+        case .prayerAdvanced: PrayerAdvancedScreen()
+        case .feedback: FeedbackScreen()
         }
     }
 }
