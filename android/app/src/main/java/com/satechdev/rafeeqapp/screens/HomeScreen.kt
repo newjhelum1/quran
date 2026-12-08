@@ -115,9 +115,15 @@ import java.util.Locale
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
-/** The Rafeeq tab, as lib/ui/app_home/home/home_screen.dart. */
+/**
+ * The Rafeeq tab, as lib/ui/app_home/home/home_screen.dart. With [previewBigCountdown] it is
+ * drawn as a still picture of itself (the countdown tip's choices): big countdown or slim bar
+ * as given, leaving the status bar and the tip alone.
+ */
 @Composable
-fun HomeScreen() {
+fun HomeScreen(previewBigCountdown: Boolean? = null) {
+    val preview = previewBigCountdown != null
+    val big = previewBigCountdown ?: HomeLayout.bigCountdown
     val nav = LocalNavigator.current
     val p = palette
     val language = Settings.language
@@ -145,9 +151,9 @@ fun HomeScreen() {
     // Ramadan and the Eids: the dates once a day, the time left every second.
     val upcoming = rememberCountdown(now)
     // The big banner, unless the person chose the slim bar under the title instead.
-    val countdown = if (HomeLayout.bigCountdown) upcoming else null
+    val countdown = if (big) upcoming else null
     // Once: the big countdown can shrink to the slim bar (Settings › Customize Home).
-    CountdownTip(showing = countdown != null && nav.stack.last() == Route.Shell && nav.tab == 0)
+    if (!preview) CountdownTip(showing = countdown != null && nav.stack.last() == Route.Shell && nav.tab == 0)
     val sky = CountdownColors.of(p.dark)
 
     // The banner folds away as the list scrolls up, and opens again at the top.
@@ -179,14 +185,16 @@ fun HomeScreen() {
     // dawn), easing back to the theme as the banner folds away.
     val night by animateFloatAsState(if (countdown != null) 1f - folded / bannerPx else 0f, tween(AppMotion.FAST), label = "night")
     val nightBar = night > .5f
-    SideEffect {
-        StatusBar.sky = nightBar
-        StatusBar.night = nightBar && p.dark
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            StatusBar.sky = false
-            StatusBar.night = false
+    if (!preview) {
+        SideEffect {
+            StatusBar.sky = nightBar
+            StatusBar.night = nightBar && p.dark
+        }
+        DisposableEffect(Unit) {
+            onDispose {
+                StatusBar.sky = false
+                StatusBar.night = false
+            }
         }
     }
 
@@ -195,7 +203,7 @@ fun HomeScreen() {
         AppBar(
             tr(R.string.appTitle),
             divider = countdown == null,
-            countdown = !HomeLayout.bigCountdown,
+            countdown = !big,
             background = lerp(p.background, sky.top, night),
             content = lerp(p.title, sky.ink, night),
         ) {
@@ -292,7 +300,7 @@ fun HomeScreen() {
         }
     }
     // Search everything: above the bottom bar (and the mini player when it shows).
-    SearchFab(
+    if (!preview) SearchFab(
         Modifier
             .align(if (language.rtl) Alignment.BottomStart else Alignment.BottomEnd)
             .navigationBarsPadding()

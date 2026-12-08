@@ -1,5 +1,16 @@
 package com.satechdev.rafeeqapp.screens
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -24,7 +35,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -90,53 +100,23 @@ private fun ColumnScope.CountdownTipContent(onCustomize: () -> Unit) {
     Pill(tr(R.string.customizeHome), filled = false, icon = Glyph.Tune, onClick = onCustomize)
 }
 
-/** A small picture of Home with the big countdown or the slim bar; picking it switches Home to it. */
+/** Home itself, small, with the big countdown or the slim bar; picking it switches Home to it. */
 @Composable
 private fun LayoutChoice(big: Boolean, selected: Boolean, label: String, modifier: Modifier, onClick: () -> Unit) {
     val p = palette
-    val sky = CountdownColors.of(p.dark)
     val edge by animateColorAsState(if (selected) p.accent else p.divider, tween(180), label = "edge")
-    Column(modifier.pressable(onClick, scale = .96f), horizontalAlignment = Alignment.CenterHorizontally) {
-        Column(
-            Modifier.fillMaxWidth().height(176.dp).clip(RoundedCornerShape(18.dp)).background(p.background)
+    val screen = LocalConfiguration.current.screenWidthDp.dp
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
                 .border(if (selected) 2.dp else 1.dp, edge, RoundedCornerShape(18.dp)),
         ) {
-            val skyBrush = Brush.verticalGradient(listOf(sky.top, sky.middle, sky.bottom))
-            // The title bar.
-            Row(Modifier.fillMaxWidth().background(if (big) sky.top else p.background).padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(34.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (big) sky.ink.copy(alpha = .7f) else p.title.copy(alpha = .6f)))
-                Spacer(Modifier.weight(1f))
-                Box(Modifier.width(22.dp).height(8.dp).clip(RoundedCornerShape(4.dp)).background(p.subtitle.copy(alpha = .25f)))
-            }
-            if (big) {
-                Column(Modifier.fillMaxWidth().height(58.dp).background(skyBrush), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    Box(Modifier.width(40.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(sky.inkSoft.copy(alpha = .7f)))
-                    Spacer(Modifier.height(5.dp))
-                    Txt("61:00:14", style(15.sp, sky.ink, FontWeight.Bold), maxLines = 1)
-                }
-            } else {
-                Row(Modifier.fillMaxWidth().height(14.dp).background(skyBrush).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Box(Modifier.size(4.dp).clip(CircleShape).background(sky.moon))
-                    Spacer(Modifier.width(4.dp))
-                    Box(Modifier.width(30.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(sky.inkSoft))
-                    Spacer(Modifier.width(4.dp))
-                    Box(Modifier.width(18.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(sky.ink))
-                }
-            }
-            // Home's cards, more of them in sight with the slim bar.
-            Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.width(44.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(p.subtitle.copy(alpha = .3f)))
-                Box(Modifier.fillMaxWidth().height(34.dp).clip(RoundedCornerShape(8.dp)).background(p.card))
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    repeat(3) { Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(7.dp)).background(p.card)) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    repeat(3) { Box(Modifier.weight(1f).height(30.dp).clip(RoundedCornerShape(7.dp)).background(p.card)) }
-                }
-            }
+            // The top of Home as wide as the phone, scaled down to the tile; only the tile takes taps.
+            Miniature(screen, screen * 1.25f) { HomeScreen(previewBigCountdown = big) }
+            Box(Modifier.matchParentSize().pressable(onClick, scale = .96f))
         }
         Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.pressable(onClick), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(20.dp).clip(CircleShape).background(if (selected) p.accent else p.background).border(1.5.dp, edge, CircleShape),
                 contentAlignment = Alignment.Center,
@@ -146,5 +126,25 @@ private fun LayoutChoice(big: Boolean, selected: Boolean, label: String, modifie
             Spacer(Modifier.width(8.dp))
             Txt(label, style(14.sp, if (selected) p.title else p.subtitle, FontWeight.SemiBold), maxLines = 1)
         }
+    }
+}
+
+/** [content] laid out at [width] by [height], drawn scaled down to the width it is given, without the status bar's inset. */
+@Composable
+private fun Miniature(width: Dp, height: Dp, content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val scale = maxWidth / width
+        Box(
+            Modifier.clipToBounds().consumeWindowInsets(WindowInsets.statusBars).layout { measurable, _ ->
+                val placeable = measurable.measure(Constraints.fixed(width.roundToPx(), height.roundToPx()))
+                layout((placeable.width * scale).roundToInt(), (placeable.height * scale).roundToInt()) {
+                    placeable.placeWithLayer(0, 0) {
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }
+                }
+            },
+        ) { content() }
     }
 }
