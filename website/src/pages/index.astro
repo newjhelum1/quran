@@ -2,173 +2,147 @@
 import Base from '../layouts/Base.astro';
 import Shot from '../components/Shot.astro';
 import StoreButtons from '../components/StoreButtons.astro';
-import { site } from '../data/site';
-import { readdirSync, existsSync } from 'node:fs';
-import { icons, chevron, star } from '../data/icons';
+import { icons, star } from '../data/icons';
 
-// Hero coverflow: [screen, label, caption, alt]. Captions restate the feature texts below.
-const slides: [string, string, string, string][] = [
-  ['prayer', 'Prayer times', 'Accurate times for your location', 'Today’s prayer times for Jhelum with the forbidden times around sunrise, noon and sunset'],
-  ['home', 'Home', 'The next prayer, under a sky that follows the day', 'The Rafeeq home screen: the Hijri date, a countdown to the next prayer under a sky that follows the time of day, and the Explore shortcuts'],
-  ['reader', 'The Qur’an', 'Arabic with an English or Urdu translation', 'Reading Surah Al-Faatiha in Arabic with its English translation'],
-  ['mushaf', '16 Line Quran', 'The IndoPak mushaf, as printed in Pakistan and India', 'A page of the 16 Line IndoPak Quran in the app'],
-  ['qibla', 'Qibla', 'A live compass that points to the Kaaba', 'The Qibla compass in the app'],
-  ['namaz', 'Namaz & Wudu', 'Every step of salah, with its meaning', 'The Namaz guide in the app'],
-  ['names', 'Asma ul Husna', 'The 99 Names of Allah, with meanings', 'Asma ul Husna in the app'],
-  ['hijri', 'Hijri calendar', 'The Islamic month next to the Gregorian dates', 'The Hijri calendar in the app'],
-  ['ayah', 'Ayah pictures', 'Any ayah as a picture to save or send', 'Ayah pictures in the app'],
-  ['surahs', 'The Qur’an', 'All 114 surahs', 'The list of surahs in the app'],
-  ['theme-dark', 'Dark theme', 'Easy on the eyes, from Isha to Fajr', 'The Rafeeq home screen in the dark theme'],
-];
-const active = 1;
-// Coverflow placement for a slide d steps from the active one (kept in sync with site.js).
-const place = (raw: number) => {
-  const n = slides.length;
-  const half = Math.floor(n / 2);
-  const d = ((raw % n) + n + half) % n - half;
-  const a = Math.min(Math.abs(d), 4);
-  return { x: [0, .78, 1.45, 1.95, 2.3][a] * Math.sign(d), ry: -d * 16, s: [1, .84, .7, .6, .5][a], o: [1, .92, .5, 0, 0][a], z: 10 - a, far: a >= 2 };
-};
+// The highlights, rolling by under the hero.
+const marquee = ['Qur’an', 'Prayer times', 'Free', 'بِسْمِ ٱللَّٰهِ', 'Qibla', 'No ads', '16 Line mushaf', 'Hijri calendar', 'رَفِيق', 'English & Urdu', 'Open source', 'Namaz guide', 'Light & dark', 'No account'];
 
-const marquee = ['The Qur’an', '16 Line Quran', 'Prayer times', 'Qibla', 'Namaz & Wudu', 'Hijri calendar', 'Ayah pictures', 'Asma ul Husna', 'English & Urdu'];
-
-// The rest of the app, short versions of each feature's own text.
+// Everything else in the app, each in a line or two of its own text.
 const features: [keyof typeof icons, string, string][] = [
-  ['home', 'Home', 'The Hijri date and a live countdown to the next prayer, with one-tap shortcuts to the Qur’an, Namaz, Qibla and more.'],
-  ['namaz', 'Namaz & Wudu', 'Every step of salah from Takbeer to Tasleem, with the Arabic and its meaning, and a step-by-step Wudu guide.'],
-  ['hijri', 'Hijri calendar', 'The Islamic month next to the Gregorian dates, with a correction for your local moon sighting.'],
-  ['names', 'Asma ul Husna', 'The 99 Beautiful Names of Allah, each with its meaning, to read and reflect upon.'],
-  ['language', 'English & اردو', 'Every screen in English and Urdu, with Urdu set in proper Nastaleeq. Switch any time in Settings.'],
-  ['theme', 'Light & dark', 'Rafeeq follows your phone or keeps the theme you choose. This page does the same.'],
+  ['bell', 'Adhan on time', 'A gentle reminder or the full adhan for every prayer, set one by one.'],
+  ['hijri', 'Hijri calendar', 'Today’s Islamic date beside the Gregorian one, with your local correction.'],
+  ['names', 'Names of Allah', 'All 99 names with their meanings, and the names of the Prophet ﷺ.'],
+  ['namaz', 'Namaz guide', 'How to pray, step by step, with every recitation in Arabic and translation.'],
+  ['ayah', 'Ayah pictures', 'Turn any ayah into a clean picture to save or share.'],
+  ['search', 'Search everything', 'Surahs, settings and every screen, from one search field.'],
+  ['language', 'English & Urdu', 'The whole app in either language, with translations to match.'],
+  ['theme', 'Light & dark', 'Calm paper by day, deep and quiet at night. This page does the same.'],
+  ['code', 'Open source', 'Every line is on GitHub. No ads, no account, no tracking.'],
 ];
 
-const faq: [string, string][] = [
-  ['Is Rafeeq free?', 'Yes. Rafeeq is free for everyone: no ads, no paywall and no premium tier.'],
-  ['Does it work offline?', 'The Qur’an and prayer times work offline. Prayer times are calculated on your phone.'],
-  ['How are prayer times calculated?', 'On your phone, for your location, with a choice of calculation method and Hanafi or Shafi Asr. Rafeeq also shows the forbidden times around sunrise, noon and sunset, plus Suhoor and Iftar.'],
-  ['Which languages does it speak?', 'Every screen of Rafeeq is in English and Urdu, with Urdu set in proper Nastaleeq. The Qur’an has English and Urdu translations.'],
-  ['What does Rafeeq do with my location?', 'Your location is used for prayer times and the Qibla. The privacy policy explains the rest.'],
-  ['Is there an iPhone app?', 'The iPhone app is on its way, In Sha Allah. Rafeeq is on Google Play today.'],
-  ['Is Rafeeq open source?', 'Yes, under the MIT License, so anyone can see how it works on GitHub.'],
+// The sun path on the prayer card, like the app's Home card: a sample day with the sun just
+// past Asr. The arc is half an ellipse over the horizon.
+const W = 460, H = 200, cx = W / 2, rx = 210, ry = 160;
+const at = (f: number) => {
+  const t = Math.PI * f;
+  return [cx - rx * Math.cos(t), H - ry * Math.sin(t)].map((v) => +v.toFixed(1));
+};
+const prayers = [
+  { name: 'Fajr', time: '5:12', f: 0.06 },
+  { name: 'Dhuhr', time: '12:08', f: 0.5 },
+  { name: 'Asr', time: '3:34', f: 0.74 },
+  { name: 'Maghrib', time: '5:41', f: 0.97 },
+  { name: 'Isha', time: '7:02', f: 1 },
 ];
-
-// The Play Store screenshots, made by npm run images from screens/store/.
-const store = existsSync('public/img/store') ? readdirSync('public/img/store').filter((f) => /^\d+\.webp$/.test(f)).sort() : [];
+const now = 2;
+const [sx, sy] = at(0.8);
+const [x0, y0] = at(0);
+const [x1, y1] = at(1);
+const past = `M${x0} ${y0} A${rx} ${ry} 0 0 1 ${sx} ${sy}`;
+const future = `M${sx} ${sy} A${rx} ${ry} 0 0 1 ${x1} ${y1}`;
+const dots = prayers.slice(0, 4).map((p) => at(p.f));
 ---
 
 <Base>
   <section class="hero">
-    <div class="wrap">
-      <div class="hero-top">
-        <div class="hero-copy">
-          <p class="tag">Free Muslim companion · Android</p>
-          <h1>Your all-in-one<br><span class="hl">Muslim companion.</span></h1>
-        </div>
-        <div class="hero-side">
-          <p class="lead">The Qur’an, prayer times, Qibla and more, in one calm app. Free, with no ads, in English and Urdu.</p>
-          <StoreButtons />
-          <ul class="ticks"><li>No ads</li><li>English &amp; Urdu</li><li>Open source</li></ul>
-        </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <img class="logo hero-logo" src="/img/logo.png" width="128" height="128" style="--size: clamp(72px, 8vw, 104px)" alt="" />
+        <p class="tag">Qur’an · Prayer times · Qibla</p>
+        <h1>Your Muslim<br><span class="hl">companion.</span></h1>
+        <p class="lead">The Holy Qur’an with translations and recitations, accurate prayer times, the Qibla and more, in one calm, free app. In English and Urdu.</p>
+        <div class="cta-row"><StoreButtons /></div>
+        <ul class="ticks"><li>Free</li><li>No ads</li><li>Open source</li></ul>
       </div>
-
-      <div class="show" data-show data-active={active} aria-roledescription="carousel" aria-label="Rafeeq screens">
-        <div class="show-stars" aria-hidden="true"><svg viewBox="0 0 52 52" set:html={star} /><svg viewBox="0 0 52 52" set:html={star} /></div>
-        <div class="show-ghost" aria-hidden="true"><span>{slides[active][1]}</span></div>
-        <div class="show-stage">
-          {slides.map(([name, , , alt], i) => {
-            const p = place(i - active);
-            return (
-              <div class:list={['slide', { 'is-active': i === active }]} data-far={p.far ? '' : undefined} style={`--x:${p.x};--ry:${p.ry}deg;--s:${p.s};--o:${p.o};z-index:${p.z}`}>
-                <Shot name={name} sizes="(max-width: 700px) 42vw, 300px" eager={!p.far} alt={alt} />
-              </div>
-            );
-          })}
-        </div>
-        <div class="show-bar">
-          <div class="show-info" aria-live="polite">
-            {slides.map(([, label, caption], i) => <div class="info" hidden={i !== active}><p class="eyebrow">{label}</p><p class="info-cap">{caption}</p></div>)}
-          </div>
-          <div class="show-ctrl">
-            <span class="show-count"><b data-count>{String(active + 1).padStart(2, '0')}</b> / {String(slides.length).padStart(2, '0')}</span>
-            <button type="button" class="round-lg" data-prev aria-label="Previous screen"><Fragment set:html={chevron('left')} /></button>
-            <button type="button" class="round-lg" data-next aria-label="Next screen"><Fragment set:html={chevron('right')} /></button>
-            <span class="show-progress" aria-hidden="true"><i></i></span>
-          </div>
-        </div>
+      <div class="hero-phones" data-float>
+        <div class="ph ph-left" data-ph><Shot name="prayer" sizes="(max-width: 900px) 52vw, 320px" eager alt="Prayer times for today, the next prayer counting down" /></div>
+        <div class="ph ph-main" data-ph><Shot name="home" sizes="(max-width: 900px) 52vw, 320px" eager alt="Rafeeq’s home screen: the day’s prayers on a sky that follows the time" /></div>
+        <div class="ph ph-right" data-ph><Shot name="reader" sizes="(max-width: 900px) 52vw, 320px" eager alt="A surah in the reader, Arabic with its translation" /></div>
       </div>
-
-      <dl class="stats">
-        <div><dt>114</dt><dd>Surahs, with translation</dd></div>
-        <div><dt>99</dt><dd>Names of Allah</dd></div>
-        <div><dt>2</dt><dd>Languages</dd></div>
-        <div><dt>0</dt><dd>Ads, now and always</dd></div>
-      </dl>
     </div>
     <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">{[...marquee, ...marquee].map((item) => <span>{item}</span>)}</div>
+      <div class="marquee-track">{[...marquee, ...marquee].map((item) => <span lang={/[؀-ۿ]/.test(item) ? 'ar' : undefined}>{item}</span>)}</div>
     </div>
   </section>
 
-  <section class="duo" id="features">
-    <div class="wrap">
-      <div class="head">
-        <p class="eyebrow">What’s inside</p>
-        <h2>Your day,<br>from Fajr to Isha.</h2>
-      </div>
-      <div class="duo-grid">
-        <article class="tile">
-          <div class="tile-copy">
-            <h3>Prayer times</h3>
-            <p>Accurate times for your location, calculated on your phone, with an adhan or a gentle reminder for each salah. Rafeeq also shows the forbidden times around sunrise, noon and sunset, plus Suhoor and Iftar.</p>
-            <a class="more" href="#qibla">Find the Qibla</a>
-          </div>
-          <div class="peek"><Shot name="prayer" sizes="(max-width: 600px) 56vw, 280px" alt="Today’s prayer times with the forbidden times around sunrise, noon and sunset" /></div>
-        </article>
-        <article class="tile tile-gold">
-          <div class="tile-copy">
-            <h3>Ayah pictures</h3>
-            <p>Turn any ayah into a clean picture with its Arabic and translation, in an English or Urdu layout, ready to save or send to the people you love.</p>
-            <a class="more" href="#screens">See the screens</a>
-          </div>
-          <div class="peek"><Shot name="ayah" sizes="(max-width: 600px) 56vw, 280px" alt="An ayah turned into a picture with its Arabic and translation" /></div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="row" id="quran">
+  <section id="quran">
     <div class="wrap row-grid">
-      <div class="pair">
-        <Shot name="mushaf" class="ph-side" sizes="(max-width: 900px) 42vw, 260px" alt="A page of the 16 Line IndoPak Quran" />
-        <Shot name="recite" class="ph-main" sizes="(max-width: 900px) 46vw, 300px" alt="Reading Surah Al-Baqarah with its English translation while the recitation plays, the ayah highlighted" />
-      </div>
       <div class="row-copy">
         <p class="eyebrow">The Qur’an</p>
         <h2>Read it, hear it,<br>keep your place.</h2>
-        <p class="sub">Every surah with its Arabic, an English or Urdu translation, and recitations from renowned qaris. Read the 16 Line IndoPak mushaf as it is printed in Pakistan and India, and keep listening with the mini-player, even with the screen off.</p>
-        <ul class="facts">
-          <li><b>114</b> surahs, with translation</li>
-          <li><b>2</b> translations: English and Urdu</li>
-          <li>16 Line IndoPak mushaf</li>
-          <li>Choice of reciter</li>
-          <li>Search and bookmarks</li>
-        </ul>
+        <p class="sub">Every surah in Arabic with an English or Urdu translation, recited by renowned qaris. Read the 16 Line IndoPak mushaf as it is printed in Pakistan and India, and keep listening with the screen off.</p>
+        <ul class="chips"><li>Translations</li><li>Choice of reciter</li><li>16 Line mushaf</li><li>Bookmarks</li></ul>
+      </div>
+      <div class="pair" data-drift>
+        <Shot name="reader" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="A surah in the reader with its translation" />
+        <Shot name="mushaf" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="A page of the 16 Line IndoPak mushaf" />
       </div>
     </div>
   </section>
 
-  <section class="adv">
-    <div class="wrap adv-grid">
+  <section id="prayer">
+    <div class="wrap">
+      <div class="deep-card">
+        <div class="deep-stars" aria-hidden="true"><svg viewBox="0 0 52 52" set:html={star} /><svg viewBox="0 0 52 52" set:html={star} /></div>
+        <div class="deep-copy">
+          <p class="eyebrow">Prayer times</p>
+          <h2>Your day,<br>from Fajr to Isha.</h2>
+          <p class="sub">Accurate times for wherever you are, worked out on your phone. The sky on the home screen follows the sun, and the next prayer counts down beside it.</p>
+          <ul class="facts">
+            <li><b>5</b> prayers, with the adhan or a gentle reminder</li>
+            <li>Your calculation method, Hanafi or Shafi’i Asr, high latitudes</li>
+            <li>Works offline, anywhere in the world</li>
+          </ul>
+        </div>
+        <figure class="sunpath" aria-hidden="true">
+          <svg viewBox={`0 0 ${W} ${H + 20}`}>
+            <defs>
+              <radialGradient id="sp-glow"><stop offset="0" stop-color="#FFC768" stop-opacity=".55" /><stop offset="1" stop-color="#FFC768" stop-opacity="0" /></radialGradient>
+              <radialGradient id="sp-sun" cx=".4" cy=".35"><stop offset="0" stop-color="#FFF4D2" /><stop offset=".6" stop-color="#FFC768" /><stop offset="1" stop-color="#F29A3A" /></radialGradient>
+            </defs>
+            <rect class="sp-ground" x="0" y={H} width={W} height="20" rx="6" />
+            <line class="sp-horizon" x1="0" y1={H} x2={W} y2={H} />
+            <path class="sp-past" d={past} />
+            <path class="sp-future" d={future} />
+            {dots.map(([x, y], i) => <circle class:list={['sp-dot', { later: i > now }]} cx={x} cy={y} r="5" />)}
+            <circle class="sp-glow" cx={sx} cy={sy} r="46" />
+            <circle class="sp-sun" cx={sx} cy={sy} r="15" />
+          </svg>
+          <figcaption class="sp-names">
+            {prayers.map((p, i) => <span class:list={{ now: i === now }}>{p.name}<b>{p.time}</b></span>)}
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="qibla" class="qibla">
+    <div class="wrap row-grid">
+      <div class="pair" data-drift>
+        <Shot name="qibla" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="The Qibla compass pointing to the Kaaba" />
+        <Shot name="namaz" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="The Namaz guide, step by step" />
+      </div>
+      <div class="row-copy">
+        <p class="eyebrow">Qibla</p>
+        <h2>Which way<br>is the Kaaba?</h2>
+        <p class="sub">A live compass points you to the Kaaba in Makkah and tells you how far to turn, from wherever you are. Then the Namaz guide walks you through the prayer, step by step.</p>
+        <ul class="chips"><li>Live compass</li><li>Turn left or right</li><li>Namaz guide</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="adv" id="features">
+    <div class="wrap">
       <div class="head">
         <p class="eyebrow">Everything in the app</p>
         <h2>One calm app<br>for every day.</h2>
-        <p class="sub">Each part of Rafeeq, and what it does.</p>
+        <p class="sub">Simple, quiet and built around your deen. The screens on this page follow your light or dark setting.</p>
       </div>
       <div class="adv-list">
         {features.map(([icon, title, text]) => (
           <article>
             <span class="ico" set:html={icons[icon]} />
-            <h3>{title.includes('اردو') ? <>English &amp; <span class="ar" lang="ur">اردو</span></> : title}</h3>
+            <h3>{title}</h3>
             <p>{text}</p>
           </article>
         ))}
@@ -176,91 +150,12 @@ const store = existsSync('public/img/store') ? readdirSync('public/img/store').f
     </div>
   </section>
 
-  <section class="qibla" id="qibla">
-    <div class="wrap">
-      <div class="qibla-card">
-        <div class="qibla-copy">
-          <p class="eyebrow">Qibla</p>
-          <h2>Which way<br>is the Kaaba?</h2>
-          <p class="sub">A real-time compass points you to the Kaaba in Makkah and tells you exactly how far to turn, from wherever you are.</p>
-          <ol class="steps">
-            <li><span class="n">1</span><div><h3>Live compass</h3><p>It points to the Kaaba in Makkah in real time.</p></div></li>
-            <li><span class="n">2</span><div><h3>Turn left or right</h3><p>Rafeeq tells you exactly how far to turn.</p></div></li>
-            <li><span class="n">3</span><div><h3>Face the Qibla</h3><p>Turn until the Kaaba sits at the top, and you are facing the Qibla.</p></div></li>
-          </ol>
-        </div>
-        <div class="qibla-video" title="Click to pause or play">
-          <video muted loop playsinline preload="none" poster="/img/qibla/poster.webp" width="720" height="900" aria-label="Rafeeq's Qibla compass turning to face the Kaaba, 9 seconds, no sound">
-            <source src="/img/qibla/qibla-720.mp4" type="video/mp4" />
-          </video>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {store.length > 0 && (
-    <section class="gallery" id="screens">
-      <div class="wrap gallery-head">
-        <div class="head">
-          <p class="eyebrow">Google Play</p>
-          <h2>A closer look.</h2>
-          <p class="sub">The screenshots from Rafeeq’s Play Store listing.</p>
-        </div>
-        <div class="gal-nav">
-          <button type="button" class="round-lg" data-gal="-1" aria-label="Previous screenshots"><Fragment set:html={chevron('left')} /></button>
-          <button type="button" class="round-lg" data-gal="1" aria-label="Next screenshots"><Fragment set:html={chevron('right')} /></button>
-        </div>
-      </div>
-      <div class="gal-track" id="galTrack" tabindex="0" role="group" aria-label={`Rafeeq on Google Play, ${store.length} screenshots`}>
-        {store.map((f, i) => {
-          const n = f.replace('.webp', '');
-          return <img src={`/img/store/${n}-sm.webp`} srcset={`/img/store/${n}-sm.webp 1x, /img/store/${n}.webp 2x`} width="461" height="1000" loading="lazy" decoding="async" alt={`Play Store screenshot ${i + 1} of ${store.length}`} />;
-        })}
-      </div>
-    </section>
-  )}
-
-  <section class="spot" id="open">
-    <div class="wrap">
-      <div class="spot-card">
-        <div class="spot-copy">
-          <p class="eyebrow">Free and open</p>
-          <h2>Free, open,<br>and made with care.</h2>
-          <p class="sub">Built by two brothers, for the Ummah.</p>
-          <ul class="facts">
-            <li>Free for everyone: no ads, no paywall, no premium tier.</li>
-            <li>Open source, so anyone can see how it works.</li>
-            <li>The Qur’an and prayer times work offline.</li>
-            <li>Your location is used for prayer times and the Qibla.</li>
-          </ul>
-          <div class="links"><a href={site.githubUrl} rel="noopener">See the code on GitHub</a><a href={site.privacyUrl}>Read the privacy policy</a></div>
-        </div>
-        <div class="pair">
-          <Shot name="hijri" class="ph-side" sizes="(max-width: 900px) 42vw, 260px" alt="The Hijri calendar in the app" />
-          <Shot name="names" class="ph-main" sizes="(max-width: 900px) 46vw, 300px" alt="Asma ul Husna in the app" />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="faq-s" id="faq">
-    <div class="wrap faq-grid">
-      <div class="head">
-        <p class="eyebrow">FAQ</p>
-        <h2>Questions,<br>answered.</h2>
-        <p class="sub">Something else? <a href={`mailto:${site.email}`}>Email us</a> or read the <a href={site.privacyUrl}>privacy policy</a>.</p>
-      </div>
-      <div class="faq">
-        {faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
-      </div>
-    </div>
-  </section>
-
   <section class="final">
     <div class="wrap">
-      <img class="icon" src="/img/logo.png" width="88" height="88" alt="" />
+      <img class="logo final-logo" src="/img/logo.png" width="128" height="128" style="--size: clamp(96px, 10vw, 128px)" alt="" />
       <h2>Take Rafeeq<br>with you.</h2>
-      <p class="lead">Free on Google Play. The iPhone app is on its way, In Sha Allah.</p>
+      <p class="lead">Free, with no ads and no account. Made with care by two brothers, for the Ummah.</p>
+      <p class="final-ar" lang="ar" dir="rtl">رَبَّنَا تَقَبَّلْ مِنَّا</p>
       <StoreButtons />
     </div>
   </section>

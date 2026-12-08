@@ -1,22 +1,23 @@
 export const site = {
   name: 'Rafeeq',
   tagline: 'Your Muslim Companion',
+  byline: 'Qur’an · Prayer · Qibla',
   description:
     'Rafeeq is a free, open-source Islamic app: the Holy Qur’an with translations and recitations, accurate prayer times, Qibla, Hijri calendar, Namaz guide and more, in English and Urdu.',
-  email: 'teamsazen@gmail.com',
+  email: 'support@teamsazen.com',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp',
+  // Rafeeq on the App Store, once it is live; until then the badge reads "Coming soon".
+  appStoreUrl: '',
   githubUrl: 'https://github.com/teamsazen/Rafeeq',
-  issuesUrl: 'https://github.com/teamsazen/Rafeeq/issues/new',
-  feedbackUrl: 'https://forms.gle/cDLne2RtGvfmqrJn9',
   privacyUrl: '/privacy',
   termsUrl: '/terms',
+  downloadUrl: '/download',
   studioUrl: 'https://teamsazen.com',
 };
 
 export const nav = [
-  { href: '/#features', label: 'Features' },
   { href: '/#quran', label: 'Qur’an' },
+  { href: '/#prayer', label: 'Prayer' },
   { href: '/#qibla', label: 'Qibla' },
-  { href: '/#screens', label: 'Screens' },
-  { href: '/#faq', label: 'FAQ' },
+  { href: '/#features', label: 'Features' },
 ];

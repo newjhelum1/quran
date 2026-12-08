@@ -1,17 +1,19 @@
 ---
-// Floating glass pill (as on teamsazen.com): brand, section links, GitHub and Google Play.
+// Floating glass pill (as on teamsazen.com): the brand, section links and the store for the
+// visitor's phone (both on a computer). The theme button is a round glass button of its own.
 import { nav, site } from '../data/site';
-import { githubSvg, playSvg } from '../data/icons';
+import StoreButtons from './StoreButtons.astro';
 ---
 <header class="pill-wrap">
   <nav class="navpill" aria-label="Main">
-    <a class="brand" href="/"><img src="/img/logo.png" width="32" height="32" alt="" />Rafeeq</a>
+    <a class="brand" href="/"><img src="/img/logo.png" width="36" height="36" alt="" /><span class="brand-text">{site.name}<small>{site.byline}</small></span></a>
     <div class="nav">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     </div>
-    <div class="pill-end">
-      <a class="icon-btn" href={site.githubUrl} rel="noopener" aria-label="Rafeeq on GitHub" title="Rafeeq on GitHub"><Fragment set:html={githubSvg} /></a>
-      <a class="gp gp-nav" href={site.playStoreUrl} rel="noopener" aria-label="Get it on Google Play"><Fragment set:html={playSvg} /><span><small>Get it on</small><b>Google Play</b></span></a>
-    </div>
+    <div class="pill-end"><StoreButtons small /></div>
   </nav>
+  <button type="button" class="theme-btn" data-theme-toggle aria-pressed="false" aria-label="Dark theme" title="Light or dark">
+    <svg class="tb-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><g>{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line x1="12" y1="2.2" x2="12" y2="4.4" transform={`rotate(${a} 12 12)`} />)}</g></svg>
+    <svg class="tb-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z" /></svg>
+  </button>
 </header>

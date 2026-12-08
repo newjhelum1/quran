@@ -1,27 +1,17 @@
 ---
-// Dark footer with a giant wordmark (as on teamsazen.com) and a link back to the studio.
-import { nav, site } from '../data/site';
+// Deep teal footer, kept minimal: the brand, the legal pages, the source, the stores and the studio.
+import { site } from '../data/site';
 ---
 <footer class="foot">
   <div class="wrap">
-    <div class="foot-brand">
-      <a class="brand" href="/"><img src="/img/logo.png" width="32" height="32" alt="" />Rafeeq</a>
-      <p>Built by two brothers, for the Ummah. Rafeeq is free, with no ads, and open source under the MIT License. Made by <a href={site.studioUrl}>Sazen</a>.</p>
-    </div>
-    <nav aria-label="The app">
-      <h4>The app</h4>
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
-      <a href={site.playStoreUrl} rel="noopener">Google Play</a>
-    </nav>
-    <nav aria-label="More">
-      <h4>More</h4>
+    <a class="brand" href="/"><img src="/img/logo.png" width="36" height="36" alt="" />Rafeeq</a>
+    <nav aria-label="Footer">
       <a href={site.privacyUrl}>Privacy Policy</a>
       <a href={site.termsUrl}>Terms</a>
+      <a href={site.downloadUrl}>Download</a>
       <a href={site.githubUrl} rel="noopener">GitHub</a>
-      <a href={`mailto:${site.email}`}>Email us</a>
-      <a href={site.studioUrl}>More apps from Sazen</a>
+      <a href={`mailto:${site.email}`}>Contact</a>
+      <a href={site.studioUrl}>Sazen</a>
     </nav>
-    <div class="wordmark" data-fit aria-hidden="true">{[...'RAFEEQ'].map((letter) => <span>{letter}</span>)}</div>
-    <p class="copy"><span>&copy; {new Date().getFullYear()} Rafeeq</span><span class="powered">Powered by <a href={site.studioUrl} rel="noopener">Sazen</a></span></p>
   </div>
 </footer>
