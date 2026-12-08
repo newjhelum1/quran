@@ -245,7 +245,7 @@ struct AsmaDetailScreen: View {
                     BackArrow { nav.pop() }
                     Spacer().frame(width: 40)
                     Progress(number: current + 1, total: list.count).frame(maxWidth: .infinity)
-                    Icon(.cupertinoShare, p.title, 22).frame(width: 44, height: 44).pressable(scale: 0.85) { nav.push(.ayahPicture) }
+                    Icon(.cupertinoShare, p.title, 22).frame(width: 44, height: 44).pressable(scale: 0.85) { nav.push(.ayahPicture(surah: nil, ayah: nil)) }
                     HeartButton(favourite: RafeeqCore.Settings.shared.isAsmaFavourite(name.ref)) {
                         RafeeqCore.Settings.shared.toggleAsmaFavourite(name.ref)
                     }
@@ -334,8 +334,8 @@ private struct AsmaPage: View {
                         if urdu {
                             Txt(other, 18, p.title, .semibold, family: .sans)
                         } else {
-                            Txt(other, 24, p.title, family: .urdu, align: .trailing, leading: 24 * 0.8)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            Txt(other, 24, p.title, family: .urdu, align: .leading, leading: 24 * 0.8)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                                 .environment(\.layoutDirection, .rightToLeft)
                         }
                     }

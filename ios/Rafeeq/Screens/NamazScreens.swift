@@ -478,8 +478,9 @@ struct ArabicText: View {
             .font(AppFont.quran(size))
             .foregroundStyle(color)
             .lineSpacing(size * max(lineHeight - 1.5, 0))
-            .multilineTextAlignment(.trailing)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            // In a right-to-left layout, leading is the right-hand edge.
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .environment(\.layoutDirection, .rightToLeft)
     }
 }
