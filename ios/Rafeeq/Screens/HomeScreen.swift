@@ -248,13 +248,18 @@ private struct PrayerDayCard: View {
                 HStack(spacing: 0) {
                     ForEach(prayers.indices, id: \.self) { i in
                         let active = prayers[i].active
+                        // The prayer in its time: bold, underlined in the accent.
                         VStack(spacing: 2) {
                             Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.75), active ? .bold : .medium, lines: 1)
                             Txt(prayers[i].time, 13, ink.opacity(active ? 1 : 0.9), active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
+                            Capsule()
+                                .fill(p.accent)
+                                .frame(width: 24, height: 3)
+                                .padding(.top, 3)
+                                .opacity(active ? 1 : 0)
                         }
-                        .padding(.vertical, 5)
+                        .padding(.top, 5)
                         .frame(maxWidth: .infinity)
-                        .background { if active { RoundedRectangle(cornerRadius: 10).fill(ink.opacity(0.14)).padding(.horizontal, 3) } }
                     }
                 }
                 .padding(.horizontal, 6)
