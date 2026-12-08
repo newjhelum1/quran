@@ -33,6 +33,8 @@ struct AppBar<Actions: View>: View {
     let title: String
     var onBack: (() -> Void)?
     var divider = true
+    /// The slim Ramadan/Eid countdown under the bar, while one is near; Home has its banner instead.
+    var countdown = true
     var background: Color?
     var content: Color?
     @ViewBuilder var actions: () -> Actions
@@ -58,6 +60,7 @@ struct AppBar<Actions: View>: View {
             }
             .frame(height: 56)
             if divider { Rectangle().fill(p.divider).frame(height: 1) }
+            if countdown { CountdownStrip() }
         }
         .background((background ?? p.background).ignoresSafeArea(edges: .top))
     }

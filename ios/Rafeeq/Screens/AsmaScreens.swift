@@ -57,6 +57,7 @@ struct AsmaListScreen: View {
                 selected: page
             ) { i in withAnimation { page = i } }
             Rectangle().fill(p.divider).frame(height: 1)
+            CountdownStrip()
             if let all = nabi ? store.nabi : store.allah {
                 TabView(selection: $page) {
                     ForEach(0..<2, id: \.self) { tab in

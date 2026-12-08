@@ -47,6 +47,7 @@ struct QuranHomeScreen: View {
                     Tabs(labels: [tr("surah"), tr("juz"), tr("bookmarks")], selected: page) { i in withAnimation { page = i } }
                 }
                 Rectangle().fill(p.divider).frame(height: 1)
+                CountdownStrip()
             }
             .background(p.background)
 

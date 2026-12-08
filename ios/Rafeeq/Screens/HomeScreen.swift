@@ -19,15 +19,16 @@ struct HomeScreen: View {
         let day = cache.day(location, date, settings)
         let hijri = settings.hijriCorrection.hijri(date)
         let countdown = Countdown.at(now, cache.occasions(location, date, settings, features.homeCountdown))
-        // While the sky shows, the app bar takes its night colour, easing back as the banner folds away.
+        let sky = CountdownColors.of(dark: p.dark)
+        // While the sky shows, the app bar takes its colour (night or dawn), easing back as the banner folds away.
         let night = countdown == nil ? 0 : 1 - folded / countdownHeight
 
         VStack(spacing: 0) {
-            AppBar(title: tr("appTitle"), divider: countdown == nil, background: p.background.mix(nightSkyTop, night), content: p.title.mix(nightInk, night)) {
+            AppBar(title: tr("appTitle"), divider: countdown == nil, countdown: false, background: p.background.mix(sky.top, night), content: p.title.mix(sky.ink, night)) {
                 LocationPill(
                     label: location?.city ?? location?.country ?? tr("locationNotSet"),
-                    ink: p.title.mix(nightInk, night),
-                    fill: p.card.opacity(0.7).mix(.white.opacity(0.12), night)
+                    ink: p.title.mix(sky.ink, night),
+                    fill: p.card.opacity(0.7).mix(p.dark ? .white.opacity(0.12) : sky.ink.opacity(0.08), night)
                 ) { nav.push(.location) }
                 Spacer().frame(width: 12)
             }
