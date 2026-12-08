@@ -93,7 +93,8 @@ a:hover { color: var(--accent-edge); }
 .gp-nav small { font-size: 8px; }
 .gp-nav b { font-size: 16.5px; }
 
-.gp.as svg { width: 24px; height: 28px; color: #fff; }
+.gp.as svg { width: 28px; height: 28px; }
+.gp-nav.as svg { width: 21px; height: 21px; }
 .gp.soon { cursor: default; opacity: .78; }
 .gp.soon:hover { border-color: #A6A6A6; box-shadow: none; }
 .store-row { display: flex; flex-wrap: wrap; gap: 12px; }
