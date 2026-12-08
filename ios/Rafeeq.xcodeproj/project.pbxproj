@@ -27,6 +27,7 @@
 		677B3BA62064AA28E75144B1 /* AlQuranNeo5x3-Arabic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */; };
 		6883B731C98F0B09CF51EB8F /* search in Resources */ = {isa = PBXBuildFile; fileRef = DA14A6DA8B3761DBF496F949 /* search */; };
 		6CF45139DE3F5395D9053C9E /* prayer_sunrise.webp in Resources */ = {isa = PBXBuildFile; fileRef = 5AF9C2EF59DE57B5C2213A4C /* prayer_sunrise.webp */; };
+		6DC03D3E2B09AE139AD99314 /* SettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D643515BAC0E948E2B38AA86 /* SettingsScreen.swift */; };
 		7508720F6AC66F0201FF5A9F /* legal.json in Resources */ = {isa = PBXBuildFile; fileRef = 44E166CF3252ED21EAF76B36 /* legal.json */; };
 		756CC5500A7893A2D9FDE31A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7520BAE4AFE884E26AF2208 /* Theme.swift */; };
 		85121EFEF75CBFC9C3C4290F /* NotoNastaliqUrdu.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7B4BF82784427B0E12AC301B /* NotoNastaliqUrdu.ttf */; };
@@ -95,6 +96,7 @@
 		BB4EE0C3FD749312A1689095 /* Calligraphy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Calligraphy.swift; sourceTree = "<group>"; };
 		C4208BD974B3209513B2F0CB /* sounds */ = {isa = PBXFileReference; lastKnownFileType = folder; name = sounds; path = ../android/app/src/main/assets/sounds; sourceTree = SOURCE_ROOT; };
 		CC9E062ABD46CDCA572C6F8B /* RafeeqApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RafeeqApp.swift; sourceTree = "<group>"; };
+		D643515BAC0E948E2B38AA86 /* SettingsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsScreen.swift; sourceTree = "<group>"; };
 		D89CE1785FD867BB3BE12C49 /* Navigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Navigator.swift; sourceTree = "<group>"; };
 		DA14A6DA8B3761DBF496F949 /* search */ = {isa = PBXFileReference; lastKnownFileType = folder; name = search; path = ../android/app/src/main/assets/search; sourceTree = SOURCE_ROOT; };
 		DB2023E2121F0294F539C4F4 /* Features.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Features.swift; sourceTree = "<group>"; };
@@ -314,6 +316,7 @@
 				0D74771BA9169B67B3632836 /* HomeCountdown.swift */,
 				3FF9355A2F02D0EE15F78461 /* HomeScreen.swift */,
 				A6A9C3F8943AA7474DEF08DD /* PrayerTimesScreen.swift */,
+				D643515BAC0E948E2B38AA86 /* SettingsScreen.swift */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -487,6 +490,7 @@
 				DF5FEEDB4DD79208188E1667 /* PrayerTimesScreen.swift in Sources */,
 				A0FBD2AAE58B3260D1F1875E /* RafeeqApp.swift in Sources */,
 				C894137EE2AE63B34A86A0EE /* RootView.swift in Sources */,
+				6DC03D3E2B09AE139AD99314 /* SettingsScreen.swift in Sources */,
 				9CA7C225EE72E26FBB45D09A /* Text.swift in Sources */,
 				756CC5500A7893A2D9FDE31A /* Theme.swift in Sources */,
 			);

@@ -44,6 +44,12 @@ struct RootView: View {
         case .location: ComingSoon(title: tr("location"))
         case .notificationEditor: ComingSoon(title: tr("notification"))
         case .search: ComingSoon(title: tr("search"))
+        case .calculationMethod: CalculationMethodScreen()
+        case .notificationSettings: ComingSoon(title: tr("notification"))
+        case .quranSettings: ComingSoon(title: tr("quranViewSettings"))
+        case .licences: ComingSoon(title: tr("licenses"))
+        case .version: ComingSoon(title: tr("version"))
+        case .developer: ComingSoon(title: "Developer")
         }
     }
 }

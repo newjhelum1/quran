@@ -12,7 +12,7 @@ struct AppShell: View {
                 case .home: HomeScreen()
                 case .quran: ComingSoon(title: tr("quran"), tab: true)
                 case .qibla: ComingSoon(title: tr("qibla"), tab: true)
-                case .settings: ComingSoon(title: tr("settings"), tab: true)
+                case .settings: SettingsScreen()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

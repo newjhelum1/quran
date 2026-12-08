@@ -12,6 +12,12 @@ enum Route: Hashable {
     case sixteenLine
     case notificationEditor(String)
     case search
+    case calculationMethod
+    case notificationSettings
+    case quranSettings
+    case licences
+    case version
+    case developer
 }
 
 /// The tab shown and the screens pushed over it.
