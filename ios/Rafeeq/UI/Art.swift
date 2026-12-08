@@ -603,7 +603,7 @@ private struct Painter {
 // ---------- Onboarding ----------
 
 /// The onboarding illustrations.
-enum OnboardingArt { case welcome, notifications, location, theme }
+enum OnboardingArt { case welcome, language, notifications, location, theme }
 
 /// A 300 × 200 drawing scaled to fit, at most 300 tall.
 struct OnboardingArtwork: View {
@@ -618,7 +618,7 @@ struct OnboardingArtwork: View {
             g.translateBy(x: (size.width - 300 * s) / 2, y: (size.height - 200 * s) / 2)
             g.scaleBy(x: s, y: s)
             switch art {
-            case .welcome: painter.welcomeArt(g)
+            case .welcome, .language: painter.welcomeArt(g)
             case .notifications: painter.notificationsArt(g)
             case .location: painter.locationArt(g)
             case .theme: painter.themeArt(g)

@@ -50,7 +50,14 @@ struct OnboardingScreen: View {
             .clipped()
             Actions(step: step, loading: busy || draft.updatingManual, back: { go(Step(rawValue: step.rawValue - 1)!) }, next: onNext)
         }
-        .background(p.background)
+        .background {
+            ZStack {
+                EventSky(top: statusBarHeight, decorations: false)
+                // The lantern and crescent hang over the welcome page only, where the emblem leaves them room.
+                EventSky(top: statusBarHeight).opacity(step == .welcome ? 1 : 0)
+                    .animation(Motion.easeOut(Motion.page), value: step)
+            }
+        }
         .onAppear {
             draft.reset()
             // Onboarding starts on the system theme.
@@ -138,7 +145,7 @@ struct OnboardingScreen: View {
                 EmptyView()
             }
         case .language:
-            Page(title: tr("selectLanguage"), subtitle: tr("onboardingLanguageDescription"), art: nil) {
+            Page(title: tr("selectLanguage"), subtitle: tr("onboardingLanguageDescription"), art: .language) {
                 VStack(spacing: 8) {
                     ForEach(AppLanguage.allCases, id: \.self) { language in
                         PickerTile(title: languageLabel(language), selected: settings.language == language) { settings.setLanguage(language) }
@@ -198,12 +205,17 @@ private struct Page<Content: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         if welcome {
-                            AppLogo(size: 88, corner: 12).padding(.bottom, 24)
+                            Emblem(width: 190)
+                                .frame(maxWidth: .infinity)
+                                .padding(.bottom, 28)
                             WelcomeTitle()
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity)
                         } else if let title {
                             Txt(title, 28, p.title, .bold)
                         }
-                        Txt(subtitle, 16, p.subtitle, leading: language.rtl ? 6 : 16 * 0.3)
+                        Txt(subtitle, 16, p.subtitle, align: welcome ? .center : .leading, leading: language.rtl ? 6 : 16 * 0.3)
+                            .frame(maxWidth: .infinity, alignment: welcome ? .center : .leading)
                             .padding(.top, 8)
                             .padding(.bottom, 24)
                         content()
@@ -213,7 +225,7 @@ private struct Page<Content: View>: View {
                     if let art {
                         // What the text and the page padding leave; the art's own padding sits inside it.
                         let room = max(160, outer.size.height - contentHeight - 56)
-                        OnboardingArtwork(art: art)
+                        OnboardingPicture(art: art)
                             .frame(maxWidth: .infinity)
                             .padding(.top, 12)
                             .padding(.bottom, 12 + actionsHeight)
@@ -235,7 +247,7 @@ private struct WelcomeTitle: View {
 
     var body: some View {
         let urdu = language.rtl
-        let font = urdu ? AppFont.urdu(32) : AppFont.sans(32, .bold)
+        let font = urdu ? AppFont.urdu(32) : AppFont.sans(32, .semibold)
         let text = (Text(tr("onboardingAppName")).foregroundColor(p.accent) + Text(" - " + tr("onboardingTagline")).foregroundColor(p.title))
             .font(font)
             .lineSpacing(urdu ? 8 : 2)
@@ -243,25 +255,19 @@ private struct WelcomeTitle: View {
     }
 }
 
-/// The app's logo, cropped round: the Ramadan icon while Ramadan.on, as the app icon is.
+/// The app icon as a picture: Ramadan's while Ramadan.on, light or dark with the app's theme.
 struct AppLogo: View {
     var size: CGFloat
     var corner: CGFloat?
-
-    private static let image: UIImage? = Ramadan.on
-        ? UIImage(named: "RamadanLogo")
-        : Bundle.main.path(forResource: "logo", ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
+    @Environment(\.palette) private var p
 
     var body: some View {
-        Group {
-            if let image = Self.image {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                Color.clear
-            }
-        }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: corner ?? size / 2))
+        let name = (Ramadan.on ? "RamadanLogo" : "RafeeqLogo") + (p.dark ? "" : "Light")
+        Image(name)
+            .resizable()
+            .scaledToFill()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: corner ?? size / 2))
     }
 }
 
@@ -296,7 +302,6 @@ private struct Actions: View {
     var body: some View {
         let first = step == .welcome, last = step == .theme
         VStack(spacing: 0) {
-            Rectangle().fill(p.divider).frame(height: 1)
             HStack(spacing: 12) {
                 if !first {
                     Txt(tr("back"), 14, p.title, .semibold)
@@ -322,6 +327,50 @@ private struct Actions: View {
             .padding(12)
             .frame(maxWidth: .infinity)
         }
-        .background(p.background)
+    }
+}
+
+/// The status bar's height, for what hangs from the top of the screen.
+@MainActor
+var statusBarHeight: CGFloat {
+    (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets.top ?? 47
+}
+
+/**
+ * The step's picture (made with Codex, onboarding_<step>.webp), fading and settling in.
+ * Falls back to the drawn artwork if the picture is missing.
+ */
+private struct OnboardingPicture: View {
+    let art: OnboardingArt
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var shown = false
+
+    private var image: UIImage? {
+        let name = switch art {
+        case .welcome: "onboarding_welcome"
+        case .language: "onboarding_language"
+        case .notifications: "onboarding_notifications"
+        case .location: "onboarding_location"
+        case .theme: "onboarding_theme"
+        }
+        return Bundle.main.path(forResource: name, ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
+    }
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxHeight: 320)
+            } else {
+                OnboardingArtwork(art: art)
+            }
+        }
+        .opacity(shown ? 1 : 0)
+        .scaleEffect(shown || still ? 1 : 0.92)
+        .onAppear {
+            if still { shown = true } else { withAnimation(.easeOut(duration: 0.8).delay(0.25)) { shown = true } }
+        }
     }
 }

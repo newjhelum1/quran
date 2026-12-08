@@ -143,7 +143,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sazen.rafeeq.quran.prayertimes.qiblah
         APP_DISPLAY_NAME: Rafeeq
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # Ramadan 2027: the Ramadan icon (light and dark). After Eid ul-Fitr, set this back to AppIcon
+        # together with Ramadan.on in Rafeeq/Screens/Splash.swift.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconRamadan
         GENERATE_INFOPLIST_FILE: NO
       configs:
         Debug:

@@ -75,12 +75,12 @@ enum Weight {
     /// The Urdu and Quran fonts ship one weight; heavier text in them is drawn bolder, as Android synthesises it.
     var synthetic: Bool { self == .semibold || self == .bold }
 
+    /// San Francisco's real weights read heavier than Google Sans's synthesised ones: one step lighter.
     var system: Font.Weight {
         switch self {
         case .regular: .regular
-        case .medium: .medium
-        case .semibold: .semibold
-        case .bold: .bold
+        case .medium, .semibold: .medium
+        case .bold: .semibold
         }
     }
 }

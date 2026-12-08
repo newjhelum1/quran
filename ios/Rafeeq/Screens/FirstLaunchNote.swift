@@ -60,7 +60,7 @@ private struct NoteContent: View {
         let urdu = language.rtl
         ScrollView {
             VStack(spacing: 0) {
-                Logo()
+                Emblem(width: 200, card: true)
                 Txt(tr("firstNoteTitle"), 22, p.title, .bold, align: .center, leading: urdu ? 8 : 22 * 0.05)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 18)
@@ -100,37 +100,6 @@ private struct NoteContent: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         }
         .scrollBounceBehavior(.basedOnSize)
-    }
-}
-
-/// The app's logo, a square with softly rounded corners, springing in with a soft frame behind it.
-private struct Logo: View {
-    @Environment(\.palette) private var p
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var shown = false
-    @State private var ring = false
-
-    var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(p.accent.opacity(0.1))
-                .frame(width: 148, height: 148)
-                .scaleEffect(ring ? 1 : 0.7)
-                .opacity(ring ? 1 : 0)
-            AppLogo(size: 120, corner: 4)
-                .scaleEffect(shown ? 1 : 0.6)
-                .opacity(shown ? 1 : 0)
-        }
-        .frame(width: 148, height: 148)
-        .onAppear {
-            if still {
-                shown = true
-                ring = true
-                return
-            }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.12)) { shown = true }
-            withAnimation(Motion.easeOut(0.9).delay(0.26)) { ring = true }
-        }
     }
 }
 
