@@ -1,5 +1,9 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.runtime.key
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.spring
 import java.time.LocalDateTime
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
@@ -48,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.geometry.Rect
@@ -218,18 +223,7 @@ private fun TimePart(value: Long, label: Int, still: Boolean, sky: CountdownColo
     val glowText = glowText(sky)
     val text = localNumber(value.toInt()).let { if (pad && value < 10) localNumber(0) + it else it }
     Column(Modifier.width(54.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        AnimatedContent(
-            text,
-            transitionSpec = {
-                // No clipping, so the numbers' glow is never cut into a box while rolling.
-                (
-                    if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    else (slideInVertically(tween(450, easing = AppMotion.easeOut)) { it } + fadeIn(tween(450))) togetherWith
-                        (slideOutVertically(tween(450, easing = AppMotion.easeOut)) { -it } + fadeOut(tween(300)))
-                    ).using(SizeTransform(clip = false))
-            },
-            label = "roll",
-        ) { Txt(it, style(30.sp, ink, FontWeight.SemiBold).merge(glowText), maxLines = 1) }
+        RollingText(text, style(30.sp, ink, FontWeight.SemiBold).merge(glowText), still)
         Txt(tr(label).uppercase(), style(10.sp, ink.copy(alpha = .7f)).copy(letterSpacing = 1.2.sp), maxLines = 1)
     }
 }
@@ -292,12 +286,13 @@ fun CountdownStrip() {
     AnimatedVisibility(state != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         val shown = remember { mutableStateOf(state) }
         if (state != null) shown.value = state
-        shown.value?.let { StripContent(it) }
+        shown.value?.let { CountdownStripBar(it) }
     }
 }
 
+/** The slim bar itself; Home's banner turns into it as it folds away. */
 @Composable
-private fun StripContent(state: Countdown.State) {
+fun CountdownStripBar(state: Countdown.State, modifier: Modifier = Modifier) {
     val sky = CountdownColors.of(palette.dark)
     val still = reducedMotion()
     val motion = rememberInfiniteTransition(label = "strip")
@@ -307,9 +302,11 @@ private fun StripContent(state: Countdown.State) {
         List(18) { Star(r.nextFloat(), r.nextFloat(), if (r.nextFloat() < .2f) 1.3f else .9f, r.nextFloat()) }
     }
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(CountdownStripHeight)
+            // The rolling digits stay inside the bar.
+            .clipToBounds()
             .background(Brush.verticalGradient(0f to sky.top, 1f to sky.middle)),
         contentAlignment = Alignment.Center,
     ) {
@@ -350,7 +347,39 @@ private fun StripContent(state: Countdown.State) {
                 val secs = left.seconds
                 fun two(v: Long) = localNumber(v.toInt()).let { if (v < 10) localNumber(0) + it else it }
                 val clock = "${localNumber((secs / 86_400).toInt())} ${tr(R.string.countdownDays)}  ${two(secs % 86_400 / 3_600)}:${two(secs % 3_600 / 60)}:${two(secs % 60)}"
-                Txt(clock, style(14.sp, sky.ink, FontWeight.SemiBold).merge(TextStyle(fontFeatureSettings = "tnum")), maxLines = 1)
+                RollingText(clock, style(14.sp, sky.ink, FontWeight.SemiBold).merge(TextStyle(fontFeatureSettings = "tnum")), still)
+            }
+        }
+    }
+}
+
+/**
+ * Text whose characters roll on their own: only the digits that change move, down as the
+ * time runs out (the new one drops in from above), quick, settling with a small overshoot.
+ */
+@Composable
+fun RollingText(text: String, style: TextStyle, still: Boolean) {
+    Row {
+        text.forEachIndexed { i, ch ->
+            // Keyed from the end, so the seconds stay the seconds when the days get shorter.
+            key(text.length - i) {
+                AnimatedContent(
+                    ch,
+                    transitionSpec = {
+                        // No clipping, so the numbers' glow is never cut into a box while rolling.
+                        (
+                            if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                            else (
+                                slideInVertically(spring(dampingRatio = .62f, stiffness = 900f)) { -it * 3 / 4 } +
+                                    fadeIn(tween(160)) + scaleIn(tween(220), initialScale = .7f)
+                                ) togetherWith (
+                                slideOutVertically(tween(200, easing = AppMotion.easeOut)) { it * 3 / 4 } +
+                                    fadeOut(tween(140)) + scaleOut(tween(200), targetScale = .7f)
+                                )
+                            ).using(SizeTransform(clip = false))
+                    },
+                    label = "digit",
+                ) { Txt(it.toString(), style, maxLines = 1) }
             }
         }
     }

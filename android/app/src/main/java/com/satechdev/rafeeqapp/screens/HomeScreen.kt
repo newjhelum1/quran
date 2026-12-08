@@ -111,11 +111,12 @@ fun HomeScreen() {
     val p = palette
     val language = Settings.language
 
-    // The clock ticks every second, on the second.
+    // The clock ticks every second, just after the second turns: waking a hair early
+    // would show one second twice and then skip the next.
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     LaunchedEffect(Unit) {
         while (true) {
-            delay(1000 - System.currentTimeMillis() % 1000)
+            delay(1015 - System.currentTimeMillis() % 1000)
             now = LocalDateTime.now()
         }
     }
@@ -135,7 +136,9 @@ fun HomeScreen() {
     val sky = CountdownColors.of(p.dark)
 
     // The banner folds away as the list scrolls up, and opens again at the top.
-    val bannerPx = with(LocalDensity.current) { CountdownHeight.toPx() }
+    // It folds down to the slim bar's height, and turns into that bar on the way.
+    val bannerPx = with(LocalDensity.current) { (CountdownHeight - CountdownStripHeight).toPx() }
+    val stripFadePx = with(LocalDensity.current) { 24.dp.toPx() }
     var folded by remember { mutableFloatStateOf(0f) }
     val fold = remember(bannerPx) {
         object : NestedScrollConnection {
@@ -192,18 +195,26 @@ fun HomeScreen() {
             val shown = remember { mutableStateOf(countdown) }
             if (countdown != null) shown.value = countdown
             shown.value?.let { state ->
-                CountdownBanner(
-                    state,
-                    now.second,
-                    Modifier
-                        .clipToBounds()
-                        .layout { measurable, constraints ->
-                            val placeable = measurable.measure(constraints)
-                            val cut = folded.roundToInt().coerceIn(0, placeable.height)
-                            layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut / 2) }
-                        }
-                        .graphicsLayer { alpha = 1f - (folded / bannerPx) * .8f },
-                )
+                Box {
+                    CountdownBanner(
+                        state,
+                        now.second,
+                        Modifier
+                            .clipToBounds()
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints)
+                                val cut = folded.roundToInt().coerceIn(0, placeable.height)
+                                layout(placeable.width, placeable.height - cut) { placeable.place(0, -cut / 2) }
+                            }
+                            .graphicsLayer { alpha = 1f - (folded / bannerPx) * .8f },
+                    )
+                    CountdownStripBar(
+                        state,
+                        Modifier.align(Alignment.BottomCenter).graphicsLayer {
+                            alpha = ((folded - (bannerPx - stripFadePx)) / stripFadePx).coerceIn(0f, 1f)
+                        },
+                    )
+                }
             }
         }
         CenteredList(bottom = TabBottomPadding, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
