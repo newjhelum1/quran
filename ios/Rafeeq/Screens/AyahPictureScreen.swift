@@ -355,7 +355,7 @@ private struct SharedColumn: Layout {
         let total = sizes.reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
         var y = bounds.midY - total / 2
         for (view, height) in zip(subviews, sizes) {
-            view.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: height))
+            view.place(at: CGPoint(x: bounds.midX, y: y), anchor: .top, proposal: ProposedViewSize(width: bounds.width, height: height))
             y += height + spacing
         }
     }
