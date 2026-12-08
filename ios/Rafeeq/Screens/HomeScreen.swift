@@ -77,6 +77,18 @@ struct HomeScreen: View {
         }
     }
 
+    /// Where now sits on the line of the five prayers: 0 at Fajr, 4 at Isha, in between by time.
+    private func dayPosition(_ times: [LocalDateTime?]) -> Double {
+        let at = times.compactMap { $0 }
+        guard at.count == 5 else { return 0 }
+        if now < at[0] { return 0 }
+        for i in 0..<4 where now < at[i + 1] {
+            let span = Double(at[i].millis(until: at[i + 1]))
+            return Double(i) + (span > 0 ? Double(at[i].millis(until: now)) / span : 0)
+        }
+        return 4
+    }
+
     private func content(day: PrayerDay?, hijri: HijriDate?) -> some View {
         let date = now.date
         let prayerTimes = { nav.push(.prayerTimes) }
@@ -87,13 +99,21 @@ struct HomeScreen: View {
             TodayDates(hijri: hijriLong(hijri), date: date, language: language)
             Spacer().frame(height: 16)
             let pair = day?.previousAndNext(now)
-            PrayerFocusCard(
-                previousPrayer: tr(prayerNameKey(pair?.previous.prayer ?? .none, today: date)),
-                previousTime: time(pair?.previous.time),
+            let five: [(String, Int?, Prayer)] = [
+                ("prayerFajr", today?.fajr, .fajr),
+                ("prayerDhuhr", today?.dhuhr, .dhuhr),
+                ("prayerAsr", today?.asr, .asr),
+                ("prayerMaghrib", today?.maghrib, .maghrib),
+                ("prayerIsha", today?.isha, .isha),
+            ]
+            PrayerDayCard(
                 nextPrayer: tr(prayerNameKey(pair?.next.prayer ?? .none, today: date)),
                 nextTime: time(pair?.next.time),
                 countdown: formatCountdown(millis: pair.map { now.millis(until: $0.next.time) }),
-                progress: day?.progress(now) ?? 0,
+                prayers: five.map { key, at, prayer in
+                    TimelineItem(label: tr(key), time: time(local(at)), active: prayer == pair?.previous.prayer)
+                },
+                position: dayPosition(five.map { local($0.1) }),
                 scene: PrayerScene.at(now, day),
                 action: prayerTimes
             )
@@ -106,18 +126,6 @@ struct HomeScreen: View {
             Spacer().frame(height: 24)
             SectionTitle(tr("homeToday"))
             Spacer().frame(height: 12)
-            let previous = pair?.previous.prayer
-            Timeline(
-                prayers: [
-                    ("prayerFajr", today?.fajr, Prayer.fajr),
-                    ("prayerDhuhr", today?.dhuhr, .dhuhr),
-                    ("prayerAsr", today?.asr, .asr),
-                    ("prayerMaghrib", today?.maghrib, .maghrib),
-                    ("prayerIsha", today?.isha, .isha),
-                ].map { key, at, prayer in TimelineItem(label: tr(key), time: time(local(at)), active: prayer == previous) },
-                action: prayerTimes
-            )
-            Spacer().frame(height: 8)
             HStack(spacing: 8) {
                 TimeCard(icon: .twilight, label: tr("homeSuhurEnd"), time: time(local(today?.fajr)?.plusMinutes(-1)), action: prayerTimes)
                 TimeCard(icon: .sunny, label: tr("iftar"), time: time(local(today?.maghrib)), action: prayerTimes)
@@ -198,15 +206,16 @@ private struct TodayDates: View {
     }
 }
 
-/// The photo for the time of day with the prayer just passed, the next one, a bar
-/// between them and the countdown.
-private struct PrayerFocusCard: View {
-    let previousPrayer: String
-    let previousTime: String
+/// The day's prayers on the photo for the time of day: the time left until the next one at
+/// the top, and all five along a line at the bottom, the one in its time marked, the line
+/// filled up to now. Each text sits on a soft fade of the opposite shade, so it reads on
+/// light photos and dark ones alike.
+private struct PrayerDayCard: View {
     let nextPrayer: String
     let nextTime: String
     let countdown: String
-    let progress: Double
+    let prayers: [TimelineItem]
+    let position: Double
     let scene: PrayerScene
     let action: () -> Void
 
@@ -214,60 +223,102 @@ private struct PrayerFocusCard: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        // Text follows the photo: white on dark sky or land, dark on bright.
-        let ink = scene.lightTop ? Color.white : Color(hex: 0x14292D)
-        let veil = scene.lightTop ? Color.black : Color.white
-        let countdownInk = scene.lightBottom ? Color.white : Color(hex: 0x14292D)
-        let countdownVeil = scene.lightBottom ? Color.black : Color.white
+        let topInk = scene.lightTop ? Color.white : Color(hex: 0x14292D)
+        let topVeil = scene.lightTop ? Color.black : Color.white
+        let ink = scene.lightBottom ? Color.white : Color(hex: 0x14292D)
+        let veil = scene.lightBottom ? Color.black : Color.white
         ZStack(alignment: .topLeading) {
             (p.dark ? Color(hex: 0x193438) : Color(hex: 0xC8EDF7))
             PrayerSceneArt(scene: scene)
-            LinearGradient(stops: [.init(color: veil.opacity(0.3), location: 0), .init(color: .clear, location: 0.42)], startPoint: .top, endPoint: .bottom)
-            GeometryReader { geo in
-                RadialGradient(colors: [countdownVeil.opacity(0.3), .clear], center: .bottomLeading, startRadius: 0, endRadius: geo.size.height * 1.5)
-            }
+            LinearGradient(stops: [.init(color: topVeil.opacity(0.42), location: 0), .init(color: .clear, location: 0.5)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: veil.opacity(0.62), location: 1)], startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 12) {
-                    FocusLabel(time: previousTime, prayer: previousPrayer, alignEnd: false, ink: ink)
-                    Capsule()
-                        .fill(ink.opacity(0.28))
-                        .frame(height: 6)
-                        .overlay(alignment: .leading) {
-                            GeometryReader { geo in
-                                Capsule().fill(ink).frame(width: geo.size.width * min(max(progress, 0), 1))
-                            }
-                        }
-                        .padding(.top, 7)
-                        .animation(Motion.easeOut(Motion.page), value: progress)
-                    FocusLabel(time: nextTime, prayer: nextPrayer, alignEnd: true, ink: ink)
-                        .id(nextPrayer)
-                        .transition(still ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)))
-                        .animation(Motion.easeOut(Motion.page), value: nextPrayer)
+                HStack(alignment: .top, spacing: 8) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Txt(tr("timeUntilPrayer", nextPrayer), 14, topInk.opacity(0.9), .medium, lines: 1)
+                            .id(nextPrayer)
+                            .transition(.opacity)
+                        Txt(countdown, 32, topInk, .semibold, lines: 1, tracking: 1, tabular: true)
+                    }
+                    Spacer(minLength: 0)
+                    Txt(nextTime, 15, topInk, .semibold, lines: 1, tabular: true)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(topInk.opacity(0.16), in: Capsule())
+                        .padding(.top, 2)
                 }
-                Spacer(minLength: 0)
-                Txt(countdown, 28, countdownInk, .semibold, lines: 1, tracking: 1, tabular: true)
+                .animation(Motion.easeOut(Motion.page), value: nextPrayer)
+                Spacer(minLength: 12)
+                DayLine(count: prayers.count, position: position, current: prayers.firstIndex { $0.active }, ink: ink)
+                Spacer().frame(height: 8)
+                HStack(spacing: 0) {
+                    ForEach(prayers.indices, id: \.self) { i in
+                        let active = prayers[i].active
+                        VStack(spacing: 2) {
+                            Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.85), active ? .bold : .medium, lines: 1)
+                            Txt(prayers[i].time, 13, ink, active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
             }
-            .padding(12)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 10)
         }
         .animation(.easeOut(duration: 1.6), value: scene)
-        .frame(height: 176)
+        .frame(height: 216)
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .pressable(action)
     }
 }
 
-private struct FocusLabel: View {
-    let time: String
-    let prayer: String
-    let alignEnd: Bool
+/// The five prayers' dots on a line, the line filled up to now and the prayer in its time a
+/// bigger dot. The dots sit over the columns below them.
+private struct DayLine: View {
+    let count: Int
+    let position: Double
+    let current: Int?
     let ink: Color
+    @Environment(\.appLanguage) private var language
 
     var body: some View {
-        VStack(alignment: alignEnd ? .trailing : .leading, spacing: 2) {
-            Txt(time, 16, ink, .semibold, lines: 1, tabular: true)
-            Txt(prayer, 15, ink, .medium, lines: 1)
+        GeometryReader { geo in
+            // Laid out left to right and mirrored by hand in Urdu, where Fajr is on the right.
+            let rtl = language.rtl
+            let width = geo.size.width
+            let column = width / CGFloat(count)
+            let x = { (at: Double) -> CGFloat in
+                let ltr = column / 2 + column * CGFloat(at)
+                return rtl ? width - ltr : ltr
+            }
+            let reached = min(max(position, 0), Double(count - 1))
+            let lineStart = min(x(0), x(Double(count - 1)))
+            let lineLength = abs(x(Double(count - 1)) - x(0))
+            let fillLength = abs(x(reached) - x(0))
+            ZStack(alignment: .leading) {
+                Capsule().fill(ink.opacity(0.3))
+                    .frame(width: lineLength, height: 3)
+                    .offset(x: lineStart)
+                Capsule().fill(ink)
+                    .frame(width: fillLength, height: 3)
+                    .offset(x: rtl ? x(0) - fillLength : x(0))
+                    .animation(Motion.easeOut(Motion.page), value: position)
+                ForEach(0..<count, id: \.self) { i in
+                    let big = i == current
+                    let size: CGFloat = big ? 16 : 8
+                    Circle()
+                        .fill(Double(i) <= reached + 0.001 ? ink : ink.opacity(0.45))
+                        .overlay { if big { Circle().stroke(ink.opacity(0.35), lineWidth: 5).padding(-4) } }
+                        .frame(width: size, height: size)
+                        .offset(x: x(Double(i)) - size / 2)
+                        .animation(Motion.easeOut(Motion.page), value: big)
+                }
+            }
+            .frame(width: width, height: geo.size.height, alignment: .leading)
         }
-        .fixedSize()
+        .frame(height: 20)
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -328,46 +379,6 @@ private struct TimelineItem {
     let label: String
     let time: String
     let active: Bool
-}
-
-/// Today's five prayers on a line; the one in its time is the big dot.
-private struct Timeline: View {
-    let prayers: [TimelineItem]
-    let action: () -> Void
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        VStack(spacing: 12) {
-            ZStack {
-                Rectangle().fill(p.selectedCard).frame(height: 2).padding(.horizontal, 28)
-                HStack(spacing: 0) {
-                    ForEach(prayers.indices, id: \.self) { i in
-                        let active = prayers[i].active
-                        Circle()
-                            .fill(active ? p.accent : p.selectedCard)
-                            .frame(width: active ? 24 : 12, height: active ? 24 : 12)
-                            .frame(maxWidth: .infinity)
-                            .animation(Motion.easeOut(Motion.page), value: active)
-                    }
-                }
-            }
-            .frame(height: 20)
-            HStack(spacing: 0) {
-                ForEach(prayers.indices, id: \.self) { i in
-                    VStack(spacing: 4) {
-                        Txt(prayers[i].label, 12, p.subtitle, .medium, lines: 1)
-                        Txt(prayers[i].time, 12, p.title, .semibold, lines: 1, align: .center, tabular: true)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 18)
-        .padding(.bottom, 12)
-        .card(p.card)
-        .pressable(action)
-    }
 }
 
 private struct TimeCard: View {

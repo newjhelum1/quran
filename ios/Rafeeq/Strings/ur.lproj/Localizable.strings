@@ -509,6 +509,7 @@
 "timeFormat24Hour" = "24 گھنٹوں والا فارمیٹ";
 "timeLeftIftar" = "افطار میں وقت باقی";
 "timeLeftSuhoor" = "سحری میں وقت باقی";
+"timeUntilPrayer" = "%@ تک باقی وقت";
 "toggleTranslationVisibility" = "ترجمہ شدہ متن کی نمائش کو تبدیل کریں۔";
 "totalDays" = "کل ایام";
 "translationEdition" = "ترجمہ ایڈیشن";

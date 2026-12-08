@@ -510,6 +510,7 @@
 "timeFormat24Hour" = "24-Hour Format";
 "timeLeftIftar" = "Time until Iftar";
 "timeLeftSuhoor" = "Time until Suhoor";
+"timeUntilPrayer" = "Time until %@";
 "toggleTranslationVisibility" = "Toggle translated text visibility.";
 "totalDays" = "Total Days";
 "translationEdition" = "Translation Edition";
