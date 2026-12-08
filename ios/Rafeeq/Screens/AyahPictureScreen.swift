@@ -246,8 +246,7 @@ private struct PictureCard: View {
                         let translationLoad = Double(translation?.count ?? 0)
                         let arabicShare = hasArabic && hasTranslation
                             ? min(max((arabicLoad / (arabicLoad + translationLoad) * 10).rounded(), 3), 7) / 10 : 1
-                        let height = geo.size.height - 80 - (hasArabic && hasTranslation ? 8 : 0)
-                        VStack(spacing: 8) {
+                        SharedColumn(firstShare: hasArabic && hasTranslation ? arabicShare : 1, spacing: 8) {
                             if hasArabic {
                                 Text(verbatim: arabic)
                                     .font(indoPak ? AppFont.indopak(arabicMax * 1.08) : AppFont.quran(arabicMax))
@@ -255,7 +254,6 @@ private struct PictureCard: View {
                                     .lineSpacing(arabicMax * 0.35)
                                     .multilineTextAlignment(.center)
                                     .minimumScaleFactor(0.1)
-                                    .frame(maxWidth: .infinity, maxHeight: height * (hasTranslation ? arabicShare : 1))
                                     .environment(\.layoutDirection, .rightToLeft)
                             }
                             if hasTranslation, let translation {
@@ -265,7 +263,6 @@ private struct PictureCard: View {
                                     .lineSpacing(translationMax * (translationRtl ? 0.2 : 0.3))
                                     .multilineTextAlignment(.center)
                                     .minimumScaleFactor(0.1)
-                                    .frame(maxWidth: .infinity, maxHeight: height * (hasArabic ? 1 - arabicShare : 1))
                                     .environment(\.layoutDirection, translationRtl ? .rightToLeft : .leftToRight)
                             }
                         }
@@ -328,5 +325,38 @@ struct PictureAyahPickerScreen: View {
             }
         }
         .task { quran = try? await AppData.shared.quran() }
+    }
+}
+
+/// Stacks the Arabic over the translation, the pair centred together. Each gets its
+/// share of the height to fit in, and room one leaves unused goes to the other.
+private struct SharedColumn: Layout {
+    let firstShare: CGFloat
+    let spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    private func heights(_ width: CGFloat, _ height: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+        guard subviews.count == 2 else {
+            return subviews.map { $0.sizeThatFits(ProposedViewSize(width: width, height: height)).height }
+        }
+        let room = height - spacing
+        let first = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: room * firstShare)).height
+        let second = subviews[1].sizeThatFits(ProposedViewSize(width: width, height: room - first)).height
+        // The first may grow into what the second left.
+        let grown = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: room - second)).height
+        return [grown, second]
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = heights(bounds.width, bounds.height, subviews)
+        let total = sizes.reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1))
+        var y = bounds.midY - total / 2
+        for (view, height) in zip(subviews, sizes) {
+            view.place(at: CGPoint(x: bounds.minX, y: y), proposal: ProposedViewSize(width: bounds.width, height: height))
+            y += height + spacing
+        }
     }
 }

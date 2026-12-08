@@ -99,7 +99,6 @@ private struct MushafPager: UIViewControllerRepresentable {
             navigationOrientation: .horizontal,
             options: still ? nil : [.spineLocation: NSNumber(value: UIPageViewController.SpineLocation.max.rawValue)]
         )
-        if still { pager.view.semanticContentAttribute = .forceRightToLeft }
         pager.isDoubleSided = false
         pager.dataSource = context.coordinator
         pager.delegate = context.coordinator
@@ -191,7 +190,8 @@ private struct MushafPager: UIViewControllerRepresentable {
 
         func show(_ page: Int, animated: Bool) {
             guard let pager, page != current || !animated else { return }
-            let forward = page > current
+            // The pager runs backwards: the next page is "before", coming from the left.
+            let forward = page < current
             current = page
             parent.page = page
             pager.setViewControllers([controller(page)], direction: forward ? .forward : .reverse, animated: animated && !parent.still)
@@ -214,13 +214,13 @@ private struct MushafPager: UIViewControllerRepresentable {
         }
 
         func pageViewController(_ pager: UIPageViewController, viewControllerBefore controller: UIViewController) -> UIViewController? {
-            guard let page = (controller as? PageController)?.page, page > 1 else { return nil }
-            return self.controller(page - 1)
+            guard let page = (controller as? PageController)?.page, page < parent.quran.pageCount else { return nil }
+            return self.controller(page + 1)
         }
 
         func pageViewController(_ pager: UIPageViewController, viewControllerAfter controller: UIViewController) -> UIViewController? {
-            guard let page = (controller as? PageController)?.page, page < parent.quran.pageCount else { return nil }
-            return self.controller(page + 1)
+            guard let page = (controller as? PageController)?.page, page > 1 else { return nil }
+            return self.controller(page - 1)
         }
 
         func pageViewController(_ pager: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
