@@ -4,6 +4,12 @@ import RafeeqCore
 
 enum PlaybackScope: Sendable { case surah, juz }
 
+/// When the recitation stops by itself: after a while, or at the end of the surah or juz.
+enum SleepTimer: Equatable, Sendable {
+    case minutes(Int)
+    case endOfSection
+}
+
 /// What the player shows. Times in milliseconds.
 struct AudioState {
     var surahNumber: Int?
@@ -55,6 +61,9 @@ final class QuranAudio {
     static let selectedReciterKey = "KEY_SELECTED_RECITER"
 
     private(set) var state = AudioState()
+    /// The sleep timer, if one is set, and when a timed one stops the recitation.
+    private(set) var sleep: SleepTimer?
+    private(set) var sleepEnds: Date?
     /// The ayah reciter chosen in Quran settings.
     private(set) var selectedReciter = Reciter.of(RafeeqCore.Settings.shared.string(selectedReciterKey))
 
@@ -63,6 +72,7 @@ final class QuranAudio {
     @ObservationIgnored private var queuedThrough = -1
     @ObservationIgnored private var switching = false
     @ObservationIgnored private var endTimer: Task<Void, Never>?
+    @ObservationIgnored private var sleepTask: Task<Void, Never>?
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private var timeObserver: Any?
@@ -207,8 +217,24 @@ final class QuranAudio {
         }
     }
 
+    /// Sets the sleep timer, or turns it off with nil.
+    func setSleep(_ timer: SleepTimer?) {
+        sleepTask?.cancel()
+        sleep = timer
+        sleepEnds = nil
+        guard case .minutes(let minutes)? = timer else { return }
+        sleepEnds = Date().addingTimeInterval(Double(minutes) * 60)
+        sleepTask = Task {
+            try? await Task.sleep(for: .seconds(minutes * 60))
+            if !Task.isCancelled { stop() }
+        }
+    }
+
     func stop() {
         endTimer?.cancel()
+        sleepTask?.cancel()
+        sleep = nil
+        sleepEnds = nil
         generation += 1
         switching = true
         player.pause()
@@ -262,8 +288,18 @@ final class QuranAudio {
     private func itemChanged() {
         guard !switching else { return }
         guard let current = player.currentItem else {
-            // The queue ran out: the last ayah has ended.
-            if !state.ayahs.isEmpty, !state.isComplete, generation > 0, queuedThrough == state.ayahs.count - 1 { startEndCountdown() }
+            // The queue ran out: the last ayah has ended. The recitation carries on into the
+            // next surah or juz until it is stopped (or the sleep timer says so); only after
+            // the last one does the player wait, then hide.
+            if !state.ayahs.isEmpty, !state.isComplete, generation > 0, queuedThrough == state.ayahs.count - 1 {
+                if sleep == .endOfSection {
+                    stop()
+                } else if state.canPlayNextSelection {
+                    Task { await playAdjacent(1) }
+                } else {
+                    startEndCountdown()
+                }
+            }
             return
         }
         guard let index = indexes[ObjectIdentifier(current)] else { return }

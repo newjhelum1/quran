@@ -182,6 +182,8 @@ struct ReaderScreen: View {
                         .frame(maxWidth: 760)
                         .frame(maxWidth: .infinity)
                     }
+                    // The player floats over the list in glass; the list keeps its room at the end.
+                    .safeAreaInset(edge: .bottom, spacing: 0) { MiniPlayerSlot(place: .reader, floating: true) }
                     .onChange(of: reader.jumpTo, initial: true) { jump(scroller) }
                     .onChange(of: items.first?.id) {
                         if reader.jumpTo == nil, let first = items.first { scroller.scrollTo(first.id, anchor: .top) }
@@ -198,8 +200,6 @@ struct ReaderScreen: View {
             } else {
                 Spinner(color: p.accent, size: 36, stroke: 3).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            // The player sits under the reader rather than over the last ayah.
-            MiniPlayerSlot(place: .reader)
         }
         .background(p.background)
         .task {
@@ -535,9 +535,8 @@ struct AyahFocusScreen: View {
                     Icon(.tune, p.title, 24).frame(width: 48, height: 48).pressable(scale: 0.9) { nav.push(.quranSettings) }
                 }
                 .frame(height: 56)
-                Rectangle().fill(p.divider).frame(height: 1)
             }
-            .background(p.background)
+            .background(p.card)
             ZStack(alignment: .top) {
                 if let ayah {
                     let edition = view.translationEditionId
@@ -568,7 +567,7 @@ struct AyahFocusScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(Motion.easeOut(0.32), value: ayah?.number)
-            MiniPlayerSlot(place: .ayahFocus)
+            if !state.ayahs.isEmpty { ExpandedPlayer() }
         }
         .background(p.card)
     }
@@ -582,10 +581,42 @@ struct ChooseReciterScreen: View {
     var body: some View {
         PushedScreen(title: tr("chooseReciter")) {
             ForEach(Reciter.allCases, id: \.self) { reciter in
-                PickerTile(title: language.rtl ? reciter.nativeName : reciter.englishName, selected: reciter == audio.selectedReciter) {
+                ReciterTile(reciter: reciter, selected: reciter == audio.selectedReciter) {
                     Task { await audio.chooseReciter(reciter) }
                 }
             }
         }
+    }
+}
+
+/// A reciter to choose: photo, name in the app's language and in Arabic, and a tick on the chosen one.
+private struct ReciterTile: View {
+    let reciter: Reciter
+    let selected: Bool
+    let action: () -> Void
+    @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ReciterPhoto(reciter: reciter, size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Txt(language.rtl ? reciter.nativeName : reciter.englishName, 15, selected ? p.selectedTitle : p.title, .semibold, lines: 1)
+                if !language.rtl {
+                    Txt(reciter.nativeName, 13, selected ? p.selectedSubtitle : p.subtitle, family: .urdu, lines: 1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if selected {
+                Icon(.checkMark, p.selectedCard, 14)
+                    .frame(width: 22, height: 22)
+                    .background(p.selectedTitle, in: Circle())
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .background(selected ? p.selectedCard : p.card, in: RoundedRectangle(cornerRadius: 12))
+        .contentShape(Rectangle())
+        .pressable(action)
     }
 }

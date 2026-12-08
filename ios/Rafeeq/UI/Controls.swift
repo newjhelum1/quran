@@ -24,12 +24,6 @@ extension View {
 
 /// Room under a tab's list; the tab bar and mini player keep their own room in the safe area.
 let tabBottomPadding: CGFloat = 24
-
-extension EnvironmentValues {
-    /// Room a list keeps at its end for what floats over the bottom (the tab bar), when its
-    /// container runs under it rather than stopping above it.
-    @Entry var listBottomInset: CGFloat = 0
-}
 /// Room under a pushed screen's list.
 let screenBottomPadding: CGFloat = 60
 

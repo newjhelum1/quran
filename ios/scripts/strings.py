@@ -32,9 +32,23 @@ def escape(s):
 # Strings only the iOS app has, added over the Android ones.
 IOS_ONLY = {
     "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times",
-           "reportMistakeSubtitle": "Something wrong in the Quran, a translation or the times? Email us"},
+           "reportMistakeSubtitle": "Something wrong in the Quran, a translation or the times? Email us",
+           "sleepEndOfSurah": "End of this surah",
+           "sleepEndOfJuz": "End of this juz",
+           "sleepTimerOff": "Turn off",
+           "sleepStopsIn": "Stops in %@",
+           "sleepStopsAtEnd": "Stops at the end",
+           "reciterTapToChange": "Tap to change the reciter",
+           "ayahOf": "Ayah %@ of %@"},
     "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
-           "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں"},
+           "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں",
+           "sleepEndOfSurah": "اس سورت کے آخر پر",
+           "sleepEndOfJuz": "اس پارے کے آخر پر",
+           "sleepTimerOff": "بند کریں",
+           "sleepStopsIn": "%@ میں رک جائے گی",
+           "sleepStopsAtEnd": "آخر پر رک جائے گی",
+           "reciterTapToChange": "قاری بدلنے کے لیے ٹیپ کریں",
+           "ayahOf": "آیت %@ از %@"},
 }
 
 for folder, lang in (("values", "en"), ("values-ur", "ur")):

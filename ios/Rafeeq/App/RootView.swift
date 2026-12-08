@@ -35,7 +35,7 @@ struct RootView: View {
         }
         .overlay(alignment: .bottom) {
             // The player floats over pushed screens; the tabs and the reader place it themselves.
-            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer)
+            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer, floating: true)
         }
         .overlay { ToastHost() }
         .overlay {
@@ -56,7 +56,8 @@ struct RootView: View {
     private var ownsPlayer: Bool {
         guard nav.onboarded, let top = nav.path.last else { return true }
         switch top {
-        case .quranReader, .ayahFocus, .sixteenLine: return true
+        // The reciters too: from there the player would only lead back into this flow.
+        case .quranReader, .ayahFocus, .sixteenLine, .chooseReciter: return true
         default: return false
         }
     }

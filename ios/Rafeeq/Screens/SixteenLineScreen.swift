@@ -63,7 +63,7 @@ struct SixteenLineScreen: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
             // The player sits under the page while something is recited.
-            MiniPlayerSlot(place: .elsewhere)
+            MiniPlayerSlot(place: .elsewhere, floating: true)
         }
         .background(p.background)
         .toolbar(.hidden, for: .navigationBar)

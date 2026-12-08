@@ -79,6 +79,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Notification time", "اطلاع کا وقت"), place: prayer, icon: .schedule, keys: "notification time early before minutes reminder timing اطلاع وقت پہلے منٹ") { $0.push(.notificationTiming) },
         AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Choose reciter", "قاری منتخب کریں"), place: quran, icon: .recordVoice, keys: "reciter qari audio recitation sudais alafasy قاری تلاوت") { $0.push(.chooseReciter) },
+        AppEntry(title: Bi("Sleep timer", "سلیپ ٹائمر"), place: quran, icon: .nightlight, keys: "sleep timer stop recitation player audio end of surah juz نیند ٹائمر") { $0.push(.ayahFocus) },
         AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker(forPicture: false)) },
         AppEntry(title: Bi("Feedback", "تبصرہ"), place: support, icon: .chatBubble, keys: "feedback suggestion contact تبصرہ") { $0.open(Links.feedback) },
         AppEntry(title: Bi("Report a mistake", "غلطی کی اطلاع دیں"), place: support, icon: .mail, keys: "report mistake error wrong ghalti email غلطی") { $0.open(Links.reportMistake) },

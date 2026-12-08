@@ -52,6 +52,7 @@
 "autoHidePlayerControlsSubtitle" = "30 سیکنڈ غیر فعالیت کے بعد پلیئر کنٹرولز چھپائیں";
 "ayahFontSize" = "آیت فونٹ کا سائز";
 "ayahNumber" = "آیت %1$@";
+"ayahOf" = "آیت %@ از %@";
 "ayahProgress" = "آیت %1$@/%2$@";
 "ayahTheme" = "آیت تھیم";
 "ayahThemeSubtitle" = "آیت کارڈ کی ظاہری شکل منتخب کریں۔";
@@ -349,6 +350,7 @@
 "rateThisAppSubtitle" = "ایپ پسند آئی؟ پلے اسٹور پر ہمیں بتائیں";
 "read" = "پڑھیں";
 "readSurahKahf" = "سورۃ الکہف پڑھیں";
+"reciterTapToChange" = "قاری بدلنے کے لیے ٹیپ کریں";
 "redesignAdaptiveTheme" = "خودکار تھیم سپورٹ";
 "redesignAdaptiveThemeDescription" = "لائٹ اور ڈارک تھیم کے درمیان تبدیل کریں، یا رفیق کی مکمل شکل خودکار طور پر بدلنے کے لیے سسٹم تھیم استعمال کریں۔";
 "redesignAyahMaker" = "آیت پکچر میکر";
@@ -433,10 +435,15 @@
 "sixteenLineQuran" = "16 سطری قرآن";
 "sixteenLineQuranSubtitle" = "16 سطری تجویدی قرآن پڑھیں";
 "sixteenLineSearchHint" = "سورت، پارہ یا صفحہ نمبر";
+"sleepEndOfJuz" = "اس پارے کے آخر پر";
+"sleepEndOfSurah" = "اس سورت کے آخر پر";
+"sleepStopsAtEnd" = "آخر پر رک جائے گی";
+"sleepStopsIn" = "%@ میں رک جائے گی";
 "sleepTimer" = "نیند ٹائمر";
 "sleepTimerActive" = "نیند ٹائمر فعال ہے";
 "sleepTimerHours_other" = "%1$@ گھنٹے";
 "sleepTimerMinutes" = "%1$@ منٹ";
+"sleepTimerOff" = "بند کریں";
 "somethingWentWrong" = "کچھ غلط ہو گیا";
 "soundAllahuAkbar" = "اللہ اکبر";
 "soundAllahuAkbarDesc" = "اللہ اکبر کی آواز";

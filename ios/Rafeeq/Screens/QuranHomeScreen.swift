@@ -10,8 +10,6 @@ struct QuranHomeScreen: View {
     @State private var searching = false
     @State private var query = ""
     @State private var page = 0
-    /// The tab bar's room, for the pages that run under it.
-    @State private var bottomInset: CGFloat = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -58,14 +56,13 @@ struct QuranHomeScreen: View {
                     SurahList(quran: quran, query: query)
                 } else {
                     // The pages run under the tab bar, so the lists scroll behind its glass;
-                    // each keeps the bar's room at its end.
+                    // each list still gets the bar's room at its end from the safe area.
                     TabView(selection: $page) {
                         SurahList(quran: quran, query: "").tag(0)
                         JuzList().tag(1)
                         BookmarksList(quran: quran).tag(2)
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))
-                    .environment(\.listBottomInset, bottomInset)
                     .ignoresSafeArea(edges: .bottom)
                 }
             } else if failed {
@@ -75,7 +72,6 @@ struct QuranHomeScreen: View {
             }
         }
         .background(p.background)
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
         .task {
             if quran == nil {
                 do { quran = try await AppData.shared.quran() } catch { failed = true }
@@ -143,14 +139,13 @@ private struct JuzList: View {
 private struct IndexList<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @State private var audio = QuranAudio.shared
-    @Environment(\.listBottomInset) private var bottomInset
 
     var body: some View {
         ScrollView {
             LazyVStack(spacing: 8, content: content)
                 .padding(.horizontal, 12)
                 .padding(.top, 12)
-                .padding(.bottom, tabBottomPadding + bottomInset)
+                .padding(.bottom, tabBottomPadding)
                 .frame(maxWidth: 760)
                 .frame(maxWidth: .infinity)
         }

@@ -46,5 +46,9 @@
   {
     "package": "Noto Nastaliq Urdu font",
     "text": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1. Rafeeq ships it at its regular weight, scaled, with adjusted line metrics.\nhttps://openfontlicense.org"
+  },
+  {
+    "package": "Reciters' photos (Wikimedia Commons)",
+    "text": "The reciters' photos come from Wikimedia Commons and are used under their free licences (Creative Commons or public domain). Each file's author and licence are on its page:\nhttps://commons.wikimedia.org/wiki/File:Abdul-Rahman_Al-Sudais_%28Cropped%2C_2011%29.jpg\nhttps://commons.wikimedia.org/wiki/File:Abdul_Basit_Abd_us-Samad_in_South_Africa_in_1966_%283%29_%28cropped%29.jpg\nhttps://commons.wikimedia.org/wiki/File:Ahmad_bin_Ali_Al-Ajmi.png\nhttps://commons.wikimedia.org/wiki/File:%D0%9C%D0%B8%D1%88%D0%B0%D1%80%D0%B8_%D0%A0%D0%B0%D1%88%D0%B8%D0%B4.jpg\nhttps://commons.wikimedia.org/wiki/File:Hussary.jpg\nhttps://commons.wikimedia.org/wiki/File:Huthaify.jpg\nhttps://commons.wikimedia.org/wiki/File:Maher_Al_Mueaqly.png\nhttps://commons.wikimedia.org/wiki/File:The_IMAM_of_Holy_Mosque_in_Makka_Al_Mukarramah%2C_Saudi_Arabia%2C_Sheikh_Dr._Saud_Bin_Ibrahem_Al_Shuraim_meeting_the_Vice_President%2C_Shri_Mohd._Hamid_Ansari%2C_in_New_Delhi_on_March_03%2C_2012_%28cropped%29.jpg\nhttps://commons.wikimedia.org/wiki/File:Yasser_Al-Dosari_%28cropped%29.jpg"
   }
 ]

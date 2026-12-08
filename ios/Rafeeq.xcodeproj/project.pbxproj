@@ -20,6 +20,7 @@
 		1FED62971461BA99CAE91A9F /* wudu_steps.json in Resources */ = {isa = PBXBuildFile; fileRef = FD4766CF734F72DCAB70DBF7 /* wudu_steps.json */; };
 		20733782A84E982C6CC6EED2 /* RafeeqCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0CA364687AE04A0028723F7D /* RafeeqCore */; };
 		207CA13B8E0483C75CA1090A /* PDMSSaleemQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */; };
+		20BB8877961943E7A45CE6DD /* ExpandedPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA2308CD6C4F10FA9D7B4F53 /* ExpandedPlayer.swift */; };
 		21CA83B79BAF4880F0144582 /* calligraphy.svg in Resources */ = {isa = PBXBuildFile; fileRef = 75A534935FFD7EAC343F4A18 /* calligraphy.svg */; };
 		2596CFB4B67F68151943724D /* onboarding_location.webp in Resources */ = {isa = PBXBuildFile; fileRef = D88A6AED90BF42E099BBB3B1 /* onboarding_location.webp */; };
 		2738C1994D2F9C2364C14502 /* quran_16_line.json in Resources */ = {isa = PBXBuildFile; fileRef = A3AA78EF5DFBA541AD7F97B6 /* quran_16_line.json */; };
@@ -29,6 +30,7 @@
 		34F084634BE0526508362D3D /* PrayerScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65608D21D015D015E07B95F1 /* PrayerScene.swift */; };
 		34F1B2271604647DB8804EF2 /* AsmaScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 585DB98671D1758BD5DCE45E /* AsmaScreens.swift */; };
 		3734BF0D2043467FA61589D5 /* Splash.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77CB2B88DF281F5C48B33F16 /* Splash.swift */; };
+		3BA9358F7E6EB7A4A7BA7438 /* ReciterPhotoLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */; };
 		4712179DACA0F31AB164C8E5 /* AppSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74D213962AC99BBDC866CECB /* AppSearch.swift */; };
 		488E27F0454039FCE68CEE03 /* QuranSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6049AD2FF0D584DAC5790913 /* QuranSettingsScreen.swift */; };
 		4C23C1AD3EE480E034C148A9 /* cupertino_icons.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BA137C422A7C7A7BABD712BB /* cupertino_icons.ttf */; };
@@ -171,6 +173,8 @@
 		EEF34E63F25B29C4D66F6927 /* calligraphy_path.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = calligraphy_path.txt; sourceTree = "<group>"; };
 		EF58927509AFB77BFBEFF47F /* NotificationScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationScreens.swift; sourceTree = "<group>"; };
 		F6FFEDC874816A50FB017AAE /* prayer_maghrib.webp */ = {isa = PBXFileReference; path = prayer_maghrib.webp; sourceTree = "<group>"; };
+		F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReciterPhotoLinks.swift; sourceTree = "<group>"; };
+		FA2308CD6C4F10FA9D7B4F53 /* ExpandedPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandedPlayer.swift; sourceTree = "<group>"; };
 		FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = PDMSSaleemQuran.ttf; sourceTree = "<group>"; };
 		FD4766CF734F72DCAB70DBF7 /* wudu_steps.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = wudu_steps.json; sourceTree = "<group>"; };
 		FD598CC46777DD40FD7DFF59 /* LocationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationService.swift; sourceTree = "<group>"; };
@@ -201,6 +205,7 @@
 				D89CE1785FD867BB3BE12C49 /* Navigator.swift */,
 				8C1811591E6302F057851AFF /* QuranAudio.swift */,
 				CC9E062ABD46CDCA572C6F8B /* RafeeqApp.swift */,
+				F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */,
 				FF01091A5A7DFABEBFB921D2 /* Reminders.swift */,
 				176F81D8E9F7E36C06906A6E /* RootView.swift */,
 			);
@@ -418,6 +423,7 @@
 				BB433DFDDBFDD3BBAE297AE7 /* AppShell.swift */,
 				585DB98671D1758BD5DCE45E /* AsmaScreens.swift */,
 				32073BD66B1C898961CB3F2B /* AyahPictureScreen.swift */,
+				FA2308CD6C4F10FA9D7B4F53 /* ExpandedPlayer.swift */,
 				1498C567C9A3E14857F7F796 /* FirstLaunchNote.swift */,
 				C1FF21820EA7752A49E85751 /* HijriCalendarScreen.swift */,
 				0D74771BA9169B67B3632836 /* HomeCountdown.swift */,
@@ -616,6 +622,7 @@
 				D34F7C6736756F279BEDDE69 /* Calligraphy.swift in Sources */,
 				008693ACDEA0414EC3BECEC0 /* Controls.swift in Sources */,
 				6F00A5EED84193C92FBF0424 /* EventArt.swift in Sources */,
+				20BB8877961943E7A45CE6DD /* ExpandedPlayer.swift in Sources */,
 				BE9297E55EC4DF6ED88E9DB3 /* Features.swift in Sources */,
 				4DD47C63A661EC3B7D4CE6DE /* FirstLaunchNote.swift in Sources */,
 				F559B824A5325451C75EDEB3 /* Glyph.swift in Sources */,
@@ -637,6 +644,7 @@
 				488E27F0454039FCE68CEE03 /* QuranSettingsScreen.swift in Sources */,
 				A0FBD2AAE58B3260D1F1875E /* RafeeqApp.swift in Sources */,
 				5BFE6E92BD954D731B69EF67 /* ReaderScreen.swift in Sources */,
+				3BA9358F7E6EB7A4A7BA7438 /* ReciterPhotoLinks.swift in Sources */,
 				F34175C61C9EF9192A96AB2D /* Reminders.swift in Sources */,
 				C894137EE2AE63B34A86A0EE /* RootView.swift in Sources */,
 				6DC03D3E2B09AE139AD99314 /* SettingsScreen.swift in Sources */,

@@ -52,6 +52,7 @@
 "autoHidePlayerControlsSubtitle" = "Hide player controls after 30 seconds of inactivity";
 "ayahFontSize" = "Ayah Font Size";
 "ayahNumber" = "Ayah %1$@";
+"ayahOf" = "Ayah %@ of %@";
 "ayahProgress" = "Ayah %1$@/%2$@";
 "ayahTheme" = "Ayah Theme";
 "ayahThemeSubtitle" = "Choose the look of the Ayah card.";
@@ -349,6 +350,7 @@
 "rateThisAppSubtitle" = "Love the app? Let us know on the Play Store";
 "read" = "Read";
 "readSurahKahf" = "Tap To Read Surah Al-Kahf";
+"reciterTapToChange" = "Tap to change the reciter";
 "redesignAdaptiveTheme" = "Adaptive Theme Support";
 "redesignAdaptiveThemeDescription" = "Switch between Light and Dark themes, or follow the system setting to automatically adapt Rafeeq's complete appearance.";
 "redesignAyahMaker" = "Ayah Picture Maker";
@@ -433,11 +435,16 @@
 "sixteenLineQuran" = "16 Line Quran";
 "sixteenLineQuranSubtitle" = "Read 16 Line Tajweedi Quran";
 "sixteenLineSearchHint" = "Surah, juz or page number";
+"sleepEndOfJuz" = "End of this juz";
+"sleepEndOfSurah" = "End of this surah";
+"sleepStopsAtEnd" = "Stops at the end";
+"sleepStopsIn" = "Stops in %@";
 "sleepTimer" = "Sleep Timer";
 "sleepTimerActive" = "Sleep Timer Active";
 "sleepTimerHours_one" = "%1$@ Hour";
 "sleepTimerHours_other" = "%1$@ Hours";
 "sleepTimerMinutes" = "%1$@ Minutes";
+"sleepTimerOff" = "Turn off";
 "somethingWentWrong" = "Something went wrong";
 "soundAllahuAkbar" = "Allahu Akbar";
 "soundAllahuAkbarDesc" = "Allahu Akbar call";
