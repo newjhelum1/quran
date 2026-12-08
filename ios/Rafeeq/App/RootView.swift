@@ -26,10 +26,10 @@ struct RootView: View {
                     .font(AppFont.quran(28))
                     .foregroundStyle(palette.title)
                 if let hijri {
-                    Text("\(hijri.day) \(HijriNames.english[hijri.month - 1]) \(hijri.year)")
+                    Text(verbatim: "\(hijri.day) \(HijriNames.english[hijri.month - 1]) \(hijri.year)")
                         .font(AppFont.sans(18))
                         .foregroundStyle(palette.accent)
-                    Text("\(hijri.day) \(HijriNames.urdu[hijri.month - 1]) \(hijri.year)")
+                    Text(verbatim: "\(hijri.day) \(HijriNames.urdu[hijri.month - 1]) \(hijri.year)")
                         .font(AppFont.urdu(20))
                         .foregroundStyle(palette.accent)
                 }
