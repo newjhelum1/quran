@@ -56,6 +56,10 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/res/raw/asma_un_nabi.json
         buildPhase: resources
+      - path: ../android/app/src/main/res/raw/namaz_prayers.json
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/wudu_steps.json
+        buildPhase: resources
       - path: ../android/app/src/main/res/font/google_sans.ttf
         buildPhase: resources
       # The icon fonts are read for their outlines (UI/Glyph.swift), not registered.

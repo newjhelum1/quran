@@ -9,6 +9,8 @@ enum Route: Hashable {
     case asmaList(nabi: Bool)
     case asmaDetail(refs: [String], index: Int)
     case namaz
+    case namazGuide
+    case wudu
     case ayahPicture
     case sixteenLine
     case notificationEditor(String)
