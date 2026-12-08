@@ -567,7 +567,10 @@ struct AyahFocusScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .animation(Motion.easeOut(0.32), value: ayah?.number)
-            if !state.ayahs.isEmpty { ExpandedPlayer() }
+            // The player floats in glass; the ayah scrolls up behind it.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if !state.ayahs.isEmpty { ExpandedPlayer() }
+            }
         }
         .background(p.card)
     }

@@ -38,7 +38,6 @@ IOS_ONLY = {
            "sleepTimerOff": "Turn off",
            "sleepStopsIn": "Stops in %@",
            "sleepStopsAtEnd": "Stops at the end",
-           "reciterTapToChange": "Tap to change the reciter",
            "ayahOf": "Ayah %@ of %@"},
     "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
            "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں",
@@ -47,7 +46,6 @@ IOS_ONLY = {
            "sleepTimerOff": "بند کریں",
            "sleepStopsIn": "%@ میں رک جائے گی",
            "sleepStopsAtEnd": "آخر پر رک جائے گی",
-           "reciterTapToChange": "قاری بدلنے کے لیے ٹیپ کریں",
            "ayahOf": "آیت %@ از %@"},
 }
 

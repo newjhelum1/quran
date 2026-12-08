@@ -16,7 +16,7 @@ struct ExpandedPlayer: View {
     var body: some View {
         let state = audio.state
         VStack(spacing: 14) {
-            ReciterCard(reciter: state.reciter) { nav.push(.chooseReciter) }
+            ReciterRow(reciter: state.reciter) { nav.push(.chooseReciter) }
             VStack(spacing: 6) {
                 PlayerProgress(state: state)
                 HStack {
@@ -65,42 +65,23 @@ struct ExpandedPlayer: View {
     }
 }
 
-/// The reciter: the photo, large and soft behind the name, and small and round beside it.
-private struct ReciterCard: View {
+/// The reciter, photo and name, in the panel itself; tapping changes the reciter.
+private struct ReciterRow: View {
     let reciter: Reciter
     let action: () -> Void
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
-    @State private var photo: UIImage?
 
     var body: some View {
         HStack(spacing: 12) {
-            ReciterPhoto(reciter: reciter, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                Txt(language.rtl ? reciter.nativeName : reciter.englishName, 16, p.title, .semibold, lines: 1)
-                Txt(tr("reciterTapToChange"), 12, p.subtitle, lines: 1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            ReciterPhoto(reciter: reciter, size: 44)
+            Txt(language.rtl ? reciter.nativeName : reciter.englishName, 16, p.title, .semibold, lines: 1)
+                .frame(maxWidth: .infinity, alignment: .leading)
             Icon(.chevronRight, p.subtitle, 20)
                 .scaleEffect(x: language.rtl ? -1 : 1)
         }
-        .padding(10)
-        .background {
-            ZStack {
-                p.card
-                if let photo {
-                    Image(uiImage: photo)
-                        .resizable()
-                        .scaledToFill()
-                        .blur(radius: 18)
-                        .opacity(p.dark ? 0.35 : 0.28)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
         .contentShape(Rectangle())
         .pressable(scale: 0.98, action)
-        .task(id: reciter) { photo = await ReciterPhotos.image(for: reciter) }
     }
 }
 
@@ -112,14 +93,10 @@ private struct PlayerProgress: View {
 
     var body: some View {
         TimelineView(.animation(paused: !state.isPlaying)) { context in
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(p.title.opacity(0.1))
-                    Capsule().fill(p.accent).frame(width: geo.size.width * fraction(at: context.date))
-                }
-            }
+            ProgressView(value: fraction(at: context.date))
+                .progressViewStyle(.linear)
+                .tint(p.accent)
         }
-        .frame(height: 4)
         .onChange(of: state.position) { reportedAt = Date() }
     }
 
