@@ -113,6 +113,7 @@ struct HomeScreen: View {
                     TimelineItem(label: tr(key), time: time(local(at)), active: prayer == pair?.previous.prayer)
                 },
                 position: dayPosition(five.map { local($0.1) }),
+                progress: day?.progress(now) ?? 0,
                 scene: PrayerScene.at(now, day),
                 action: prayerTimes
             )
@@ -213,6 +214,8 @@ private struct PrayerDayCard: View {
     let countdown: String
     let prayers: [TimelineItem]
     let position: Double
+    /// How far it is from the prayer in its time to the next, 0 to 1.
+    let progress: Double
     let scene: PrayerScene
     let action: () -> Void
 
@@ -226,34 +229,34 @@ private struct PrayerDayCard: View {
             if sky.stars { Stars(ink: .white) }
             VStack(alignment: .leading, spacing: 0) {
                 // The next prayer's time is in the row below; the top keeps to the countdown.
-                VStack(alignment: .leading, spacing: 0) {
+                // On the trailing side, clear of the sun's high noon on the leading side.
+                VStack(alignment: .trailing, spacing: 0) {
                     Txt(tr("timeUntilPrayer", nextPrayer), 13, ink.opacity(0.85), .medium, lines: 1)
                         .id(nextPrayer)
                         .transition(.opacity)
                     Txt(countdown, 28, ink, .semibold, lines: 1, tracking: 1, tabular: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal, 14)
                 .animation(Motion.easeOut(Motion.page), value: nextPrayer)
                 SunPath(count: prayers.count, position: position, ink: ink, sky: sky.top)
                     .frame(maxHeight: .infinity)
-                HStack(spacing: 0) {
-                    ForEach(prayers.indices, id: \.self) { i in
-                        let active = prayers[i].active
-                        // The prayer in its time: bold, underlined in the accent.
-                        VStack(spacing: 2) {
-                            Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.75), active ? .bold : .medium, lines: 1)
-                            Txt(prayers[i].time, 13, ink.opacity(active ? 1 : 0.9), active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
-                            Capsule()
-                                .fill(p.accent)
-                                .frame(width: 24, height: 3)
-                                .padding(.top, 2)
-                                .opacity(active ? 1 : 0)
+                VStack(spacing: 5) {
+                    HStack(spacing: 0) {
+                        ForEach(prayers.indices, id: \.self) { i in
+                            let active = prayers[i].active
+                            VStack(spacing: 2) {
+                                Txt(prayers[i].label, 12, ink.opacity(active ? 1 : 0.75), active ? .bold : .medium, lines: 1)
+                                Txt(prayers[i].time, 13, ink.opacity(active ? 1 : 0.9), active ? .bold : .semibold, lines: 1, align: .center, tabular: true)
+                            }
+                            .frame(maxWidth: .infinity)
                         }
-                        .frame(maxWidth: .infinity)
+                    }
+                    if let current = prayers.firstIndex(where: { $0.active }) {
+                        PrayerTrack(count: prayers.count, current: current, progress: progress, ink: ink, accent: p.accent)
                     }
                 }
                 .padding(.horizontal, 6)
-                .animation(Motion.easeOut(Motion.page), value: prayers.firstIndex { $0.active })
             }
             .padding(.top, 12)
             .padding(.bottom, 6)
@@ -265,21 +268,77 @@ private struct PrayerDayCard: View {
     }
 }
 
+/// Under the prayers: the accent underline at the one in its time, and dots on to the next
+/// that light up one by one as its time comes closer; when it comes the underline moves on.
+/// From Isha the dots run off the end and come back in at the start, to tomorrow's Fajr.
+private struct PrayerTrack: View {
+    let count: Int
+    let current: Int
+    let progress: Double
+    let ink: Color
+    let accent: Color
+    @Environment(\.appLanguage) private var language
+
+    private let underline: CGFloat = 24
+    private let gap: CGFloat = 7
+    private let dot: CGFloat = 3.5
+
+    var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width
+            let column = width / CGFloat(count)
+            let center = { (i: Int) in column / 2 + column * CGFloat(i) }
+            let clear = underline / 2 + gap
+            // The dots, left to right as if in English; mirrored below for Urdu.
+            let spots: [CGFloat] = {
+                func run(_ from: CGFloat, _ to: CGFloat) -> [CGFloat] {
+                    guard to > from else { return [] }
+                    let n = Int((to - from) / gap) + 1
+                    let step = n > 1 ? (to - from) / CGFloat(n - 1) : 0
+                    return (0..<n).map { from + step * CGFloat($0) }
+                }
+                if current < count - 1 {
+                    return run(center(current) + clear, center(current + 1) - clear)
+                }
+                return run(center(current) + clear, width - dot) + run(dot, center(0) - clear)
+            }()
+            let lit = spots.isEmpty ? 0 : min(spots.count, Int(progress * Double(spots.count)) + 1)
+            let x = { (ltr: CGFloat) in language.rtl ? width - ltr : ltr }
+            ZStack(alignment: .topLeading) {
+                ForEach(spots.indices, id: \.self) { i in
+                    Circle()
+                        .fill(i < lit ? ink : ink.opacity(0.28))
+                        .frame(width: dot, height: dot)
+                        .position(x: x(spots[i]), y: geo.size.height / 2)
+                }
+                Capsule()
+                    .fill(accent)
+                    .frame(width: underline, height: 3)
+                    .position(x: x(center(current)), y: geo.size.height / 2)
+            }
+            .animation(Motion.easeOut(Motion.page), value: current)
+            .animation(.easeOut(duration: 0.3), value: lit)
+        }
+        .frame(height: 4)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 /// The sky for each part of the day, and the text colour that reads on it.
 private struct DaySky {
     let top: Color
     let bottom: Color
     let night: Bool
     let stars: Bool
-    var ink: Color { night ? .white : Color(hex: 0x14292D) }
+    var ink: Color { night ? .white : Color(hex: 0x0B0D0E) }
 
     init(_ scene: PrayerScene) {
         switch scene {
         case .isha: (top, bottom, night, stars) = (Color(hex: 0x0A1430), Color(hex: 0x1F2D57), true, true)
         case .fajr: (top, bottom, night, stars) = (Color(hex: 0x16224A), Color(hex: 0xC9827A), true, true)
-        case .sunrise: (top, bottom, night, stars) = (Color(hex: 0x8CC2EA), Color(hex: 0xF9D3A5), false, false)
-        case .dhuhr: (top, bottom, night, stars) = (Color(hex: 0x76C1F0), Color(hex: 0xDDF2FC), false, false)
-        case .asr: (top, bottom, night, stars) = (Color(hex: 0x9CCBEA), Color(hex: 0xF6DDAE), false, false)
+        case .sunrise: (top, bottom, night, stars) = (Color(hex: 0xB3D8F2), Color(hex: 0xFBDDB9), false, false)
+        case .dhuhr: (top, bottom, night, stars) = (Color(hex: 0xA6D6F5), Color(hex: 0xE8F6FD), false, false)
+        case .asr: (top, bottom, night, stars) = (Color(hex: 0xBDDDF1), Color(hex: 0xF8E4BE), false, false)
         case .sunset: (top, bottom, night, stars) = (Color(hex: 0x3A3F7E), Color(hex: 0xEE8A5E), true, false)
         case .maghrib: (top, bottom, night, stars) = (Color(hex: 0x1E1C4C), Color(hex: 0x9A4F78), true, true)
         }
