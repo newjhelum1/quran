@@ -1,6 +1,7 @@
 import AVFoundation
 import MediaPlayer
 import RafeeqCore
+import UIKit
 
 enum PlaybackScope: Sendable { case surah, juz }
 
@@ -73,6 +74,8 @@ final class QuranAudio {
     @ObservationIgnored private var switching = false
     @ObservationIgnored private var endTimer: Task<Void, Never>?
     @ObservationIgnored private var sleepTask: Task<Void, Never>?
+    /// The lock screen's picture: the reciter's photo, or the app's logo until it has loaded.
+    @ObservationIgnored private var artwork: (reciter: Reciter, photo: Bool, art: MPMediaItemArtwork)?
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var observations: [NSKeyValueObservation] = []
     @ObservationIgnored private var timeObserver: Any?
@@ -367,7 +370,7 @@ final class QuranAudio {
 
     private func nowPlaying() {
         guard let ayah = state.currentAyah else { return }
-        MPNowPlayingInfoCenter.default().nowPlayingInfo = [
+        var info: [String: Any] = [
             MPMediaItemPropertyTitle: "\(state.surahName) \(ayah.numberInSurah)",
             MPMediaItemPropertyArtist: state.reciter.englishName,
             MPMediaItemPropertyAlbumTitle: "Quran",
@@ -375,6 +378,35 @@ final class QuranAudio {
             MPMediaItemPropertyPlaybackDuration: Double(state.duration) / 1000,
             MPNowPlayingInfoPropertyPlaybackRate: state.isPlaying ? 1.0 : 0.0,
         ]
+        if let art = artwork(for: state.reciter) { info[MPMediaItemPropertyArtwork] = art }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    /// The reciter's photo for the lock screen, Dynamic Island and Control Centre; the
+    /// app's logo while the photo loads (then it swaps in), or for reciters without one.
+    private func artwork(for reciter: Reciter) -> MPMediaItemArtwork? {
+        if let artwork, artwork.reciter == reciter { return artwork.art }
+        if let photo = ReciterPhotos.cached(reciter) {
+            let art = Self.makeArtwork(photo)
+            artwork = (reciter, true, art)
+            return art
+        }
+        let logo = UIImage(named: Ramadan.on ? "RamadanLogo" : "RafeeqLogo")
+        let art = logo.map(Self.makeArtwork)
+        if let art { artwork = (reciter, false, art) }
+        if reciter.photoURL != nil {
+            Task {
+                guard await ReciterPhotos.image(for: reciter) != nil, state.reciter == reciter else { return }
+                artwork = nil
+                nowPlaying()
+            }
+        }
+        return art
+    }
+
+    /// Made outside the main actor: the system asks for the image on its own queue.
+    nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
     }
 
     private func remoteCommands() {

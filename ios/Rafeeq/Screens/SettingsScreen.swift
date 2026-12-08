@@ -127,6 +127,11 @@ struct SettingsScreen: View {
     return "\(localNumber(date.day)) \(hijriMonth(date.month))"
 }
 
+/// The tallest a sheet sized to its content gets before it opens full height and scrolls.
+@MainActor private var maxSheetHeight: CGFloat {
+    ((UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.height ?? 800) * 0.85
+}
+
 /// A settings choice on a sheet: an icon and title, then the options. Picking one moves
 /// the check, then the sheet slides away. Theme and language change after it has gone.
 struct SettingSheetView: View {
@@ -134,6 +139,9 @@ struct SettingSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.palette) private var p
     @State private var picked: String?
+    /// The options' height: the sheet takes just that (as the first note does), scrolling
+    /// only when they would not fit.
+    @State private var height: CGFloat = 420
 
     private struct Option: Identifiable {
         let id: String
@@ -192,13 +200,13 @@ struct SettingSheetView: View {
             }
             .padding(.horizontal, 20)
             .padding(.top, 28)
-            .padding(.bottom, 16)
+            .padding(.bottom, 8)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([height > maxSheetHeight ? .large : .height(height)])
         .presentationDragIndicator(.visible)
         .presentationBackground(p.background)
-        .presentationCornerRadius(28)
     }
 }
 
