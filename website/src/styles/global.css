@@ -95,7 +95,7 @@ a:hover { color: var(--accent-edge); }
 
 .gp.as svg { width: 28px; height: 28px; }
 .gp-nav.as svg { width: 21px; height: 21px; }
-.gp.soon { cursor: default; opacity: .78; }
+.gp.soon { cursor: default; }
 .gp.soon:hover { border-color: #A6A6A6; box-shadow: none; }
 .store-row { display: flex; flex-wrap: wrap; gap: 12px; }
 .store-nav { gap: 6px; flex-wrap: nowrap; }
@@ -155,6 +155,9 @@ html:not(.js) .theme-btn { display: none; }
   /* The store in the bar becomes its icon alone. */
   .navpill .gp-nav { width: 44px; padding: 0; justify-content: center; }
   .navpill .gp-nav > span { display: none; }
+  /* The App Store is its own round blue icon there, the size of the button, with no black around it. */
+  .navpill .gp-nav.as { background: none; border: 0; border-radius: 50%; overflow: hidden; }
+  .navpill .gp-nav.as svg { width: 44px; height: 44px; }
 }
 
 /* ---------- Type ---------- */
