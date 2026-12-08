@@ -231,3 +231,60 @@ fun Context.openLink(url: String, error: String) {
         Toast.show(error)
     }
 }
+
+/** What a feedback message is about. */
+fun showFeedbackKindSheet(scope: CoroutineScope, selected: FeedbackKind, onPick: (FeedbackKind) -> Unit) = Sheets.show {
+    Options(Glyph.ChatBubble, tr(R.string.feedbackAbout), FeedbackKind.entries, selected, { tr(it.label) }) {
+        onPick(it)
+        scope.launch { delay(SETTLE_MS); Sheets.close() }
+    }
+}
+
+/**
+ * Which app to send feedback with: the phone's mail apps, each with its own icon and name so
+ * it is plain where the message goes. With none, the address to write to, copied on a tap.
+ */
+fun showSendWithSheet(apps: List<MailApp>, email: String, onPick: (MailApp) -> Unit) = Sheets.show {
+    val context = LocalContext.current
+    val p = palette
+    val flip = if (Settings.language.rtl) -1f else 1f
+    SheetHeading(Glyph.Mail, tr(R.string.feedbackSendWith))
+    Reveal(160) {
+        Txt(
+            tr(if (apps.isEmpty()) R.string.feedbackNoMailApp else R.string.feedbackSendWithSubtitle, email),
+            style(14.sp, p.subtitle, lineHeight = 1.4f, align = TextAlign.Center), Modifier.fillMaxWidth(),
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    Reveal(220) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
+            if (apps.isEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().pressable({
+                        val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                        clip?.setPrimaryClip(android.content.ClipData.newPlainText(email, email))
+                        Toast.show(email)
+                    }).padding(horizontal = 14.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(Glyph.Mail, p.accent, 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Txt(email, style(15.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
+                }
+            }
+            apps.forEachIndexed { i, app ->
+                Row(
+                    Modifier.fillMaxWidth().pressable({ Sheets.close(); onPick(app) }).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(app.icon, null, Modifier.size(44.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Txt(app.label, style(16.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), Modifier.weight(1f), maxLines = 1)
+                    AppIcon(Glyph.ChevronRight, p.subtitle, 20.dp, Modifier.graphicsLayer { scaleX = flip })
+                }
+                if (i != apps.lastIndex) Box(Modifier.padding(start = 72.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+}

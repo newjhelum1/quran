@@ -1,0 +1,92 @@
+[
+  {
+    "title": "1.2.22",
+    "notes": [
+      "Refreshed Rafeeq design and app experience",
+      "Added complete Urdu localization with Urdu typography",
+      "Improved Quran reading, navigation, recitation and sharing",
+      "Refreshed home screen features",
+      "Enhanced prayer times, Qibla and Hijri calendar experiences",
+      "Improved onboarding with location, notification and theme setup"
+    ]
+  },
+  {
+    "title": "Build 50",
+    "notes": [
+      "Added targeted IslamicTok rollouts with Firebase Remote Config",
+      "Improved Google account setup and name editing",
+      "Restored the Quran mini-player in the reader",
+      "Made long IslamicTok captions readable without affecting video controls",
+      "Updated About links for WhatsApp and the developer portfolio"
+    ]
+  },
+  {
+    "title": "Build 49",
+    "notes": [
+      "Refreshed Rafeeq design and app experience",
+      "Added complete Urdu localization with Urdu typography",
+      "Improved Quran reading, navigation, recitation and sharing",
+      "Added IslamicTok with refreshed home features",
+      "Enhanced prayer times, Qibla and Hijri calendar experiences",
+      "Improved onboarding with location, notification and theme setup"
+    ]
+  },
+  {
+    "title": "Build 46",
+    "notes": [
+      "Improved Quran Search",
+      "Updated the Asmaul Husna View",
+      "Added Namaz Mutarjam With Arabic and Urdu"
+    ]
+  },
+  {
+    "title": "Build 44",
+    "notes": [
+      "Updated the Asmaul Husna View",
+      "Added Namaz Mutarjam With Arabic and Urdu"
+    ]
+  },
+  {
+    "title": "Build 42",
+    "notes": [
+      "Enhanced Qiblah View for improved accuracy and usability",
+      "Qur’an details and audio playback enhancements for a smoother listening experience",
+      "Overall search improvements to deliver faster and more relevant results",
+      "Bug fixes and performance optimizations for greater stability and efficiency",
+      "User experience enhancements across the app"
+    ]
+  },
+  {
+    "title": "Build 40",
+    "notes": [
+      "Added Onboarding Screen",
+      "Fixes & Performance Improvements",
+      "Enhanced User Experience"
+    ]
+  },
+  {
+    "title": "Build 39",
+    "notes": [
+      "New Unified Search: Instant results for Surah, Juz & Ayahs with Urdu support.",
+      "Hijri Calendar: Enhanced calendar with sync, custom corrections & day selection.",
+      "Performance Improvements & UI Enhancements"
+    ]
+  },
+  {
+    "title": "Build 38",
+    "notes": [
+      "Ramadan & Friday Cards: New beautiful cards with special Ramadan Ashra Duas and Friday sunnahs.",
+      "Audio Sleep Timer: Automatically stop Quran audio playback after a set time.",
+      "Enhanced Audio Playback: Added \"Continue to Next Surah\" and \"Surah Repeat\" options.",
+      "Enhanced Prayer Times: Upgraded prayer times card with a countdown to the next prayer.",
+      "Asma ul Husna: Discover a new name of Allah rotating on your home screen."
+    ]
+  },
+  {
+    "title": "Build 36",
+    "notes": [
+      "Fixes & Performance Improvements",
+      "Enhanced User Experience"
+    ]
+  }
+]

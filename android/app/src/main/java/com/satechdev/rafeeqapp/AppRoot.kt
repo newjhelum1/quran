@@ -95,6 +95,8 @@ import com.satechdev.rafeeqapp.screens.LicenceDetailScreen
 import com.satechdev.rafeeqapp.screens.LicencesScreen
 import com.satechdev.rafeeqapp.screens.AsmaDetailScreen
 import com.satechdev.rafeeqapp.screens.VersionScreen
+import com.satechdev.rafeeqapp.screens.PrayerAdvancedScreen
+import com.satechdev.rafeeqapp.screens.FeedbackScreen
 import com.satechdev.rafeeqapp.screens.AyahPictureScreen
 import com.satechdev.rafeeqapp.screens.PictureAyahPickerScreen
 import com.satechdev.rafeeqapp.screens.PictureSurahPickerScreen
@@ -163,6 +165,8 @@ sealed interface Route {
     data object DeveloperPanel : Route { override val key = "developer" }
     data object DeveloperPrefs : Route { override val key = "developer-prefs" }
     data object Version : Route { override val key = "version" }
+    data object PrayerAdvanced : Route { override val key = "prayer-advanced" }
+    data object Feedback : Route { override val key = "feedback" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
     /** [refs] are AsmaName.ref, the list to swipe through; [hero] the tab it was opened from. */
@@ -409,6 +413,8 @@ fun AppRoot() {
                                         Route.DeveloperPanel -> DeveloperPanelScreen()
                                         Route.DeveloperPrefs -> DeveloperPrefsScreen()
                                         Route.Version -> VersionScreen()
+                                        Route.PrayerAdvanced -> PrayerAdvancedScreen()
+                                        Route.Feedback -> FeedbackScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()
                                         is Route.AsmaDetail -> AsmaDetailScreen(route)

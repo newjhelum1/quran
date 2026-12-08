@@ -227,7 +227,7 @@ fun HomeScreen() {
                 }
             }
         }
-        CenteredList(bottom = TabBottomPadding, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
+        CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
             item(key = "dates") { TodayDates(hijriLong(hijri), now, language) }
             item(key = "focus") {
                 Spacer(Modifier.height(16.dp))
@@ -589,6 +589,7 @@ private fun ExploreGrid() {
     val nav = LocalNavigator.current
     val items = listOfNotNull(
         ExploreItem(tr(R.string.quran), Glyph.QuranSolid) { nav.tab = 1 },
+        ExploreItem(tr(R.string.prayerTimes), Glyph.Mosque) { nav.push(Route.PrayerTimes) },
         ExploreItem(tr(R.string.dailyPrayerLabel), Glyph.MenuBookRounded) { nav.push(Route.Namaz()) },
         ExploreItem(tr(R.string.qibla), Glyph.KaabaSolid) { nav.tab = 2 },
         ExploreItem(tr(R.string.homeCalendar), Glyph.IslamicCalendar) { nav.push(Route.HijriCalendar) },

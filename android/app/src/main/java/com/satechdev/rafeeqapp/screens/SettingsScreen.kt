@@ -8,6 +8,8 @@ import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.AppIcon
 
 import androidx.compose.ui.Alignment
+import androidx.annotation.DrawableRes
+import com.satechdev.rafeeqapp.data.audio.QuranAudio
 
 import androidx.compose.foundation.layout.size
 
@@ -37,14 +39,18 @@ import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.palette
 
-private const val PLAY_STORE = "https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
-private const val FEEDBACK_FORM = "https://forms.gle/cDLne2RtGvfmqrJn9"
-private const val REPOSITORY = "https://github.com/teamsazen/Rafeeq"
-private const val REPORT_ISSUE = "https://github.com/teamsazen/Rafeeq/issues/new"
-private const val PRIVACY = "https://rafeeq.teamsazen.com/privacy"
-private const val TERMS = "https://rafeeq.teamsazen.com/terms"
+/** Where Settings and search send people. */
+object Links {
+    const val PLAY_STORE = "https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
+    const val REPOSITORY = "https://github.com/teamsazen/Rafeeq"
+    const val PRIVACY = "https://rafeeq.teamsazen.com/privacy"
+    const val TERMS = "https://rafeeq.teamsazen.com/terms"
+    /** The page that sends each phone to its store; what Share this app shares. */
+    const val DOWNLOAD = "https://rafeeq.teamsazen.com/download"
+    const val SUPPORT_EMAIL = "support@teamsazen.com"
+}
 
-private class Row(val icon: Glyph, val title: String, val subtitle: String?, val onClick: () -> Unit)
+private class Row(val icon: Glyph, val title: String, val subtitle: String?, @DrawableRes val mark: Int? = null, val onClick: () -> Unit)
 
 /** The Settings tab, laid out as lib/ui/app_home/home/settings_screen.dart. */
 @Composable
@@ -61,31 +67,23 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
         ),
         tr(R.string.settingsSectionPrayer) to listOf(
-            Row(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) },
-            Row(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) },
-            Row(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) },
             Row(Glyph.Calendar, tr(R.string.hijriCorrection), tr(Settings.hijriCorrection.label)) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
             Row(Glyph.Schedule, tr(R.string.timeFormat), tr(Settings.timeFormat.label)) { showTimeFormatSheet(scope) },
-            Row(Glyph.AccessTime, tr(R.string.prayerTimes), locationLabel()) { nav.push(Route.PrayerTimes) },
             Row(Glyph.Notifications, tr(R.string.notification), tr(R.string.settingsNotificationSubtitle)) { nav.push(Route.NotificationSettings) },
-        ),
-        tr(R.string.quran) to listOf(
-            Row(Glyph.MenuBook, tr(R.string.quranViewSettings), tr(R.string.settingsQuranViewSubtitle)) { nav.push(Route.QuranSettings) },
+            Row(Glyph.Tune, tr(R.string.advancedOptions), tr(R.string.advancedOptionsSubtitle)) { nav.push(Route.PrayerAdvanced) },
         ),
         tr(R.string.settingsSectionSupport) to listOf(
-            Row(Glyph.ChatBubble, tr(R.string.feedback), tr(R.string.feedbackSubtitle)) { Analytics.event("settings_feedback_tapped"); context.open(FEEDBACK_FORM) },
-            Row(Glyph.StarBorder, tr(R.string.rateThisApp), tr(R.string.rateThisAppSubtitle)) { Analytics.event("settings_rate_app_tapped"); context.open(PLAY_STORE) },
-            Row(Glyph.Share, tr(R.string.shareThisApp), tr(R.string.shareThisAppSubtitle)) { Analytics.event("settings_share_app_tapped"); context.share(PLAY_STORE) },
-            Row(Glyph.Mail, tr(R.string.reportMistake), tr(R.string.reportMistakeSubtitle)) { Analytics.event("settings_report_mistake_tapped"); context.reportMistake() },
-            Row(Glyph.BugReport, tr(R.string.reportIssue), tr(R.string.reportIssueSubtitle)) { context.open(REPORT_ISSUE) },
-            Row(Glyph.Code, tr(R.string.contribute), tr(R.string.contributeSubtitle)) { context.open(REPOSITORY) },
+            Row(Glyph.ChatBubble, tr(R.string.feedback), tr(R.string.feedbackRowSubtitle)) { Analytics.event("settings_feedback_tapped"); nav.push(Route.Feedback) },
+            Row(Glyph.StarBorder, tr(R.string.rateThisApp), tr(R.string.rateThisAppSubtitle)) { Analytics.event("settings_rate_app_tapped"); context.open(Links.PLAY_STORE) },
+            Row(Glyph.Share, tr(R.string.shareThisApp), tr(R.string.shareThisAppSubtitle)) { Analytics.event("settings_share_app_tapped"); context.shareText(Links.DOWNLOAD) },
+            Row(Glyph.Code, tr(R.string.contribute), tr(R.string.contributeSubtitle), mark = R.drawable.brand_github) { context.open(Links.REPOSITORY) },
         ),
         tr(R.string.settingsSectionAppInfo) to listOf(
-            Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle), onClick = { Analytics.event("settings_privacy_opened"); context.open(PRIVACY) }),
-            Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle), onClick = { Analytics.event("settings_terms_opened"); context.open(TERMS) }),
-            Row(Glyph.Description, tr(R.string.licenses), tr(R.string.licensesSubtitle), onClick = { nav.push(Route.Licences) }),
-            Row(Glyph.Apps, tr(R.string.settingsSectionOtherApps), tr(R.string.ourAppsSubtitle)) { Analytics.event("settings_other_apps_opened"); showOtherAppsSheet() },
-            Row(Glyph.Tag, tr(R.string.version), "${tr(R.string.versionSubtitle)}  •  ${BuildConfig.VERSION_NAME}", onClick = { nav.push(Route.Version) }),
+            Row(Glyph.PrivacyTip, tr(R.string.privacyPolicy), tr(R.string.privacyPolicySubtitle)) { Analytics.event("settings_privacy_opened"); context.open(Links.PRIVACY) },
+            Row(Glyph.Gavel, tr(R.string.termsAndConditions), tr(R.string.termsAndConditionsSubtitle)) { Analytics.event("settings_terms_opened"); context.open(Links.TERMS) },
+            Row(Glyph.Description, tr(R.string.licenses), tr(R.string.licensesSubtitle)) { nav.push(Route.Licences) },
+            Row(Glyph.Public, tr(R.string.website), tr(R.string.websiteSubtitle)) { Analytics.event("settings_website_opened"); context.open(SAZEN_WEBSITE) },
+            Row(Glyph.Tag, tr(R.string.version), "${tr(R.string.versionSubtitle)}  •  ${BuildConfig.VERSION_NAME}") { nav.push(Route.Version) },
         ),
     )
 
@@ -98,7 +96,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }
             }
         }
-        CenteredList(bottom = TabBottomPadding) {
+        CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp) {
             sections.forEachIndexed { index, (title, rows) ->
                 item(key = "title-$index") {
                     if (index > 0) Spacer(Modifier.height(24.dp))
@@ -108,11 +106,23 @@ fun SettingsScreen(onBack: () -> Unit) {
                 rows.forEachIndexed { rowIndex, row ->
                     item(key = "$index-$rowIndex") {
                         if (rowIndex > 0) Spacer(Modifier.height(8.dp))
-                        SettingsCard(row.icon, row.title, row.subtitle, onClick = row.onClick)
+                        SettingsCard(row.icon, row.title, row.subtitle, mark = row.mark, onClick = row.onClick)
                     }
                 }
             }
         }
+    }
+}
+
+/** The prayer settings most people never change: calculation, juristic method, high latitudes. */
+@Composable
+fun PrayerAdvancedScreen() {
+    val nav = LocalNavigator.current
+    val scope = rememberCoroutineScope()
+    PushedScreen(tr(R.string.advancedOptions)) {
+        item { SettingsCard(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) } }
+        item { SettingsCard(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) } }
+        item { SettingsCard(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) } }
     }
 }
 
@@ -146,7 +156,7 @@ private fun Context.open(url: String) {
     }
 }
 
-private fun Context.share(text: String) {
+fun Context.shareText(text: String) {
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
     startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

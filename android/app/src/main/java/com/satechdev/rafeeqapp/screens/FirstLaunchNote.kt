@@ -1,9 +1,5 @@
 package com.satechdev.rafeeqapp.screens
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -40,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
@@ -57,9 +52,6 @@ import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
-
-/** Where people report mistakes in the content. */
-private const val REPORT_EMAIL = "teamsazen@gmail.com"
 
 private const val SEEN = "firstNoteSeen.v1"
 
@@ -142,17 +134,5 @@ private fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: (
     ) {
         if (icon != null) { AppIcon(icon, fg, 22.dp); Spacer(Modifier.width(8.dp)) }
         Txt(label, style(16.sp, fg, FontWeight.SemiBold), maxLines = 1)
-    }
-}
-
-/** Opens an email draft to report a mistake. */
-fun Context.reportMistake() {
-    val subject = "Rafeeq: mistake report"
-    val body = "Where in the app (e.g. Surah and ayah, or the screen):\n\nWhat is wrong:\n\n\nApp version: ${BuildConfig.VERSION_NAME}\n"
-    val uri = Uri.parse("mailto:$REPORT_EMAIL?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
-    try {
-        startActivity(Intent(Intent.ACTION_SENDTO, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        Toast.show(REPORT_EMAIL)
     }
 }

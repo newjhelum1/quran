@@ -28,4 +28,31 @@
     <string name="onboardingTagline">قرآن، قبلہ اور نماز کے درست اوقات</string>
     <string name="reportMistakeSubtitle">قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں</string>
     <string name="timeUntilPrayer">%1$s تک باقی وقت</string>
+    <!-- Settings: Advanced Options, Website, Feedback and earlier versions. -->
+    <string name="advancedOptions">ایڈوانس آپشنز</string>
+    <string name="advancedOptionsSubtitle">حساب کا طریقہ، فقہی طریقہ اور اعلی عرض البلد کا قاعدہ</string>
+    <string name="website">ویب سائٹ</string>
+    <string name="websiteSubtitle">ہماری آفیشل ویب سائٹ</string>
+    <string name="feedbackRowSubtitle">غلطی کی نشاندہی کریں یا کوئی فیچر تجویز کریں</string>
+    <string name="feedbackAbout">یہ کس بارے میں ہے؟</string>
+    <string name="feedbackMessage">آپ کا پیغام</string>
+    <string name="feedbackPlaceholder">بتائیں آپ کو کیا غلطی ملی، یا آپ رفیق میں کیا دیکھنا چاہتے ہیں</string>
+    <string name="feedbackDevice">ڈیوائس کی تفصیل</string>
+    <string name="feedbackDeviceNote">یہ تفصیل آپ کے پیغام کے ساتھ جائے گی تاکہ ہم بہتر جانچ سکیں</string>
+    <string name="feedbackAppVersion">ایپ ورژن</string>
+    <string name="feedbackSystem">اینڈرائیڈ ورژن</string>
+    <string name="feedbackDeviceModel">ڈیوائس</string>
+    <string name="feedbackSend">بھیجیں</string>
+    <string name="feedbackSendWith">کس سے بھیجیں</string>
+    <string name="feedbackSendWithSubtitle">آپ کی ای میل %1$s کے لیے تیار کھلے گی</string>
+    <string name="feedbackNoMailApp">کوئی میل ایپ نہیں ملی۔ ہمیں %1$s پر لکھیں</string>
+    <string name="feedbackTypeAyah">آیت میں غلطی</string>
+    <string name="feedbackTypeTranslation">ترجمے میں غلطی</string>
+    <string name="feedbackTypePrayer">نماز کا غلط وقت</string>
+    <string name="feedbackTypeQibla">قبلہ کی سمت</string>
+    <string name="feedbackTypeBug">کچھ ٹھیک کام نہیں کر رہا</string>
+    <string name="feedbackTypeFeature">فیچر کی درخواست</string>
+    <string name="feedbackTypeOther">کچھ اور</string>
+    <string name="versionEarlier">پچھلے ورژن</string>
+    <string name="openInStore">گوگل پلے میں کھولیں</string>
 </resources>
