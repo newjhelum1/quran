@@ -26,4 +26,5 @@
     <string name="liveMutedTomorrow">کل اذان بند</string>
     <!-- The welcome page's title after "Rafeeq - ". -->
     <string name="onboardingTagline">قرآن، قبلہ اور نماز کے درست اوقات</string>
+    <string name="reportMistakeSubtitle">قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں</string>
 </resources>

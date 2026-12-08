@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -80,22 +79,18 @@ fun FirstLaunchNote(onHome: Boolean) {
             visible = true
         }
     }
-    val context = LocalContext.current
     fun close() {
         Settings.setFlag(SEEN)
         seen = true
         visible = false
     }
     AppSheet(visible, onDismiss = ::close, dismissible = false, bleed = true) {
-        NoteContent(
-            onBegin = { Analytics.event("first_note_begin"); close() },
-            onReport = { Analytics.event("first_note_report_mistake"); close(); context.reportMistake() },
-        )
+        NoteContent(onBegin = { Analytics.event("first_note_begin"); close() })
     }
 }
 
 @Composable
-private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
+private fun NoteContent(onBegin: () -> Unit) {
     val p = palette
     val urdu = Settings.language.rtl
     // The sky runs to the sheet's edges and fades into it at the bottom.
@@ -132,8 +127,6 @@ private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
     }
     Spacer(Modifier.height(24.dp))
     Reveal(400) { Pill(tr(R.string.firstNoteBegin), filled = true, onClick = onBegin) }
-    Spacer(Modifier.height(10.dp))
-    Reveal(460) { Pill(tr(R.string.reportMistake), filled = false, icon = Glyph.Mail, onClick = onReport) }
     }
 }
 

@@ -76,6 +76,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.ChatBubble, tr(R.string.feedback), tr(R.string.feedbackSubtitle)) { Analytics.event("settings_feedback_tapped"); context.open(FEEDBACK_FORM) },
             Row(Glyph.StarBorder, tr(R.string.rateThisApp), tr(R.string.rateThisAppSubtitle)) { Analytics.event("settings_rate_app_tapped"); context.open(PLAY_STORE) },
             Row(Glyph.Share, tr(R.string.shareThisApp), tr(R.string.shareThisAppSubtitle)) { Analytics.event("settings_share_app_tapped"); context.share(PLAY_STORE) },
+            Row(Glyph.Mail, tr(R.string.reportMistake), tr(R.string.reportMistakeSubtitle)) { Analytics.event("settings_report_mistake_tapped"); context.reportMistake() },
             Row(Glyph.BugReport, tr(R.string.reportIssue), tr(R.string.reportIssueSubtitle)) { context.open(REPORT_ISSUE) },
             Row(Glyph.Code, tr(R.string.contribute), tr(R.string.contributeSubtitle)) { context.open(REPOSITORY) },
         ),
