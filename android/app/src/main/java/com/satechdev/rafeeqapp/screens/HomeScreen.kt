@@ -1,5 +1,15 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
 import androidx.compose.foundation.layout.navigationBarsPadding
 import com.satechdev.rafeeqapp.StatusBar
@@ -222,12 +232,19 @@ fun HomeScreen() {
             item(key = "focus") {
                 Spacer(Modifier.height(16.dp))
                 val (previous, next) = day?.previousAndNext(now) ?: ((Prayer.None to null) to (Prayer.None to null))
-                PrayerFocusCard(
-                    previousPrayer = tr(prayerName(previous.first, date)),
-                    previousTime = time(previous.second),
+                val today = day?.today
+                val five = listOf(
+                    Triple(R.string.prayerFajr, today?.fajr?.local(), Prayer.Fajr),
+                    Triple(R.string.prayerDhuhr, today?.dhuhr?.local(), Prayer.Dhuhr),
+                    Triple(R.string.prayerAsr, today?.asr?.local(), Prayer.Asr),
+                    Triple(R.string.prayerMaghrib, today?.maghrib?.local(), Prayer.Maghrib),
+                    Triple(R.string.prayerIsha, today?.isha?.local(), Prayer.Isha),
+                )
+                PrayerDayCard(
                     nextPrayer = tr(prayerName(next.first, date)),
-                    nextTime = time(next.second),
                     countdown = formatCountdown(next.second?.let { Duration.between(now, it) }),
+                    prayers = five.map { (label, at, prayer) -> TimelineItem(tr(label), time(at), prayer == previous.first) },
+                    position = dayPosition(now, five.map { it.second }),
                     progress = day?.progress(now) ?: 0f,
                     scene = scene,
                     onClick = prayerTimes,
@@ -243,19 +260,7 @@ fun HomeScreen() {
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(tr(R.string.homeToday))
                 Spacer(Modifier.height(12.dp))
-                val previous = day?.previousAndNext(now)?.first?.first
                 val today = day?.today
-                Timeline(
-                    listOf(
-                        Triple(R.string.prayerFajr, today?.fajr, Prayer.Fajr),
-                        Triple(R.string.prayerDhuhr, today?.dhuhr, Prayer.Dhuhr),
-                        Triple(R.string.prayerAsr, today?.asr, Prayer.Asr),
-                        Triple(R.string.prayerMaghrib, today?.maghrib, Prayer.Maghrib),
-                        Triple(R.string.prayerIsha, today?.isha, Prayer.Isha),
-                    ).map { (label, at, prayer) -> TimelineItem(tr(label), time(at?.local()), prayer == previous) },
-                    prayerTimes,
-                )
-                Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TimeCard(Glyph.Twilight, tr(R.string.homeSuhurEnd), time(today?.fajr?.local()?.minusMinutes(1)), prayerTimes)
                     TimeCard(Glyph.Sunny, tr(R.string.iftar), time(today?.maghrib?.local()), prayerTimes)
@@ -325,71 +330,240 @@ private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage)
     }
 }
 
+/** Where [now] sits on the line of the five prayers: 0 at Fajr, 4 at Isha, in between by time. */
+private fun dayPosition(now: LocalDateTime, times: List<LocalDateTime?>): Float {
+    val at = times.filterNotNull()
+    if (at.size != 5) return 0f
+    if (now < at[0]) return 0f
+    for (i in 0 until 4) {
+        if (now < at[i + 1]) {
+            val span = Duration.between(at[i], at[i + 1]).toMillis().toFloat()
+            return i + if (span > 0) Duration.between(at[i], now).toMillis() / span else 0f
+        }
+    }
+    return 4f
+}
+
 /**
- * The photo for the time of day with the prayer just passed, the next one, a bar between
- * them and the countdown. The next prayer rolls in when it changes, and the
- * card flies to the prayer times screen.
+ * The day's prayers on a sky drawn for the time of day, no photo: the time left until the
+ * next prayer at the top, then the sun's path across the day with the five prayers on it,
+ * the sun (or the moon, below the horizon) where now is, and the five names and times with
+ * the one in its time underlined and dots lighting up on the way to the next.
  */
 @Composable
-private fun PrayerFocusCard(
-    previousPrayer: String,
-    previousTime: String,
+private fun PrayerDayCard(
     nextPrayer: String,
-    nextTime: String,
     countdown: String,
+    prayers: List<TimelineItem>,
+    position: Float,
     progress: Float,
     scene: PrayerScene,
     onClick: () -> Unit,
 ) {
     val p = palette
-    // Text follows the photo: white on dark sky or land, dark on bright.
-    @Composable
-    fun inkFor(light: Boolean) = animateColorAsState(if (light) Color.White else Color(0xFF14292D), tween(1600, easing = AppMotion.easeOut), label = "ink").value
-    @Composable
-    fun veilFor(light: Boolean) = animateColorAsState(if (light) Color.Black else Color.White, tween(1600), label = "veil").value
-    val ink = inkFor(scene.lightTop)
-    val veil = veilFor(scene.lightTop)
-    val countdownInk = inkFor(scene.lightBottom)
-    val countdownVeil = veilFor(scene.lightBottom)
-    val track = ink.copy(alpha = .28f)
-    val bar by animateFloatAsState(progress.coerceIn(0f, 1f), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "progress")
+    val sky = DaySky.of(scene)
+    val fade = tween<Color>(1600, easing = AppMotion.easeOut)
+    val top by animateColorAsState(sky.top, fade, label = "skyTop")
+    val bottom by animateColorAsState(sky.bottom, fade, label = "skyBottom")
+    val ink by animateColorAsState(sky.ink, fade, label = "ink")
+    val stars by animateFloatAsState(if (sky.stars) 1f else 0f, tween(1600), label = "stars")
     Box(
         Modifier
             .fillMaxWidth()
-            .height(176.dp)
+            .height(196.dp)
             .hero("prayer-focus")
             .pressable(onClick)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (p.dark) Color(0xFF193438) else Color(0xFFC8EDF7)),
+            .clip(RoundedCornerShape(16.dp))
+            .background(Brush.verticalGradient(listOf(top, bottom))),
     ) {
-        PrayerSceneArt(scene, Modifier.fillMaxSize())
-        // A soft veil under the labels and the countdown keeps them readable on any painting.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to veil.copy(alpha = .3f), .42f to Color.Transparent)))
-        Box(
-            Modifier.fillMaxSize().drawBehind {
-                drawRect(Brush.radialGradient(listOf(countdownVeil.copy(alpha = .3f), Color.Transparent), Offset(0f, size.height), size.height * 1.5f))
-            },
-        )
-        Column(Modifier.fillMaxSize().padding(12.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                FocusLabel(previousTime, previousPrayer, alignEnd = false, ink)
-                Spacer(Modifier.width(12.dp))
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .padding(top = 7.dp)
-                        .height(6.dp)
-                        .clip(RoundedCornerShape(99.dp))
-                        .background(track),
-                ) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(bar).clip(RoundedCornerShape(99.dp)).background(ink))
+        if (stars > 0f) Stars(Modifier.fillMaxSize().graphicsLayer { alpha = stars })
+        Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 6.dp)) {
+            Column(Modifier.padding(horizontal = 14.dp)) {
+                RollingLabel(nextPrayer) {
+                    Txt(tr(R.string.timeUntilPrayer, it), style(13.sp, ink.copy(alpha = .85f), FontWeight.Medium), maxLines = 1)
                 }
-                Spacer(Modifier.width(12.dp))
-                RollingLabel(nextPrayer) { FocusLabel(nextTime, it, alignEnd = true, ink) }
+                Txt(countdown, style(28.sp, ink, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
             }
-            Spacer(Modifier.weight(1f))
-            Txt(countdown, style(28.sp, countdownInk, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
+            SunPath(prayers.size, position, ink, top, Modifier.weight(1f).fillMaxWidth())
+            Column(Modifier.padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Row(Modifier.fillMaxWidth()) {
+                    prayers.forEach { prayer ->
+                        val active = prayer.active
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Txt(prayer.label, style(12.sp, ink.copy(alpha = if (active) 1f else .75f), if (active) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
+                            Spacer(Modifier.height(2.dp))
+                            Txt(
+                                prayer.time,
+                                style(13.sp, ink.copy(alpha = if (active) 1f else .9f), if (active) FontWeight.Bold else FontWeight.SemiBold, align = TextAlign.Center).merge(tabular),
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
+                val current = prayers.indexOfFirst { it.active }
+                if (current >= 0) PrayerTrack(prayers.size, current, progress, ink, p.accent)
+            }
         }
+    }
+}
+
+/** The sky for each part of the day, and the text colour that reads on it. */
+private class DaySky(val top: Color, val bottom: Color, val night: Boolean, val stars: Boolean) {
+    val ink: Color get() = if (night) Color.White else Color(0xFF0B0D0E)
+
+    companion object {
+        fun of(scene: PrayerScene) = when (scene) {
+            PrayerScene.Isha -> DaySky(Color(0xFF0A1430), Color(0xFF1F2D57), night = true, stars = true)
+            PrayerScene.Fajr -> DaySky(Color(0xFF16224A), Color(0xFFC9827A), night = true, stars = true)
+            PrayerScene.Sunrise -> DaySky(Color(0xFFB3D8F2), Color(0xFFFBDDB9), night = false, stars = false)
+            PrayerScene.Dhuhr -> DaySky(Color(0xFFA6D6F5), Color(0xFFE8F6FD), night = false, stars = false)
+            PrayerScene.Asr -> DaySky(Color(0xFFBDDDF1), Color(0xFFF8E4BE), night = false, stars = false)
+            PrayerScene.Sunset -> DaySky(Color(0xFF3A3F7E), Color(0xFFEE8A5E), night = true, stars = false)
+            PrayerScene.Maghrib -> DaySky(Color(0xFF1E1C4C), Color(0xFF9A4F78), night = true, stars = true)
+        }
+    }
+}
+
+/** A scatter of small stars in the upper sky, the same every time. */
+@Composable
+private fun Stars(modifier: Modifier) {
+    Canvas(modifier) {
+        var seed = 0x9E3779B97F4A7C15uL
+        fun next(): Float {
+            seed = seed * 6364136223846793005uL + 1442695040888963407uL
+            return (seed shr 33).toFloat() / (1L shl 31).toFloat()
+        }
+        repeat(34) {
+            val x = next() * size.width
+            val y = next() * size.height * .62f
+            val r = (.5f + next() * 1.1f).dp.toPx()
+            drawCircle(Color.White.copy(alpha = .25f + next() * .55f), r, Offset(x, y))
+        }
+    }
+}
+
+/** Each prayer's height over the horizon, Fajr to Isha, as a share of the arc's height. */
+private val sunHeights = floatArrayOf(-.12f, 1f, .58f, 0f, -.3f)
+
+/**
+ * The sun's path over the day: low at Fajr, highest at Dhuhr, down to the horizon at
+ * Maghrib and under it by Isha. The five prayers are dots on it, above their columns; the
+ * path is solid up to now and dashed after, with the sun (or the moon, under the horizon)
+ * glowing where now is. Drawn left to right and mirrored by hand in Urdu.
+ */
+@Composable
+private fun SunPath(count: Int, position: Float, ink: Color, sky: Color, modifier: Modifier) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val reached by animateFloatAsState(position.coerceIn(0f, (count - 1).toFloat()), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "sun")
+    Canvas(modifier) {
+        val inset = 6.dp.toPx()
+        val column = (size.width - inset * 2) / count
+        val horizon = size.height * .68f
+        val lift = size.height * .56f
+        fun point(i: Int): Offset {
+            val k = i.coerceIn(0, count - 1)
+            val ltr = inset + column / 2 + column * k
+            return Offset(if (rtl) size.width - ltr else ltr, horizon - sunHeights[k] * lift)
+        }
+        // A smooth curve through the five points (Catmull-Rom).
+        fun along(at: Float): Offset {
+            val s = at.coerceIn(0f, (count - 1).toFloat())
+            val i = minOf(s.toInt(), count - 2)
+            val t = s - i
+            val p0 = point(i - 1); val p1 = point(i); val p2 = point(i + 1); val p3 = point(i + 2)
+            fun c(a: Float, b: Float, c: Float, d: Float) =
+                .5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+            return Offset(c(p0.x, p1.x, p2.x, p3.x), c(p0.y, p1.y, p2.y, p3.y))
+        }
+        fun curve(from: Float, to: Float) = Path().apply {
+            if (to <= from) return@apply
+            val start = along(from)
+            moveTo(start.x, start.y)
+            var s = from
+            while (s < to) {
+                s = minOf(s + .04f, to)
+                val at = along(s)
+                lineTo(at.x, at.y)
+            }
+        }
+        val sun = along(reached)
+        val up = sun.y < horizon
+        // The glow the sun or moon throws on the sky.
+        val glow = 60.dp.toPx()
+        drawCircle(
+            Brush.radialGradient(listOf((if (up) Color(0xFFFFD27A) else Color.White).copy(alpha = if (up) .55f else .22f), Color.Transparent), sun, glow),
+            glow,
+            sun,
+        )
+        // The land under the horizon, a shade darker.
+        drawRect(
+            Brush.verticalGradient(listOf(ink.copy(alpha = .10f), ink.copy(alpha = .02f)), startY = horizon, endY = size.height),
+            topLeft = Offset(0f, horizon),
+            size = Size(size.width, size.height - horizon),
+        )
+        drawLine(ink.copy(alpha = .22f), Offset(0f, horizon), Offset(size.width, horizon), 1.dp.toPx())
+        drawPath(
+            curve(reached, (count - 1).toFloat()),
+            ink.copy(alpha = .35f),
+            style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx()))),
+        )
+        drawPath(curve(0f, reached), ink.copy(alpha = .9f), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+        for (i in 0 until count) {
+            drawCircle(if (i <= reached + .001f) ink else ink.copy(alpha = .4f), 3.5.dp.toPx(), point(i))
+        }
+        if (up) {
+            // The sun, warm and bright.
+            drawCircle(Color(0xFFFFB648).copy(alpha = .35f), 15.dp.toPx(), sun)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4C9), Color(0xFFFFB648)), sun, 10.dp.toPx()), 10.dp.toPx(), sun)
+        } else {
+            // A crescent: the sky's colour laid over most of a pale disc.
+            val r = 8.dp.toPx()
+            drawCircle(Color.White.copy(alpha = .25f), r + 5.dp.toPx(), sun)
+            clipPath(Path().apply { addOval(Rect(sun, r)) }) {
+                drawCircle(Color(0xFFF3F0E4), r, sun)
+                drawCircle(sky, r, sun + Offset(5.dp.toPx() * if (rtl) -1 else 1, -3.dp.toPx()))
+            }
+        }
+    }
+}
+
+/**
+ * Under the prayers: the accent underline at the one in its time, and dots on to the next
+ * that light up one by one as its time comes closer; when it comes the underline moves on.
+ * From Isha the dots run off the end and come back in at the start, to tomorrow's Fajr.
+ */
+@Composable
+private fun PrayerTrack(count: Int, current: Int, progress: Float, ink: Color, accent: Color) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val at by animateFloatAsState(current.toFloat(), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "underline")
+    Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+        val width = size.width
+        val column = width / count
+        fun center(i: Float) = column / 2 + column * i
+        val underline = 24.dp.toPx()
+        val gap = 7.dp.toPx()
+        val dot = 3.5.dp.toPx()
+        val clear = underline / 2 + gap
+        fun run(from: Float, to: Float): List<Float> {
+            if (to <= from) return emptyList()
+            val n = ((to - from) / gap).toInt() + 1
+            val step = if (n > 1) (to - from) / (n - 1) else 0f
+            return List(n) { from + step * it }
+        }
+        // The dots, left to right as if in English; mirrored for Urdu.
+        val spots = if (current < count - 1) {
+            run(center(current.toFloat()) + clear, center(current + 1f) - clear)
+        } else {
+            run(center(current.toFloat()) + clear, width - dot) + run(dot, center(0f) - clear)
+        }
+        val lit = if (spots.isEmpty()) 0 else minOf(spots.size, (progress * spots.size).toInt() + 1)
+        fun x(ltr: Float) = if (rtl) width - ltr else ltr
+        val y = size.height / 2
+        spots.forEachIndexed { i, spot ->
+            drawCircle(if (i < lit) ink else ink.copy(alpha = .28f), dot / 2, Offset(x(spot), y))
+        }
+        val cx = x(center(at))
+        drawLine(accent, Offset(cx - underline / 2, y), Offset(cx + underline / 2, y), 3.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 
@@ -406,15 +580,6 @@ private fun RollingLabel(value: String, content: @Composable (String) -> Unit) {
         },
         label = "roll",
     ) { content(it) }
-}
-
-@Composable
-private fun FocusLabel(time: String, prayer: String, alignEnd: Boolean, ink: Color) {
-    Column(horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start) {
-        Txt(time, style(16.sp, ink, FontWeight.SemiBold).merge(tabular), maxLines = 1)
-        Spacer(Modifier.height(2.dp))
-        Txt(prayer, style(15.sp, ink, FontWeight.Medium), maxLines = 1)
-    }
 }
 
 private class ExploreItem(val label: String, val icon: Glyph, val onClick: () -> Unit)
@@ -463,44 +628,6 @@ private fun ExploreCard(item: ExploreItem, modifier: Modifier) {
 }
 
 private class TimelineItem(val label: String, val time: String, val active: Boolean)
-
-/** Today's five prayers on a line; the one in its time is the big dot, which grows when it changes. */
-@Composable
-private fun Timeline(prayers: List<TimelineItem>, onClick: () -> Unit) {
-    val p = palette
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .pressable(onClick)
-            .clip(RoundedCornerShape(12.dp))
-            .background(p.card)
-            .padding(start = 12.dp, top = 18.dp, end = 12.dp, bottom = 12.dp),
-    ) {
-        Box(Modifier.fillMaxWidth().height(20.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 28.dp).height(2.dp).background(p.selectedCard))
-            // Each dot centred on the line; the current prayer's 24 dp dot may stand past the 20 dp row, still round.
-            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                prayers.forEach { prayer ->
-                    Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
-                        val dot by animateFloatAsState(if (prayer.active) 24f else 12f, tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "dot")
-                        val color = if (prayer.active) p.accent else p.selectedCard
-                        Box(Modifier.requiredSize(dot.dp).background(color, CircleShape))
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth()) {
-            prayers.forEach { prayer ->
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Txt(prayer.label, style(12.sp, p.subtitle, FontWeight.Medium), maxLines = 1)
-                    Spacer(Modifier.height(4.dp))
-                    Txt(prayer.time, style(12.sp, p.title, FontWeight.SemiBold, align = TextAlign.Center).merge(tabular), maxLines = 1)
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TimeCard(icon: Glyph, label: String, time: String, onClick: () -> Unit) {

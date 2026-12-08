@@ -27,4 +27,5 @@
     <!-- The welcome page's title after "Rafeeq - ". -->
     <string name="onboardingTagline">قرآن، قبلہ اور نماز کے درست اوقات</string>
     <string name="reportMistakeSubtitle">قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں</string>
+    <string name="timeUntilPrayer">%1$s تک باقی وقت</string>
 </resources>

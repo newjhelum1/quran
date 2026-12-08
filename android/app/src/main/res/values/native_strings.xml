@@ -28,4 +28,5 @@
     <!-- The welcome page's title after "Rafeeq - ". -->
     <string name="onboardingTagline">Quran, Qiblah &amp; Accurate Prayer Times</string>
     <string name="reportMistakeSubtitle">Something wrong in the Quran, a translation or the times? Email us</string>
+    <string name="timeUntilPrayer">Time until %1$s</string>
 </resources>
