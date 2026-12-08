@@ -28,7 +28,7 @@ assets/fonts/SurahNameV2.ttf: it draws "surah001" to "surah114" as the
 calligraphic name of that surah.
 
 Usage:
-  python3 native/scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT [OUT_JSON]
+  python3 android/scripts/build_sixteen_line_quran.py LAYOUT_DB WORDS_DB WBW_TXT [OUT_JSON]
 
 Output shape (kept compact because it ships in the app):
   {

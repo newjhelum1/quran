@@ -1,10 +1,10 @@
 # Reference data from the Flutter app's packages
 
-The native app ports two Dart packages the Flutter app uses. These scripts
+The Android app ports two Dart packages the Flutter app uses. These scripts
 print what the Dart packages give, and the unit tests check the Kotlin ports
 against it.
 
-    cd native/tool/reference
+    cd android/tool/reference
     dart pub get
     TZ=America/New_York dart run bin/main.dart > ../../app/src/test/resources/adhan_reference.json
     dart run bin/hijri.dart > ../../app/src/test/resources/hijri_reference.json

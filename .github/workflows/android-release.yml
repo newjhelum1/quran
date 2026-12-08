@@ -1,12 +1,12 @@
 name: Android release build
 
-# Builds the signed Play release of the native app (native/), saves it to
+# Builds the signed Play release of the Android app (android/), saves it to
 # Google Play as a draft on the production track (with the notes from
-# native/release-notes/<versionName>-whats-new.md), and keeps the AAB, APK and R8
+# android/release-notes/<versionName>-whats-new.md), and keeps the AAB, APK and R8
 # mapping as an artifact until the draft is saved. Rolling the draft out in
 # Play Console stays manual. If the Play upload fails, the artifact is kept.
 #
-# Runs when a push to main changes versionCode in native/app/build.gradle.kts,
+# Runs when a push to main changes versionCode in android/app/build.gradle.kts,
 # or by hand from the Actions tab (Run workflow), where the Play upload can be
 # turned off to only build.
 #
@@ -15,7 +15,7 @@ name: Android release build
 #   RELEASE_STORE_PASSWORD    its store password
 #   RELEASE_KEY_ALIAS         the key alias
 #   RELEASE_KEY_PASSWORD      the key password
-#   GOOGLE_SERVICES_JSON      native/app/src/release/google-services.json
+#   GOOGLE_SERVICES_JSON      android/app/src/release/google-services.json
 #   PLAY_SERVICE_ACCOUNT_JSON a Google Play service account key (release manager)
 #   INDOPAK_FONT_XZ_1 … _4    AlQuranNeo5x3-Arabic.ttf, xz-compressed, base64,
 #                             in four parts (a secret holds at most 48 KB). The
@@ -26,7 +26,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'native/app/build.gradle.kts'
+      - 'android/app/build.gradle.kts'
   workflow_dispatch:
     inputs:
       play:
@@ -61,7 +61,7 @@ jobs:
         id: version
         shell: bash
         run: |
-          file=native/app/build.gradle.kts
+          file=android/app/build.gradle.kts
           code=$(grep -oP 'versionCode = \K[0-9]+' "$file")
           name=$(grep -oP 'versionName = "\K[^"]+' "$file")
           echo "code=$code" >> "$GITHUB_OUTPUT"
@@ -119,15 +119,15 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > "$dir/rafeeq.txt"
 
-          mkdir -p native/app/src/release
-          printf '%s' "$GOOGLE_SERVICES_JSON" > native/app/src/release/google-services.json
+          mkdir -p android/app/src/release
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/src/release/google-services.json
 
-          printf '%s%s%s%s' "$FONT_1" "$FONT_2" "$FONT_3" "$FONT_4" | base64 --decode | xz --decompress > native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
-          echo "$FONT_SHA256  native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf" | sha256sum --check --quiet
+          printf '%s%s%s%s' "$FONT_1" "$FONT_2" "$FONT_3" "$FONT_4" | base64 --decode | xz --decompress > android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+          echo "$FONT_SHA256  android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf" | sha256sum --check --quiet
 
       - name: Build
         if: steps.version.outputs.build == 'true'
-        working-directory: native
+        working-directory: android
         run: ./gradlew --no-daemon bundleRelease assembleRelease
 
       - name: Check the release signature
@@ -139,7 +139,7 @@ jobs:
           get() { grep -m1 "^$1=" "$props" | cut -d= -f2-; }
           expected=$(keytool -exportcert -keystore "$(get storeFile)" -storepass "$(get storePassword)" -alias "$(get keyAlias)" | sha256sum | cut -d' ' -f1)
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          actual=$("$apksigner" verify --print-certs native/app/build/outputs/apk/release/app-release.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          actual=$("$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
           if [[ "$expected" != "$actual" ]]; then
             echo "::error::The APK is not signed with the upload key"; exit 1
           fi
@@ -151,9 +151,9 @@ jobs:
         run: |
           out="rafeeq-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}"
           mkdir -p "dist/$out"
-          cp native/app/build/outputs/bundle/release/app-release.aab "dist/$out/$out.aab"
-          cp native/app/build/outputs/apk/release/app-release.apk "dist/$out/$out.apk"
-          cp native/app/build/outputs/mapping/release/mapping.txt "dist/$out/mapping.txt"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/$out/$out.aab"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/$out/$out.apk"
+          cp android/app/build/outputs/mapping/release/mapping.txt "dist/$out/mapping.txt"
           echo "OUT=$out" >> "$GITHUB_ENV"
           ls -la "dist/$out" >> "$GITHUB_STEP_SUMMARY"
 
@@ -171,7 +171,7 @@ jobs:
         if: steps.version.outputs.build == 'true' && (github.event_name == 'push' || inputs.play)
         shell: bash
         run: |
-          notes="native/release-notes/${{ steps.version.outputs.name }}-whats-new.md"
+          notes="android/release-notes/${{ steps.version.outputs.name }}-whats-new.md"
           mkdir -p dist/whatsnew
           if [[ -f "$notes" ]]; then
             for lang in en-US ur; do
@@ -211,4 +211,4 @@ jobs:
 
       - name: Remove the signing key and font from the runner
         if: always()
-        run: rm -rf "$HOME/Muzamil" native/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf native/app/src/release/google-services.json
+        run: rm -rf "$HOME/Muzamil" android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf android/app/src/release/google-services.json

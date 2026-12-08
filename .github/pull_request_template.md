@@ -19,7 +19,7 @@
 - Phone or emulator:
 - Android version:
 
-- [ ] `cd native && ./gradlew testDebugUnitTest :app:assembleDebug` passes
+- [ ] `cd android && ./gradlew testDebugUnitTest :app:assembleDebug` passes
 - [ ] I used the change in the app myself
 - [ ] Every screen I touched looks right in light and dark, and in English and Urdu
 - [ ] I did not change how bookmarks and settings are saved

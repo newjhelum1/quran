@@ -7,7 +7,7 @@ dark one with a light Urdu one.
 
 1. **Capture** on the Pixel 4 XL, set to the 99 Names phone's size so the shots fit the
    frames: `adb shell wm size 1080x2400 && adb shell wm density 480`. Install with
-   `cd native && ./gradlew :app:installDebug`, open each screen and
+   `cd android && ./gradlew :app:installDebug`, open each screen and
    `adb exec-out screencap -p > device/<name>.png`. Afterwards:
    `adb shell wm size reset && adb shell wm density reset`.
    Use a big city for the location (Lahore), not your own.

@@ -14,10 +14,10 @@ Usage:
   pip install fonttools
   curl -L -o NotoNastaliqUrdu-VF.ttf \
     "https://github.com/google/fonts/raw/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf"
-  python3 native/scripts/build_urdu_font.py NotoNastaliqUrdu-VF.ttf
+  python3 android/scripts/build_urdu_font.py NotoNastaliqUrdu-VF.ttf
 
 The font is under the SIL Open Font License 1.1 (no reserved font name), which
-allows this modified copy; it is credited in native/app/src/main/res/raw/licenses.json.
+allows this modified copy; it is credited in android/app/src/main/res/raw/licenses.json.
 """
 import sys
 import os
