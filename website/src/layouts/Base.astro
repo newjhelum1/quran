@@ -1,6 +1,4 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource/amiri/arabic-400.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -20,13 +18,12 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#FFFEFA" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FBF8F1" />
     <!-- Google shows a favicon only at a multiple of 48 px, so the PNGs come first. -->
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
@@ -42,18 +39,35 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
     <meta property="og:image" content={new URL('/og.png', Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="/fonts/google-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/pdms-saleem-quran.woff2" as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'MobileApplication',
       name: 'Rafeeq',
-      operatingSystem: 'Android',
+      operatingSystem: site.appStoreUrl ? 'Android, iOS' : 'Android',
       applicationCategory: 'LifestyleApplication',
+      inLanguage: ['en', 'ur'],
       description: site.description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       downloadUrl: site.playStoreUrl,
       publisher: { '@type': 'Organization', name: 'Sazen', url: site.studioUrl },
     })} />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Before first paint: the theme (the visitor's choice, else the system's) and the
+         visitor's phone, so only its store shows (both on a computer). -->
+    <script is:inline>
+      (() => {
+        const d = document.documentElement;
+        let t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        d.classList.add('js');
+        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#111212' : '#FBF8F1';
+        const ua = navigator.userAgent;
+        const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        d.dataset.device = /Android/i.test(ua) ? 'android' : ios ? 'ios' : 'other';
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

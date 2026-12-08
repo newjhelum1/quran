@@ -2,3 +2,7 @@ node_modules
 dist
 .astro
 .wrangler
+
+# Screenshot steps that npm run images rebuilds from shots/device
+shots/ready/
+shots/framed/

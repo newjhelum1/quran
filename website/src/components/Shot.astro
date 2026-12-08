@@ -1,6 +1,8 @@
 ---
-// An app screenshot in its Android phone frame (public/img/phones, from npm run
-// images). The screenshots are in light mode; theme-dark is the dark one.
+// An app screen in a real phone frame (public/img/phones, from npm run images) that matches
+// the page's theme: the light capture in a light theme, the dark one in a dark theme. A screen
+// with a single capture (no -light/-dark pair) shows in both.
+import { existsSync } from 'node:fs';
 interface Props {
   name: string;
   alt: string;
@@ -9,8 +11,12 @@ interface Props {
   class?: string;
 }
 const { name, alt, sizes, eager = false, class: className } = Astro.props;
-// Keep in sync with PHONE in scripts/images.mjs (1162×2468, scaled to 720 wide).
-const [w, h, sw] = [720, 1529, 360];
+const set = (file: string) => `/img/phones/${file}-sm.webp 360w, /img/phones/${file}.webp 720w`;
+const paired = existsSync(`public/img/phones/${name}-light.webp`) && existsSync(`public/img/phones/${name}-dark.webp`);
+const variants = paired ? [[`${name}-light`, 'th-light'], [`${name}-dark`, 'th-dark']] : [[name, '']];
 ---
-<img class={className} src={`/img/phones/${name}.webp`} srcset={`/img/phones/${name}-sm.webp ${sw}w, /img/phones/${name}.webp ${w}w`} sizes={sizes}
-  width={w} height={h} alt={alt} loading={eager ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+{variants.map(([file, theme], i) => (
+  <img class:list={[className, theme]} src={`/img/phones/${file}.webp`} srcset={set(file)} sizes={sizes} width="720" height="1450"
+    alt={i === 0 ? alt : ''} aria-hidden={i === 0 ? undefined : 'true'}
+    loading={eager ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
+))}
