@@ -77,6 +77,44 @@ private struct Painter {
 
     func fill(_ g: GraphicsContext, _ path: Path, _ color: Color) { g.fill(path, with: .color(color)) }
 
+    /// A soft drop shadow under [path].
+    func shadow(_ g: GraphicsContext, _ path: Path, blur: CGFloat = 6, offset: CGPoint = CGPoint(x: 0, y: 4)) {
+        var g = g
+        g.addFilter(.blur(radius: blur))
+        g.translateBy(x: offset.x, y: offset.y)
+        g.fill(path, with: .color(.black.opacity(dark ? 0.35 : 0.12)))
+    }
+
+    /// A leaf from [base], [length] long, turned by [angle] radians.
+    func leaf(_ g: GraphicsContext, _ base: CGPoint, _ length: CGFloat, _ angle: CGFloat) {
+        var g = g
+        g.translateBy(x: base.x, y: base.y)
+        g.rotate(by: .radians(angle))
+        var p = Path()
+        p.move(to: .zero)
+        p.addQuadCurve(to: pt(length, 0), control: pt(length * 0.5, -length * 0.32))
+        p.addQuadCurve(to: .zero, control: pt(length * 0.5, length * 0.32))
+        p.closeSubpath()
+        fill(g, p, tealDark)
+        line(g, teal.opacity(0.7), 1, .zero, pt(length * 0.85, 0))
+    }
+
+    /// [g] turned by [radians] about [pivot].
+    func rotated(_ g: GraphicsContext, _ radians: CGFloat, _ pivot: CGPoint) -> GraphicsContext {
+        var g = g
+        g.translateBy(x: pivot.x, y: pivot.y)
+        g.rotate(by: .radians(radians))
+        g.translateBy(x: -pivot.x, y: -pivot.y)
+        return g
+    }
+
+    /// [g] drawing only inside [path].
+    func clipped(_ g: GraphicsContext, _ path: Path) -> GraphicsContext {
+        var g = g
+        g.clip(to: path)
+        return g
+    }
+
     func circleFill(_ g: GraphicsContext, _ color: Color, _ r: CGFloat, _ center: CGPoint) {
         g.fill(Path(ellipseIn: circle(center, r)), with: .color(color))
     }
@@ -559,5 +597,421 @@ private struct Painter {
         palm(g, pt(262, 192), 70, 8, teal)
         hills(g, [pt(110, 200), pt(170, 182), pt(240, 190), pt(300, 184)], gold.mix(palette.background, 0.25))
         hills(g, [pt(210, 200), pt(256, 188), pt(300, 194)], tealDark)
+    }
+}
+
+// ---------- Onboarding ----------
+
+/// The onboarding illustrations.
+enum OnboardingArt { case welcome, notifications, location, theme }
+
+/// A 300 × 200 drawing scaled to fit, at most 300 tall.
+struct OnboardingArtwork: View {
+    let art: OnboardingArt
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        let painter = Painter(c: ArtColors(palette: palette))
+        Canvas { ctx, size in
+            let s = min(size.width / 300, size.height / 200)
+            var g = ctx
+            g.translateBy(x: (size.width - 300 * s) / 2, y: (size.height - 200 * s) / 2)
+            g.scaleBy(x: s, y: s)
+            switch art {
+            case .welcome: painter.welcomeArt(g)
+            case .notifications: painter.notificationsArt(g)
+            case .location: painter.locationArt(g)
+            case .theme: painter.themeArt(g)
+            }
+        }
+        .aspectRatio(3 / 2, contentMode: .fit)
+        .frame(maxHeight: 300)
+    }
+}
+
+private func polygon(_ points: [CGPoint]) -> Path {
+    Path { $0.addLines(points); $0.closeSubpath() }
+}
+
+private extension Painter {
+    var cream: Color { c.cream }
+
+    // Welcome: an open Quran on a rehal under three arches.
+
+    func arch(_ left: CGFloat, _ right: CGFloat, _ spring: CGFloat, _ top: CGFloat, _ base: CGFloat) -> Path {
+        let cx = (left + right) / 2, w = right - left
+        var p = Path()
+        p.move(to: pt(left, base))
+        p.addLine(to: pt(left, spring))
+        p.addCurve(to: pt(cx, top), control1: pt(left, spring - (spring - top) * 0.6), control2: pt(cx - w * 0.2, top + 10))
+        p.addCurve(to: pt(right, spring), control1: pt(cx + w * 0.2, top + 10), control2: pt(right, spring - (spring - top) * 0.6))
+        p.addLine(to: pt(right, base))
+        p.closeSubpath()
+        return p
+    }
+
+    func gate(_ g: GraphicsContext, _ left: CGFloat, _ right: CGFloat, _ spring: CGFloat, _ top: CGFloat, _ base: CGFloat) {
+        let outer = arch(left, right, spring, top, base)
+        shadow(g, outer)
+        fill(g, outer, cream)
+        strokePath(g, outer, creamDark, 1)
+        fill(g, arch(left + 7, right - 7, spring + 3, top + 9, base), teal)
+        fill(g, arch(left + 12, right - 12, spring + 6, top + 16, base), palette.background)
+        strokePath(g, arch(left + 7, right - 7, spring + 3, top + 9, base), gold, 1)
+        for x in [left, right - 9] {
+            rect(g, gold, x - 1, spring, 11, 3)
+            rect(g, gold, x - 1, base - 10, 11, 3)
+            rect(g, tealDark, x - 1, base - 7, 11, 4)
+        }
+        let cx = (left + right) / 2
+        rect(g, gold, cx - 1, top - 6, 2, 6)
+        circleFill(g, gold, 3.2, pt(cx, top - 8))
+    }
+
+    func welcomeArt(_ g: GraphicsContext) {
+        glow(g, pt(150, 100), 130, goldLight)
+        gate(g, 48, 112, 88, 54, 158)
+        gate(g, 188, 252, 88, 54, 158)
+        gate(g, 92, 208, 72, 16, 150)
+
+        // Hanging crescent.
+        line(g, gold, 1, pt(150, 33), pt(150, 48))
+        circleFill(g, gold, 1.8, pt(150, 49))
+        glow(g, pt(150, 64), 24, gold)
+        crescent(g, pt(148, 64), 13, gold)
+
+        // Rehal: two crossed wooden boards.
+        func board(_ a: CGPoint, _ b: CGPoint, _ t: CGFloat) -> Path {
+            let dx = b.x - a.x, dy = b.y - a.y, length = hypot(dx, dy)
+            let n = pt(-dy / length * t, dx / length * t)
+            return polygon([a, b, b + n, a + n])
+        }
+        let back = board(pt(104, 128), pt(178, 194), 14)
+        let front = board(pt(122, 194), pt(196, 128), 14)
+        shadow(g, back)
+        fill(g, back, c.woodDark)
+        fill(g, front, wood)
+        strokePath(g, front, gold.opacity(0.8), 1)
+
+        // Book cover.
+        let cover = polygon([pt(150, 142), pt(88, 130), pt(94, 104), pt(150, 114), pt(206, 104), pt(212, 130)])
+        shadow(g, cover)
+        fill(g, cover, tealDark)
+
+        // Pages, slightly curled at the top edge.
+        for sign: CGFloat in [1, -1] {
+            var page = Path()
+            page.move(to: pt(150, 136))
+            page.addLine(to: pt(150 - 58 * sign, 124))
+            page.addLine(to: pt(150 - 54 * sign, 96))
+            page.addQuadCurve(to: pt(150, 106), control: pt(150 - 26 * sign, 92))
+            page.closeSubpath()
+            fill(g, page, cream)
+            var frame = Path()
+            frame.move(to: pt(150 - 8 * sign, 128))
+            frame.addLine(to: pt(150 - 50 * sign, 119))
+            frame.addLine(to: pt(150 - 47 * sign, 101))
+            frame.addQuadCurve(to: pt(150 - 8 * sign, 108), control: pt(150 - 26 * sign, 98))
+            frame.closeSubpath()
+            strokePath(g, frame, teal, 1.2)
+            strokePath(g, frame, gold, 0.5)
+            let m = pt(150 - 28 * sign, 113)
+            rect(rotated(g, .pi / 4, m), teal, m.x - 3.5, m.y - 3.5, 7, 7)
+            circleFill(g, gold, 1.6, m)
+        }
+        line(g, creamDark, 1, pt(150, 106), pt(150, 136))
+
+        // Bookmark ribbon.
+        let ribbon = polygon([pt(146, 136), pt(154, 136), pt(154, 160), pt(150, 156), pt(146, 160)])
+        fill(g, ribbon, teal)
+        strokePath(g, ribbon, gold, 0.8)
+    }
+
+    // Notifications: a phone with prayer reminders, a bell and a clock.
+
+    func appIcon(_ g: GraphicsContext, _ topLeft: CGPoint) {
+        roundRect(g, tealDark, topLeft.x, topLeft.y, 22, 22, 6)
+        let c = topLeft + pt(11, 17)
+        var p = Path()
+        p.move(to: pt(c.x - 7, c.y))
+        p.addCurve(to: pt(c.x, c.y - 11), control1: pt(c.x - 7, c.y - 7), control2: pt(c.x - 1, c.y - 7))
+        p.addCurve(to: pt(c.x + 7, c.y), control1: pt(c.x + 1, c.y - 7), control2: pt(c.x + 7, c.y - 7))
+        p.closeSubpath()
+        fill(g, p, cream)
+        crescent(g, topLeft + pt(11, 4.5), 2.6, gold)
+    }
+
+    func notification(_ g: GraphicsContext, _ r: CGRect, _ dot: Color) {
+        let shape = Path(roundedRect: r, cornerRadius: 9)
+        shadow(g, shape, blur: 8)
+        fill(g, shape, cream)
+        let o = r.origin
+        appIcon(g, o + pt(6, 6))
+        line(g, creamDark, 4, o + pt(36, 12), o + pt(r.width * 0.62, 12))
+        line(g, creamDark, 3, o + pt(36, 22), o + pt(r.width * 0.78, 22))
+        circleFill(g, dot, 4, pt(r.maxX - 11, r.midY))
+    }
+
+    func bell(_ g: GraphicsContext, _ c: CGPoint, _ s: CGFloat, _ color: Color) {
+        var g = g
+        g.translateBy(x: c.x, y: c.y)
+        g.scaleBy(x: s, y: s)
+        var p = Path()
+        p.move(to: pt(-12, 8))
+        p.addCurve(to: pt(-9, -6), control1: pt(-10, 4), control2: pt(-10, -2))
+        p.addCurve(to: pt(9, -6), control1: pt(-8, -14), control2: pt(8, -14))
+        p.addCurve(to: pt(12, 8), control1: pt(10, -2), control2: pt(10, 4))
+        p.closeSubpath()
+        fill(g, p, color)
+        roundRect(g, color, -14, 7, 28, 3.5, 2)
+        circleFill(g, color, 3, pt(0, 12.5))
+        circleFill(g, color, 2, pt(0, -13.5))
+    }
+
+    func notificationsArt(_ g: GraphicsContext) {
+        glow(g, pt(150, 100), 135, gold)
+        leaf(g, pt(120, 150), 40, -2.4)
+        leaf(g, pt(118, 160), 34, -2.9)
+        leaf(g, pt(186, 120), 30, -0.5)
+
+        // Phone, tilted slightly.
+        var phone = g
+        phone.translateBy(x: 150, y: 100)
+        phone.rotate(by: .radians(0.12))
+        let body = Path(roundedRect: CGRect(x: -46, y: -89, width: 92, height: 178), cornerRadius: 18)
+        shadow(phone, body, blur: 10)
+        fill(phone, body, tealDark)
+        let screen = Path(roundedRect: CGRect(x: -41.5, y: -84.5, width: 83, height: 169), cornerRadius: 13.5)
+        fill(phone, screen, cream)
+        let inside = clipped(phone, screen)
+        mosque(inside, pt(-8, 70), 1, creamDark)
+        mosque(inside, pt(24, 72), 0.6, creamDark)
+        crescent(inside, pt(-6, 26), 4, gold)
+        var hill = Path()
+        hill.move(to: pt(-50, 72))
+        hill.addQuadCurve(to: pt(8, 70), control: pt(-20, 58))
+        hill.addQuadCurve(to: pt(50, 66), control: pt(30, 80))
+        hill.addLine(to: pt(50, 92))
+        hill.addLine(to: pt(-50, 92))
+        hill.closeSubpath()
+        fill(inside, hill, teal)
+        roundRect(phone, tealDark, -15, -85, 30, 6, 3)
+        bell(phone, pt(0, -56), 0.9, teal)
+        line(phone, gold, 2, pt(-20, -62), pt(-25, -65))
+        line(phone, gold, 2, pt(-21, -53), pt(-27, -53))
+        line(phone, gold, 2, pt(20, -62), pt(25, -65))
+        line(phone, gold, 2, pt(21, -53), pt(27, -53))
+        line(phone, cream, 2, pt(-14, 80), pt(14, 80))
+
+        notification(g, CGRect(x: 92, y: 52, width: 116, height: 34), gold)
+        notification(g, CGRect(x: 118, y: 98, width: 116, height: 34), teal)
+
+        // Golden bell on the left.
+        glow(g, pt(66, 66), 34, gold)
+        bell(rotated(g, -0.3, pt(66, 66)), pt(66, 66), 1.5, gold)
+        line(g, gold, 2.5, pt(58, 32), pt(55, 24))
+        line(g, gold, 2.5, pt(70, 31), pt(73, 23))
+
+        crescent(g, pt(56, 118), 11, gold)
+        sparkle(g, pt(40, 148), 6, gold)
+        sparkle(g, pt(232, 34), 6, gold)
+        sparkle(g, pt(262, 150), 7, gold)
+
+        // Clock with a mosque.
+        let clock = pt(254, 92)
+        glow(g, clock, 40, gold)
+        circleFill(g, gold, 25, clock)
+        circleFill(g, cream, 21, clock)
+        mosque(clipped(g, Path(ellipseIn: circle(clock, 21))), clock + pt(6, 21), 0.55, teal)
+        for i in 0..<12 {
+            let a = CGFloat(i) * .pi / 6
+            let dir = pt(cos(a), sin(a))
+            line(g, gold, 1.2, clock + dir * 16, clock + dir * 18.5)
+        }
+        line(g, gold, 1.8, clock, clock + pt(9, -10))
+        line(g, gold, 1.8, clock, clock + pt(-4, -7))
+        circleFill(g, gold, 2, clock)
+    }
+
+    // Location: a folded map, a pin, a route to a mosque and a compass.
+
+    func mapCloud(_ g: GraphicsContext, _ c: CGPoint, _ s: CGFloat) {
+        var p = Path()
+        p.addEllipse(in: circle(c + pt(-9 * s, 2 * s), 7 * s))
+        p.addEllipse(in: circle(c + pt(0, -3 * s), 9 * s))
+        p.addEllipse(in: circle(c + pt(10 * s, 2 * s), 7 * s))
+        p.addRoundedRect(in: CGRect(x: c.x - 16 * s, y: c.y, width: 33 * s, height: 9 * s), cornerSize: CGSize(width: 5 * s, height: 5 * s))
+        shadow(g, p, blur: 4, offset: pt(0, 2))
+        fill(g, p, dark ? creamDark : palette.background)
+    }
+
+    func locationArt(_ g: GraphicsContext) {
+        glow(g, pt(150, 110), 140, gold)
+        g.stroke(Path(ellipseIn: CGRect(x: 16, y: 66, width: 268, height: 104)), with: .color(gold.opacity(0.7)), lineWidth: 1.2)
+        circleFill(g, gold, 3.5, pt(36, 104))
+        circleFill(g, gold, 3.5, pt(270, 98))
+        mapCloud(g, pt(68, 54), 1.1)
+        mapCloud(g, pt(262, 132), 1)
+
+        var map = Path()
+        map.move(to: pt(52, 104))
+        map.addQuadCurve(to: pt(150, 98), control: pt(110, 82))
+        map.addQuadCurve(to: pt(256, 88), control: pt(200, 112))
+        map.addLine(to: pt(244, 152))
+        map.addQuadCurve(to: pt(140, 160), control: pt(190, 174))
+        map.addQuadCurve(to: pt(38, 168), control: pt(90, 146))
+        map.closeSubpath()
+        shadow(g, map, blur: 8)
+        fill(g, map, cream)
+        let onMap = clipped(g, map)
+        var river = Path()
+        river.move(to: pt(120, 60))
+        river.addCurve(to: pt(160, 190), control1: pt(150, 110), control2: pt(110, 130))
+        river.addLine(to: pt(186, 190))
+        river.addCurve(to: pt(146, 60), control1: pt(140, 130), control2: pt(178, 110))
+        river.closeSubpath()
+        fill(onMap, river, teal.opacity(0.85))
+        fill(onMap, Path(ellipseIn: CGRect(x: 40, y: 140, width: 48, height: 26)), teal.opacity(0.7))
+        strokePath(onMap, Path { $0.move(to: pt(40, 128)); $0.addQuadCurve(to: pt(250, 124), control: pt(120, 116)) }, gold, 1.2)
+        strokePath(onMap, Path { $0.move(to: pt(200, 80)); $0.addQuadCurve(to: pt(196, 180), control: pt(214, 130)) }, gold, 1.2)
+        g.stroke(map, with: .color(creamDark), lineWidth: 1.2)
+
+        // Mosque on a green plot.
+        fill(g, polygon([pt(196, 84), pt(250, 80), pt(246, 98), pt(198, 102)]), teal)
+        rect(g, cream, 208, 64, 28, 28)
+        fill(g, Path { $0.move(to: pt(210, 64)); $0.addCurve(to: pt(234, 64), control1: pt(210, 50), control2: pt(234, 50)); $0.closeSubpath() }, teal)
+        rect(g, cream, 238, 44, 7, 48)
+        fill(g, polygon([pt(237, 44), pt(241.5, 36), pt(246, 44)]), gold)
+        crescent(g, pt(222, 47), 3, gold)
+        crescent(g, pt(241.5, 32), 2.5, gold)
+        fill(g, Path {
+            $0.move(to: pt(217, 92))
+            $0.addLine(to: pt(217, 82))
+            $0.addQuadCurve(to: pt(227, 82), control: pt(222, 74))
+            $0.addLine(to: pt(227, 92))
+            $0.closeSubpath()
+        }, gold)
+        leaf(g, pt(202, 92), 14, -1.9)
+        leaf(g, pt(202, 92), 14, -1.2)
+
+        // Dashed route from pin to mosque.
+        let route = Path { $0.move(to: pt(122, 126)); $0.addQuadCurve(to: pt(206, 104), control: pt(170, 132)) }
+        g.stroke(route, with: .color(tealDark), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 4]))
+        circleFill(g, gold, 3, pt(206, 104))
+
+        // Main pin.
+        g.stroke(Path(ellipseIn: CGRect(x: 83, y: 120, width: 54, height: 16)), with: .color(goldLight.opacity(0.8)), lineWidth: 1.4)
+        fill(g, Path(ellipseIn: CGRect(x: 95, y: 122.5, width: 30, height: 9)), gold)
+        var pin = Path()
+        pin.move(to: pt(110, 124))
+        pin.addCurve(to: pt(82, 64), control1: pt(98, 104), control2: pt(82, 86))
+        pin.addArc(center: pt(110, 64), radius: 28, startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+        pin.addCurve(to: pt(110, 124), control1: pt(138, 86), control2: pt(122, 104))
+        pin.closeSubpath()
+        glow(g, pt(110, 66), 48, teal)
+        shadow(g, pin, blur: 8)
+        fill(g, pin, teal)
+        strokePath(g, Path { $0.move(to: pt(88, 58)); $0.addQuadCurve(to: pt(106, 38), control: pt(92, 42)) }, .white.opacity(0.35), 3)
+        g.stroke(Path(ellipseIn: circle(pt(110, 64), 13)), with: .color(gold), lineWidth: 5)
+        circleFill(g, goldLight.opacity(0.5), 9, pt(110, 64))
+
+        // Compass.
+        let compass = pt(64, 150)
+        shadow(g, Path(ellipseIn: circle(compass, 22)))
+        g.stroke(Path(ellipseIn: circle(compass + pt(0, -24), 4)), with: .color(gold), lineWidth: 2)
+        circleFill(g, gold, 22, compass)
+        circleFill(g, cream, 18, compass)
+        for i in 0..<8 {
+            let a = CGFloat(i) * .pi / 4
+            let length: CGFloat = i % 2 == 0 ? 15 : 9
+            let dir = pt(cos(a), sin(a))
+            let side = pt(-dir.y, dir.x) * 2.5
+            fill(g, polygon([compass + side, compass + dir * length, compass - side]), creamDark)
+        }
+        let needle = rotated(g, 0.6, compass)
+        fill(needle, polygon([pt(compass.x - 3, compass.y), pt(compass.x, compass.y - 15), pt(compass.x + 3, compass.y)]), teal)
+        fill(needle, polygon([pt(compass.x - 3, compass.y), pt(compass.x, compass.y + 15), pt(compass.x + 3, compass.y)]), gold)
+        circleFill(g, tealDark, 2, compass)
+        sparkle(g, pt(160, 40), 6, gold)
+        sparkle(g, pt(46, 84), 5, gold)
+    }
+
+    // Theme: light, system and dark phones between a sun and a moon.
+
+    func themePhone(_ g: GraphicsContext, _ center: CGPoint, _ angle: CGFloat, _ theme: Palette, castShadow: Bool = true) {
+        let night = theme.dark
+        let frame = theme.card.mix(theme.subtitle, 0.3)
+        let wave = night ? theme.selectedCard : theme.accent
+        var g = g
+        g.translateBy(x: center.x, y: center.y)
+        g.rotate(by: .radians(angle))
+        let body = Path(roundedRect: CGRect(x: -42, y: -79, width: 84, height: 158), cornerRadius: 16)
+        if castShadow { shadow(g, body, blur: 10) }
+        fill(g, body, frame)
+        fill(g, Path(roundedRect: CGRect(x: -39, y: -76, width: 78, height: 152), cornerRadius: 13), theme.background)
+        roundRect(g, frame, -12, -72, 24, 6, 3)
+        let hero = Path(roundedRect: CGRect(x: -33, y: -58, width: 66, height: 62), cornerRadius: 10)
+        fill(g, hero, theme.card)
+        let inHero = clipped(g, hero)
+        fill(inHero, Path {
+            $0.move(to: pt(-34, -14))
+            $0.addQuadCurve(to: pt(6, -16), control: pt(-12, -28))
+            $0.addQuadCurve(to: pt(34, -22), control: pt(22, -6))
+            $0.addLine(to: pt(34, 6))
+            $0.addLine(to: pt(-34, 6))
+            $0.closeSubpath()
+        }, wave.opacity(0.45))
+        fill(inHero, Path {
+            $0.move(to: pt(-34, -4))
+            $0.addQuadCurve(to: pt(10, -6), control: pt(-10, -18))
+            $0.addQuadCurve(to: pt(34, -8), control: pt(24, 2))
+            $0.addLine(to: pt(34, 6))
+            $0.addLine(to: pt(-34, 6))
+            $0.closeSubpath()
+        }, wave)
+        if night {
+            crescent(inHero, pt(16, -42), 7, gold)
+            for star in [pt(-18, -46), pt(-6, -36), pt(2, -50)] { circleFill(inHero, goldLight, 1, star) }
+        } else {
+            circleFill(inHero, gold, 6, pt(16, -42))
+        }
+        for y: CGFloat in [12, 38] { roundRect(g, theme.card, -33, y, 66, 20, 8) }
+        line(g, frame, 2, pt(-14, 72), pt(14, 72))
+    }
+
+    func themeArt(_ g: GraphicsContext) {
+        glow(g, pt(150, 100), 140, gold)
+        leaf(g, pt(84, 150), 32, 2.5)
+        leaf(g, pt(86, 138), 28, -2.6)
+        leaf(g, pt(216, 150), 32, 0.6)
+        leaf(g, pt(214, 138), 28, -0.5)
+        themePhone(g, pt(98, 104), -0.16, .light)
+        themePhone(g, pt(202, 104), 0.16, .dark)
+        glow(g, pt(150, 100), 70, goldLight)
+        // The system phone is split down the middle: light on the left, dark on the right.
+        let system = pt(150, 100)
+        themePhone(g, system, 0, .light)
+        themePhone(clipped(g, Path(CGRect(x: 150, y: 0, width: 150, height: 200))), system, 0, .dark, castShadow: false)
+        g.stroke(Path(roundedRect: CGRect(x: 108, y: 21, width: 84, height: 158), cornerRadius: 16), with: .color(gold), lineWidth: 2)
+
+        // Sun.
+        let sun = pt(34, 84)
+        glow(g, sun, 34, gold)
+        for i in 0..<8 {
+            let a = CGFloat(i) * .pi / 4
+            let dir = pt(cos(a), sin(a))
+            line(g, gold, 4, sun + dir * 17, sun + dir * 23)
+        }
+        circleFill(g, gold, 13, sun)
+        circleFill(g, goldLight.opacity(0.7), 5, sun - pt(4, 4))
+        circleFill(g, gold, 2.5, pt(30, 124))
+        circleFill(g, gold, 2, pt(44, 136))
+
+        // Moon.
+        glow(g, pt(268, 104), 34, gold)
+        crescent(g, pt(266, 106), 20, gold)
+        sparkle(g, pt(258, 68), 7, gold)
+        sparkle(g, pt(286, 140), 5, gold)
+        circleFill(g, gold, 2, pt(246, 82))
     }
 }

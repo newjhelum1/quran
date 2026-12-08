@@ -14,7 +14,16 @@ struct RootView: View {
         let language = settings.language
 
         NavigationStack(path: $nav.path) {
-            AppShell()
+            Group {
+                if nav.onboarded {
+                    AppShell().transition(.opacity)
+                } else {
+                    OnboardingScreen {
+                        withAnimation(Motion.easeOut(Motion.page)) { nav.onboarded = true }
+                    }
+                    .transition(.opacity)
+                }
+            }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     destination(route)
@@ -22,6 +31,7 @@ struct RootView: View {
                         .background(palette.background.ignoresSafeArea())
                 }
         }
+        .overlay { ToastHost() }
         .environment(nav)
         .environment(\.palette, palette)
         .environment(\.appLanguage, language)
@@ -44,7 +54,9 @@ struct RootView: View {
         case .wudu: WuduScreen()
         case .ayahPicture: ComingSoon(title: tr("homeAyahPicture"))
         case .sixteenLine: ComingSoon(title: tr("sixteenLineQuran"))
-        case .location: ComingSoon(title: tr("location"))
+        case .location: LocationScreen()
+        case .countryPicker: CountryPickerScreen()
+        case .cityPicker: CityPickerScreen()
         case .notificationEditor: ComingSoon(title: tr("notification"))
         case .search: AppSearchScreen()
         case .calculationMethod: CalculationMethodScreen()

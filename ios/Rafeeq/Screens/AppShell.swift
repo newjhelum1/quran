@@ -21,6 +21,7 @@ struct AppShell: View {
             BottomBar()
         }
         .background(p.background)
+        .firstLaunchNote(onHome: nav.tab == .home && nav.path.isEmpty)
     }
 }
 

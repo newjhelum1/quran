@@ -74,6 +74,8 @@ targets:
       - path: ../android/app/src/main/res/raw/calligraphy_path.txt
         buildPhase: resources
       # The Home prayer card's photos.
+      - path: ../android/app/src/main/res/drawable-nodpi/logo.webp
+        buildPhase: resources
       - path: ../android/app/src/main/res/drawable-nodpi/prayer_fajr.webp
         buildPhase: resources
       - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunrise.webp
@@ -116,6 +118,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
+        NSLocationWhenInUseUsageDescription: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
         UIAppFonts:
           - google_sans.ttf
           - NotoNastaliqUrdu.ttf

@@ -1,3 +1,4 @@
+import RafeeqCore
 import SwiftUI
 import UIKit
 
@@ -5,6 +6,8 @@ import UIKit
 enum Route: Hashable {
     case prayerTimes
     case location
+    case countryPicker
+    case cityPicker
     case hijriCalendar
     case asmaList(nabi: Bool)
     case asmaDetail(refs: [String], index: Int)
@@ -34,6 +37,8 @@ final class Navigator {
 
     var tab = Tab.home
     var path: [Route] = []
+    /// False until onboarding is finished; till then it stands in for the tabs.
+    var onboarded = RafeeqCore.Settings.shared.flag(onboardingDone)
 
     enum Tab: Int, CaseIterable { case home, quran, qibla, settings }
 
