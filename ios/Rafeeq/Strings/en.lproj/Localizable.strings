@@ -222,6 +222,8 @@
 "later" = "Later";
 "legalRetry" = "Unable to load this page. Tap to retry.";
 "licenses" = "Licenses";
+"licensesCount_one" = "1 license";
+"licensesCount_other" = "%1$@ licenses";
 "licensesIntro" = "Rafeeq is built on these open-source packages. Thank you to everyone who made them.";
 "licensesSubtitle" = "Open-source packages used in Rafeeq";
 "listView" = "List View";
@@ -431,6 +433,8 @@
 "sixteenLineSearchHint" = "Surah, juz or page number";
 "sleepTimer" = "Sleep Timer";
 "sleepTimerActive" = "Sleep Timer Active";
+"sleepTimerHours_one" = "%1$@ Hour";
+"sleepTimerHours_other" = "%1$@ Hours";
 "sleepTimerMinutes" = "%1$@ Minutes";
 "somethingWentWrong" = "Something went wrong";
 "soundAllahuAkbar" = "Allahu Akbar";

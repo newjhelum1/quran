@@ -222,6 +222,8 @@
 "later" = "بعد میں";
 "legalRetry" = "صفحہ لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔";
 "licenses" = "لائسنسز";
+"licensesCount_one" = "1 لائسنس";
+"licensesCount_other" = "%1$@ لائسنس";
 "licensesIntro" = "رفیق ان اوپن سورس پیکجز پر بنی ہے۔ انہیں بنانے والے سب لوگوں کا شکریہ۔";
 "licensesSubtitle" = "رفیق میں استعمال ہونے والے اوپن سورس پیکجز";
 "listView" = "فہرست";
@@ -431,6 +433,7 @@
 "sixteenLineSearchHint" = "سورت، پارہ یا صفحہ نمبر";
 "sleepTimer" = "نیند ٹائمر";
 "sleepTimerActive" = "نیند ٹائمر فعال ہے";
+"sleepTimerHours_other" = "%1$@ گھنٹے";
 "sleepTimerMinutes" = "%1$@ منٹ";
 "somethingWentWrong" = "کچھ غلط ہو گیا";
 "soundAllahuAkbar" = "اللہ اکبر";

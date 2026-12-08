@@ -32,8 +32,13 @@ def escape(s):
 for folder, lang in (("values", "en"), ("values-ur", "ur")):
     strings = {}
     for name in ("strings.xml", "native_strings.xml"):
-        for node in ET.parse(RES / folder / name).getroot().iter("string"):
+        root = ET.parse(RES / folder / name).getroot()
+        for node in root.iter("string"):
             strings[node.get("name")] = swift_format(text(node))
+        # Plurals become one key per quantity: name_one, name_other.
+        for node in root.iter("plurals"):
+            for item in node.iter("item"):
+                strings[f"{node.get('name')}_{item.get('quantity')}"] = swift_format(text(item))
     target = OUT / f"{lang}.lproj"
     target.mkdir(parents=True, exist_ok=True)
     lines = ["/* Made by ios/scripts/strings.py from the Android app's strings; do not edit by hand. */", ""]

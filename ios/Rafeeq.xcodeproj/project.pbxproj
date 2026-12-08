@@ -13,11 +13,13 @@
 		10DC75D75642E12D508AC43A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 8F8BF3378FF648E62C945990 /* Localizable.strings */; };
 		1328A65074FE39F2E0AE25F6 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = DB360287A60C3BC713412B30 /* FirebaseCrashlytics */; };
 		13B0C5CA86FE5806D0CAA50A /* namaz_prayers.json in Resources */ = {isa = PBXBuildFile; fileRef = DE023962AF00A37E54AADEDF /* namaz_prayers.json */; };
+		1BB2575AAC92A9677B1F8317 /* AboutScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5278FAA1110FC65224E91CC1 /* AboutScreens.swift */; };
 		1FED62971461BA99CAE91A9F /* wudu_steps.json in Resources */ = {isa = PBXBuildFile; fileRef = FD4766CF734F72DCAB70DBF7 /* wudu_steps.json */; };
 		20733782A84E982C6CC6EED2 /* RafeeqCore in Frameworks */ = {isa = PBXBuildFile; productRef = 0CA364687AE04A0028723F7D /* RafeeqCore */; };
 		207CA13B8E0483C75CA1090A /* PDMSSaleemQuran.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FBE9369B3F78877FAB3C687E /* PDMSSaleemQuran.ttf */; };
 		21CA83B79BAF4880F0144582 /* calligraphy.svg in Resources */ = {isa = PBXBuildFile; fileRef = 75A534935FFD7EAC343F4A18 /* calligraphy.svg */; };
 		2738C1994D2F9C2364C14502 /* quran_16_line.json in Resources */ = {isa = PBXBuildFile; fileRef = A3AA78EF5DFBA541AD7F97B6 /* quran_16_line.json */; };
+		2882A09A8A9B883F6CE9400F /* licenses.json in Resources */ = {isa = PBXBuildFile; fileRef = 34CD26CBE2081D27D5EB50FF /* licenses.json */; };
 		28F71C952B6EDE29265CF831 /* prayer_asr.webp in Resources */ = {isa = PBXBuildFile; fileRef = 3B935A439A68954CEB4B6FBE /* prayer_asr.webp */; };
 		2F46F824A45E3C99D06BDCFB /* Art.swift in Sources */ = {isa = PBXBuildFile; fileRef = E35044FFE47A1D8E5F972F73 /* Art.swift */; };
 		34F084634BE0526508362D3D /* PrayerScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65608D21D015D015E07B95F1 /* PrayerScene.swift */; };
@@ -74,12 +76,14 @@
 		217103CB5170A98822CCFCD8 /* NamazScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamazScreens.swift; sourceTree = "<group>"; };
 		27E0D131900FD4C573508AC6 /* logo.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = logo.png; sourceTree = "<group>"; };
 		29547FD5042227D6D16A421A /* prayer_dhuhr.webp */ = {isa = PBXFileReference; path = prayer_dhuhr.webp; sourceTree = "<group>"; };
+		34CD26CBE2081D27D5EB50FF /* licenses.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = licenses.json; sourceTree = "<group>"; };
 		3B935A439A68954CEB4B6FBE /* prayer_asr.webp */ = {isa = PBXFileReference; path = prayer_asr.webp; sourceTree = "<group>"; };
 		3ECE5C82B34F360C43F27B05 /* material_icons.otf */ = {isa = PBXFileReference; lastKnownFileType = file; path = material_icons.otf; sourceTree = "<group>"; };
 		3FF9355A2F02D0EE15F78461 /* HomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeScreen.swift; sourceTree = "<group>"; };
 		40D7CA1B1FBEACC35EE5102B /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		44E166CF3252ED21EAF76B36 /* legal.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = legal.json; sourceTree = "<group>"; };
 		4912409F93B5086EE4D0E3B5 /* Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Text.swift; sourceTree = "<group>"; };
+		5278FAA1110FC65224E91CC1 /* AboutScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutScreens.swift; sourceTree = "<group>"; };
 		585DB98671D1758BD5DCE45E /* AsmaScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsmaScreens.swift; sourceTree = "<group>"; };
 		5AF9C2EF59DE57B5C2213A4C /* prayer_sunrise.webp */ = {isa = PBXFileReference; path = prayer_sunrise.webp; sourceTree = "<group>"; };
 		5D00FCD72DEC086FBB1C4789 /* AlQuranNeo5x3-Arabic.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "AlQuranNeo5x3-Arabic.ttf"; sourceTree = "<group>"; };
@@ -276,6 +280,7 @@
 				13ED5F83A4185C374CF398B6 /* asma_ul_husna.json */,
 				AFF7D8BFE02A4E0211BC9CF5 /* asma_un_nabi.json */,
 				EEF34E63F25B29C4D66F6927 /* calligraphy_path.txt */,
+				34CD26CBE2081D27D5EB50FF /* licenses.json */,
 				DE023962AF00A37E54AADEDF /* namaz_prayers.json */,
 				FD4766CF734F72DCAB70DBF7 /* wudu_steps.json */,
 			);
@@ -326,6 +331,7 @@
 		F2429D1CDC95502E6056C3F0 /* Screens */ = {
 			isa = PBXGroup;
 			children = (
+				5278FAA1110FC65224E91CC1 /* AboutScreens.swift */,
 				74D213962AC99BBDC866CECB /* AppSearch.swift */,
 				BB433DFDDBFDD3BBAE297AE7 /* AppShell.swift */,
 				585DB98671D1758BD5DCE45E /* AsmaScreens.swift */,
@@ -425,6 +431,7 @@
 				617A3E0AB0DB44F72E8B0A90 /* google_sans.ttf in Resources */,
 				AB203D5076359AF61A7DDE62 /* islamic_icons.ttf in Resources */,
 				7508720F6AC66F0201FF5A9F /* legal.json in Resources */,
+				2882A09A8A9B883F6CE9400F /* licenses.json in Resources */,
 				A828DEC545F1907A6F848117 /* logo.png in Resources */,
 				A51B18E650438511D4A0E2A1 /* material_icons.otf in Resources */,
 				13B0C5CA86FE5806D0CAA50A /* namaz_prayers.json in Resources */,
@@ -496,6 +503,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				1BB2575AAC92A9677B1F8317 /* AboutScreens.swift in Sources */,
 				BFD2025256E386724E86593A /* AppData.swift in Sources */,
 				4712179DACA0F31AB164C8E5 /* AppSearch.swift in Sources */,
 				507842CB4FB0F2368DFBA743 /* AppShell.swift in Sources */,

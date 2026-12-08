@@ -19,6 +19,7 @@ enum Route: Hashable {
     case notificationSettings
     case quranSettings
     case licences
+    case licenceDetail(Int)
     case version
     case developer
     case chooseReciter

@@ -5,7 +5,10 @@ import SwiftUI
 /// made by ios/scripts/strings.py). The language is the app's own setting, not the phone's.
 @MainActor
 func tr(_ key: String, _ args: CVarArg...) -> String {
-    let value = Strings.bundle(RafeeqCore.Settings.shared.language).localizedString(forKey: key, value: nil, table: nil)
+    let language = RafeeqCore.Settings.shared.language
+    var value = Strings.bundle(language).localizedString(forKey: key, value: nil, table: nil)
+    // A string missing in Urdu falls back to English.
+    if value == key && language != .english { value = Strings.bundle(.english).localizedString(forKey: key, value: nil, table: nil) }
     return args.isEmpty ? value : String(format: value, arguments: args)
 }
 
@@ -32,6 +35,12 @@ func localDigits(_ text: String) -> String {
 
 @MainActor
 func localNumber(_ n: Int) -> String { localDigits(String(n)) }
+
+/// A plural string by its Android quantity keys (name_one, name_other), as English counts them.
+@MainActor
+func trCount(_ key: String, _ count: Int) -> String {
+    count == 1 ? tr("\(key)_one") : tr("\(key)_other", localNumber(count))
+}
 
 @MainActor
 func hijriMonth(_ month: Int) -> String {
