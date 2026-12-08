@@ -76,6 +76,8 @@ targets:
       # The Home prayer card's photos.
       - path: ../android/app/src/main/res/drawable-nodpi/logo.webp
         buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/splash_calligraphy.webp
+        buildPhase: resources
       - path: ../android/app/src/main/res/drawable-nodpi/prayer_fajr.webp
         buildPhase: resources
       - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunrise.webp

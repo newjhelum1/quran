@@ -56,6 +56,15 @@ struct NotificationSettingsScreen: View {
                 for key in NotifKey.allCases where settings.isEnabled(key) == all { Reminders.shared.set(key, !all) }
             }
             SettingsCard(icon: .schedule, title: timingTitle(urdu), subtitle: timingLabel(settings.timing, urdu)) { nav.push(.notificationTiming) }
+            #if DEBUG
+            // Debug builds: hear the azan as a reminder without waiting for a prayer.
+            SettingsCard(icon: .volumeUp, title: tr("testNotification"), subtitle: "Debug · an azan reminder in 10 seconds") {
+                Task {
+                    await Reminders.shared.scheduleTest(seconds: 10)
+                    Toast.show("Azan in 10 seconds")
+                }
+            }
+            #endif
             Txt(tr("prayerAndFastingReminders"), 15, p.title, .semibold)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)

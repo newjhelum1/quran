@@ -236,7 +236,7 @@ private struct WelcomeTitle: View {
     var body: some View {
         let urdu = language.rtl
         let font = urdu ? AppFont.urdu(32) : AppFont.sans(32)
-        let text = (Text(tr("onboardingAppName")).foregroundColor(p.accent) + Text(" - " + tr("onboardingWelcomeTitle")).foregroundColor(p.title))
+        let text = (Text(tr("onboardingAppName")).foregroundColor(p.accent) + Text(" - " + tr("onboardingTagline")).foregroundColor(p.title))
             .font(font)
             .lineSpacing(urdu ? 8 : 2)
         // One weight of GoogleSans: bold is drawn twice, a little apart.
@@ -244,12 +244,14 @@ private struct WelcomeTitle: View {
     }
 }
 
-/// The app's logo, cropped round.
+/// The app's logo, cropped round: the Ramadan icon while Ramadan.on, as the app icon is.
 struct AppLogo: View {
     var size: CGFloat
     var corner: CGFloat?
 
-    private static let image: UIImage? = Bundle.main.path(forResource: "logo", ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
+    private static let image: UIImage? = Ramadan.on
+        ? UIImage(named: "RamadanLogo")
+        : Bundle.main.path(forResource: "logo", ofType: "webp").flatMap(UIImage.init(contentsOfFile:))
 
     var body: some View {
         Group {

@@ -14,6 +14,7 @@ private struct FirstLaunchNote: ViewModifier {
     let onHome: Bool
     @State private var seen = RafeeqCore.Settings.shared.flag(seenKey)
     @State private var visible = false
+    @State private var height: CGFloat = 640
     @Environment(\.palette) private var p
     @Environment(\.openURL) private var openURL
 
@@ -26,6 +27,7 @@ private struct FirstLaunchNote: ViewModifier {
             }
             .sheet(isPresented: $visible) {
                 NoteContent(
+                    onHeight: { height = $0 },
                     begin: close,
                     report: {
                         close()
@@ -34,7 +36,7 @@ private struct FirstLaunchNote: ViewModifier {
                         }
                     }
                 )
-                .presentationDetents([.large])
+                .presentationDetents([.height(height)])
                 .presentationBackground(p.background)
                 .interactiveDismissDisabled()
             }
@@ -48,6 +50,7 @@ private struct FirstLaunchNote: ViewModifier {
 }
 
 private struct NoteContent: View {
+    let onHeight: (CGFloat) -> Void
     let begin: () -> Void
     let report: () -> Void
     @Environment(\.palette) private var p
@@ -93,6 +96,8 @@ private struct NoteContent: View {
             .padding(.bottom, 24)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
+            // The sheet takes the note's height, so nothing empty sits under the buttons.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         }
         .scrollBounceBehavior(.basedOnSize)
     }

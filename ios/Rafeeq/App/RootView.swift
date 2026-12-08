@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var nav = Navigator.shared
+    @State private var splashing = true
     @Namespace private var zoom
 
     var body: some View {
@@ -37,6 +38,9 @@ struct RootView: View {
             MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer)
         }
         .overlay { ToastHost() }
+        .overlay {
+            if splashing { Splash { splashing = false } }
+        }
         .environment(nav)
         .environment(\.zoomSpace, zoom)
         .environment(\.palette, palette)

@@ -29,6 +29,12 @@ def escape(s):
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\t", "\\t")
 
 
+# Strings only the iOS app has, added over the Android ones.
+IOS_ONLY = {
+    "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times"},
+    "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات"},
+}
+
 for folder, lang in (("values", "en"), ("values-ur", "ur")):
     strings = {}
     for name in ("strings.xml", "native_strings.xml"):
@@ -39,6 +45,7 @@ for folder, lang in (("values", "en"), ("values-ur", "ur")):
         for node in root.iter("plurals"):
             for item in node.iter("item"):
                 strings[f"{node.get('name')}_{item.get('quantity')}"] = swift_format(text(item))
+    strings.update(IOS_ONLY[lang])
     target = OUT / f"{lang}.lproj"
     target.mkdir(parents=True, exist_ok=True)
     lines = ["/* Made by ios/scripts/strings.py from the Android app's strings; do not edit by hand. */", ""]
