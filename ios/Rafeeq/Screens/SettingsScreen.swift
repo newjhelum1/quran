@@ -38,16 +38,20 @@ struct SettingsScreen: View {
                 Row(id: "notification", icon: .notifications, subtitle: tr("settingsNotificationSubtitle")) { nav.push(.notificationSettings) },
                 Row(id: "advancedOptions", icon: .tune, subtitle: tr("advancedOptionsSubtitle")) { nav.push(.prayerAdvanced) },
             ]),
-            ("settingsSectionSupport", [
+            ("settingsSectionSupport", ([
                 Row(id: "feedback", icon: .chatBubble, subtitle: tr("feedbackRowSubtitle")) { nav.push(.feedback) },
+                // Once Rafeeq is on the App Store: straight to writing a review there.
+                Links.appStore.map { store in
+                    Row(id: "rateThisApp", icon: .starBorder, subtitle: tr("rateThisAppSubtitleAppStore")) { open(store + "?action=write-review") }
+                },
                 Row(id: "shareThisApp", icon: .share, subtitle: tr("shareThisAppSubtitle")) { share(Links.download) },
                 Row(id: "contribute", icon: .code, mark: "BrandGitHub", subtitle: tr("contributeSubtitle")) { open(Links.repository) },
-            ]),
+            ] as [Row?]).compactMap { $0 }),
             ("settingsSectionAppInfo", [
                 Row(id: "privacyPolicy", icon: .privacyTip, subtitle: tr("privacyPolicySubtitle")) { open(Links.privacy) },
                 Row(id: "termsAndConditions", icon: .gavel, subtitle: tr("termsAndConditionsSubtitle")) { open(Links.terms) },
                 Row(id: "licenses", icon: .description, subtitle: tr("licensesSubtitle")) { nav.push(.licences) },
-                Row(id: "website", icon: .public, subtitle: tr("websiteSubtitle")) { open(Links.sazen) },
+                Row(id: "website", icon: .public, mark: "BrandSazen", subtitle: tr("websiteSubtitle")) { open(Links.sazen) },
                 Row(id: "version", icon: .tag, subtitle: "\(tr("versionSubtitle"))  •  \(version)") { nav.push(.version) },
             ]),
         ]
