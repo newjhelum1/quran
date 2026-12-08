@@ -131,12 +131,8 @@ fun HomeScreen() {
     val prayerTimes = { nav.push(Route.PrayerTimes) }
 
     // Ramadan and the Eids: the dates once a day, the time left every second.
-    val occasions = remember(date, Settings.hijriCorrection, Features.homeCountdown, location, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude) {
-        Countdown.occasions(date, Settings.hijriCorrection, Features.homeCountdown) { d ->
-            location?.let { PrayerDay.of(it, d, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude).today.maghrib.local() } ?: d.atTime(18, 0)
-        }
-    }
-    val countdown = Countdown.at(now, occasions)
+    val countdown = rememberCountdown(now)
+    val sky = CountdownColors.of(p.dark)
 
     // The banner folds away as the list scrolls up, and opens again at the top.
     val bannerPx = with(LocalDensity.current) { CountdownHeight.toPx() }
@@ -161,25 +157,34 @@ fun HomeScreen() {
         }
     }
 
-    // While the sky shows, the app bar and status bar take its night colour,
-    // easing back to the theme as the banner folds away.
+    // While the sky shows, the app bar and status bar take its colour (night or
+    // dawn), easing back to the theme as the banner folds away.
     val night by animateFloatAsState(if (countdown != null) 1f - folded / bannerPx else 0f, tween(AppMotion.FAST), label = "night")
     val nightBar = night > .5f
-    SideEffect { StatusBar.night = nightBar }
-    DisposableEffect(Unit) { onDispose { StatusBar.night = false } }
+    SideEffect {
+        StatusBar.sky = nightBar
+        StatusBar.night = nightBar && p.dark
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            StatusBar.sky = false
+            StatusBar.night = false
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(p.background)) {
         AppBar(
             tr(R.string.appTitle),
             divider = countdown == null,
-            background = lerp(p.background, NightSkyTop, night),
-            content = lerp(p.title, NightInk, night),
+            countdown = false,
+            background = lerp(p.background, sky.top, night),
+            content = lerp(p.title, sky.ink, night),
         ) {
             LocationPill(
                 location?.city ?: location?.country ?: tr(R.string.locationNotSet),
-                ink = lerp(p.title, NightInk, night),
-                fill = lerp(p.card.copy(alpha = .7f), Color.White.copy(alpha = .12f), night),
+                ink = lerp(p.title, sky.ink, night),
+                fill = lerp(p.card.copy(alpha = .7f), if (p.dark) Color.White.copy(alpha = .12f) else sky.ink.copy(alpha = .08f), night),
             ) { nav.push(Route.Location) }
             Spacer(Modifier.width(12.dp))
         }

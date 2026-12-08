@@ -93,7 +93,7 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
     // Light or dark with the app's theme; the system splash before it is the sky's middle.
     val colors = SkyColors.of(palette.dark)
     val leave = remember { Animatable(0f) }
-    val barColor = if (StatusBar.night) NightSkyTop else palette.background
+    val barColor = if (StatusBar.sky) CountdownColors.of(palette.dark).top else palette.background
     LaunchedEffect(Unit) {
         StatusBar.splash = true
         launch { enter.animateTo(1f, spring(dampingRatio = .62f, stiffness = Spring.StiffnessLow)) }
@@ -143,8 +143,9 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
         val endY = statusTop + 28.dp - logoHeight / 2
         val logoScale = if (fold) 1f + (endHeight / logoHeight - 1f) * e else 1f + .08f * e
         val logoAlpha = if (fold) (1f - (e - .7f) / .25f).coerceIn(0f, 1f) else 1f - e
-        // Over the night bar the calligraphy stays cream; over Home's bar it takes the title colour.
-        val logoColor = if (fold && !StatusBar.night) lerp(colors.ink, palette.title, e) else if (fold && StatusBar.night) lerp(colors.ink, Color(0xFFF5E5C8), e) else colors.ink
+        // It takes the colour of Home's title: the countdown sky's ink, or the theme's.
+        val barInk = if (StatusBar.sky) CountdownColors.of(palette.dark).ink else palette.title
+        val logoColor = if (fold) lerp(colors.ink, barInk, e) else colors.ink
         CalligraphyMark(
             logoColor,
             Modifier

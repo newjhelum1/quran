@@ -256,7 +256,11 @@ val LocalThemeReveal = compositionLocalOf<(ThemeMode) -> Unit> { { Settings.setT
 
 /** True while a screen paints a dark night sky under the status bar (Home's countdown). */
 object StatusBar {
+    /** True while a dark sky (Home's countdown at night) is behind the status bar. */
     var night by mutableStateOf(false)
+
+    /** True while Home's countdown sky is behind the status bar, night or dawn. */
+    var sky by mutableStateOf(false)
 
     /** True while the launch splash's green is behind the bars. */
     var splash by mutableStateOf(false)

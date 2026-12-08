@@ -69,6 +69,8 @@ fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     divider: Boolean = true,
+    /** The slim Ramadan/Eid countdown under the bar, while one is near; Home has its banner instead. */
+    countdown: Boolean = true,
     background: Color? = null,
     content: Color? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -92,6 +94,7 @@ fun AppBar(
             actions()
         }
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+        if (countdown) CountdownStrip()
     }
 }
 
