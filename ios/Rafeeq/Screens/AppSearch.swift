@@ -63,7 +63,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         entries.append(AppEntry(title: Bi("Asma un Nabi", "اسماء النبی"), place: Bi("99 names of the Prophet ﷺ", "نبی ﷺ کے 99 نام"), icon: .muhammadSolid, keys: "asma un nabi asmaul prophet muhammad names 99 اسماء النبی نبی") { $0.push(.asmaList(nabi: true)) })
     }
     entries += [
-        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper آیت تصویر") { $0.push(.ayahPicture(surah: nil, ayah: nil)) },
+        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper آیت تصویر") { $0.push(.ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false)) },
         AppEntry(title: Bi("16 Line Quran", "16 سطری قرآن"), place: explore, icon: .quranBookSolid, keys: "16 line quran hafizi mushaf page sixteen سطری") { $0.push(.sixteenLine) },
         AppEntry(title: Bi("Prayer times", "نماز کے اوقات"), place: Bi("Prayer", "نماز"), icon: .accessTime, keys: "prayer times timings schedule namaz waqt اوقات") { $0.push(.prayerTimes) },
         // Settings
@@ -78,7 +78,7 @@ private func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Notifications", "اطلاعات"), place: prayer, icon: .notifications, keys: "notification azan adhan alarm reminder sound اذان اطلاع") { $0.push(.notificationSettings) },
         AppEntry(title: Bi("Quran view settings", "قرآن کی ترتیبات"), place: quran, icon: .formatSize, keys: "quran settings font size arabic translation transliteration view") { $0.push(.quranSettings) },
         AppEntry(title: Bi("Choose reciter", "قاری منتخب کریں"), place: quran, icon: .recordVoice, keys: "reciter qari audio recitation sudais alafasy قاری تلاوت") { $0.push(.chooseReciter) },
-        AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker) },
+        AppEntry(title: Bi("Translation", "ترجمہ"), place: quran, icon: .translateRounded, keys: "translation tarjuma asad jalandhari ترجمہ") { $0.push(.translationPicker(forPicture: false)) },
         AppEntry(title: Bi("Feedback", "تبصرہ"), place: support, icon: .chatBubble, keys: "feedback suggestion contact تبصرہ") { $0.open(Links.feedback) },
         AppEntry(title: Bi("Report a mistake", "غلطی کی اطلاع دیں"), place: support, icon: .mail, keys: "report mistake error wrong ghalti email غلطی") { $0.open(Links.reportMistake) },
         AppEntry(title: Bi("Report an issue", "مسئلہ رپورٹ کریں"), place: support, icon: .bugReport, keys: "report issue bug crash مسئلہ") { $0.open(Links.reportIssue) },

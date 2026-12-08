@@ -28,8 +28,8 @@ private let urduDigits = Array("۰۱۲۳۴۵۶۷۸۹")
 
 /// Western digits as Urdu ones in Urdu.
 @MainActor
-func localDigits(_ text: String) -> String {
-    guard RafeeqCore.Settings.shared.language == .urdu else { return text }
+func localDigits(_ text: String, urdu: Bool? = nil) -> String {
+    guard urdu ?? (RafeeqCore.Settings.shared.language == .urdu) else { return text }
     return String(text.map { c in c.wholeNumberValue.flatMap { c.isASCII ? urduDigits[$0] : nil } ?? c })
 }
 

@@ -245,7 +245,7 @@ struct AsmaDetailScreen: View {
                     BackArrow { nav.pop() }
                     Spacer().frame(width: 40)
                     Progress(number: current + 1, total: list.count).frame(maxWidth: .infinity)
-                    Icon(.cupertinoShare, p.title, 22).frame(width: 44, height: 44).pressable(scale: 0.85) { nav.push(.ayahPicture(surah: nil, ayah: nil)) }
+                    Icon(.cupertinoShare, p.title, 22).frame(width: 44, height: 44).pressable(scale: 0.85) { nav.push(.ayahPicture(surah: nil, ayah: nil, asma: name.number, nabi: name.nabi)) }
                     HeartButton(favourite: RafeeqCore.Settings.shared.isAsmaFavourite(name.ref)) {
                         RafeeqCore.Settings.shared.toggleAsmaFavourite(name.ref)
                     }

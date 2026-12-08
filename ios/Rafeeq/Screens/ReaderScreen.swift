@@ -360,7 +360,7 @@ private struct AyahCard: View {
                     settings.toggleBookmark(surah: ayah.surahNumber, ayah: ayah.numberInSurah)
                 }
                 Icon(.cupertinoShare, ink, 22).frame(width: 48, height: 48).pressable(scale: 0.85) {
-                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah))
+                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah, asma: nil, nabi: false))
                 }
                 Spacer()
                 if current {

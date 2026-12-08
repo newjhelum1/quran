@@ -14,7 +14,9 @@ enum Route: Hashable {
     case namaz(tab: Int)
     case namazGuide
     case wudu
-    case ayahPicture(surah: Int?, ayah: Int?)
+    case ayahPicture(surah: Int?, ayah: Int?, asma: Int?, nabi: Bool)
+    case pictureSurahPicker
+    case pictureAyahPicker
     case sixteenLine
     case notificationEditor(String)
     case search
@@ -26,7 +28,7 @@ enum Route: Hashable {
     case version
     case developer
     case chooseReciter
-    case translationPicker
+    case translationPicker(forPicture: Bool)
     case quranReader(surah: Int?, ayah: Int?, juz: Int?)
     case quranSectionPicker(juz: Bool, audio: Bool)
     case quranAyahPicker(audio: Bool)
