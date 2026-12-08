@@ -3,33 +3,49 @@ import SwiftUI
 
 private let tipSeenKey = "homeCountdownTipSeen.v1"
 
+/// The countdown's sheet: big or slim, both pictured, and the way to Customize Home. It opens
+/// once by itself and on a tap on the countdown; RootView presents it.
+@MainActor @Observable final class CountdownSheet {
+    static let shared = CountdownSheet()
+    var visible = false
+    func show() { visible = true }
+}
+
 extension View {
-    /// Once, while Home shows the big Ramadan or Eid countdown: a sheet showing it can shrink
-    /// to the slim bar under the title, both pictured to pick from, and the way to Customize
-    /// Home. Waits until the first-launch note has been read.
+    /// Once, while Home shows the big Ramadan or Eid countdown: opens the countdown's sheet.
+    /// Waits until the first-launch note has been read.
     func countdownTip(showing: Bool) -> some View { modifier(CountdownTip(showing: showing)) }
+
+    /// Presents the countdown's sheet whenever it is asked for.
+    func countdownSheetHost() -> some View { modifier(CountdownSheetHost()) }
 }
 
 private struct CountdownTip: ViewModifier {
     let showing: Bool
-    @State private var visible = false
+
+    func body(content: Content) -> some View {
+        content.task(id: showing) {
+            let settings = RafeeqCore.Settings.shared
+            guard showing, !settings.flag(tipSeenKey), settings.flag(firstNoteSeenKey) else { return }
+            try? await Task.sleep(for: .milliseconds(1500)) // let Home settle and the countdown be seen first
+            guard !Task.isCancelled, SheetBlur.shared.open == 0 else { return }
+            settings.setFlag(tipSeenKey)
+            CountdownSheet.shared.show()
+        }
+    }
+}
+
+private struct CountdownSheetHost: ViewModifier {
     @State private var height: CGFloat = 560
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
 
     func body(content: Content) -> some View {
+        let sheet = CountdownSheet.shared
         content
-            .task(id: showing) {
-                let settings = RafeeqCore.Settings.shared
-                guard showing, !settings.flag(tipSeenKey), settings.flag(firstNoteSeenKey) else { return }
-                try? await Task.sleep(for: .milliseconds(1500)) // let Home settle and the countdown be seen first
-                guard !Task.isCancelled, SheetBlur.shared.open == 0 else { return }
-                settings.setFlag(tipSeenKey)
-                visible = true
-            }
-            .sheet(isPresented: $visible) {
-                TipContent(onHeight: { height = $0 }, done: { visible = false }, customize: {
-                    visible = false
+            .sheet(isPresented: Binding(get: { sheet.visible }, set: { sheet.visible = $0 })) {
+                TipContent(onHeight: { height = $0 }, done: { sheet.visible = false }, customize: {
+                    sheet.visible = false
                     Task {
                         try? await Task.sleep(for: .milliseconds(350))
                         nav.push(.customizeHome)

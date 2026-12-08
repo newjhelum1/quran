@@ -44,6 +44,8 @@ struct HomeScreen: View {
                 VStack(spacing: 0) {
                     if let countdown {
                         CountdownBanner(state: countdown, second: now.second)
+                            // A tap opens the countdown's sheet: big or slim, and Customize Home.
+                            .pressable { if previewBigCountdown == nil { CountdownSheet.shared.show() } }
                             .opacity(1 - Double(folded / countdownHeight) * 0.8)
                             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { y in
                                 folded = min(max(-y, 0), countdownHeight)

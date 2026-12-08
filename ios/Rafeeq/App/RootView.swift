@@ -40,6 +40,7 @@ struct RootView: View {
         }
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
+        .countdownSheetHost()
         .overlay { ToastHost() }
         .overlay {
             if splashing { Splash { splashing = false } }

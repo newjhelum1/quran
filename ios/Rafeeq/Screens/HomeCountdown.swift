@@ -234,7 +234,8 @@ struct CountdownStrip: View {
             let now = LocalDateTime.now()
             let s = RafeeqCore.Settings.shared
             if let state = Countdown.at(now, cache.occasions(s.location, now.date, s, features.homeCountdown)) {
-                CountdownStripBar(state: state)
+                // A tap opens the countdown's sheet: big or slim, and Customize Home.
+                CountdownStripBar(state: state).pressable { CountdownSheet.shared.show() }
             }
         }
     }
