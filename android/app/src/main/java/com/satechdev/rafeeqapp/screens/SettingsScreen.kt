@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.Toast
+import com.satechdev.rafeeqapp.data.HomeLayout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -76,6 +78,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             Row(Glyph.Translate, tr(R.string.language), languageLabel(Settings.language)) { Analytics.event("settings_language_screen_opened"); showLanguageSheet(scope) },
             Row(Glyph.Explore, tr(R.string.location), locationLabel()) { Analytics.event("settings_location_screen_opened"); nav.push(Route.Location) },
             Row(Glyph.Palette, tr(R.string.appTheme), themeLabel(Settings.themeMode)) { Analytics.event("settings_theme_screen_opened"); showThemeSheet(scope, switchTheme) },
+            Row(Glyph.Tune, tr(R.string.customizeHome), tr(R.string.customizeHomeSubtitle)) { nav.push(Route.CustomizeHome) },
         ),
         tr(R.string.settingsSectionPrayer) to listOf(
             Row(Glyph.Calendar, tr(R.string.hijriCorrection), tr(Settings.hijriCorrection.label)) { Analytics.event("settings_hijri_correction_screen_opened"); showHijriCorrectionSheet(scope) },
@@ -175,6 +178,46 @@ fun PrayerAdvancedScreen() {
         item { SettingsCard(Glyph.Clock, tr(R.string.calculationMethod), tr(Settings.calcMethod.label)) { Analytics.event("settings_calculation_screen_opened"); nav.push(Route.CalculationMethod) } }
         item { SettingsCard(Glyph.Layers, tr(R.string.juristicMethod), tr(Settings.asrMethod.label)) { Analytics.event("settings_juristic_screen_opened"); showJuristicSheet(scope) } }
         item { SettingsCard(Glyph.Public, tr(R.string.highLatitudeRule), tr(Settings.highLatitude.label)) { Analytics.event("settings_high_latitude_screen_opened"); showHighLatitudeSheet(scope) } }
+    }
+}
+
+/** Settings › Customize Home: a switch for each part of Home. The dates at the top always show; Explore keeps at least three items. */
+@Composable
+fun CustomizeHomeScreen() {
+    val explore = exploreCatalog()
+    val ids = explore.map { it.id }
+    val atLeast = tr(R.string.homeExploreMin)
+    @Composable
+    fun Heading(text: String, first: Boolean = false, note: String? = null) {
+        Column {
+            if (!first) Spacer(Modifier.height(16.dp))
+            SectionTitle(text)
+            if (note != null) {
+                Spacer(Modifier.height(4.dp))
+                Txt(note, style(13.sp, palette.subtitle))
+            }
+            Spacer(Modifier.height(4.dp))
+        }
+    }
+    PushedScreen(tr(R.string.customizeHome)) {
+        item(key = "countdown-title") { Heading(tr(R.string.homeLayoutCountdown), first = true) }
+        item(key = "countdown") {
+            SettingsCard(Glyph.Clock, tr(R.string.homeBigCountdown), tr(R.string.homeBigCountdownSubtitle), switch = HomeLayout.bigCountdown) { HomeLayout.bigCountdown = !HomeLayout.bigCountdown }
+        }
+        item(key = "cards-title") { Heading(tr(R.string.homeLayoutCards)) }
+        item(key = "prayer") { SettingsCard(Glyph.Mosque, tr(R.string.homePrayerCard), tr(R.string.homePrayerCardSubtitle), switch = HomeLayout.prayerCard) { HomeLayout.prayerCard = !HomeLayout.prayerCard } }
+        item(key = "today") { SettingsCard(Glyph.Twilight, tr(R.string.homeToday), tr(R.string.homeTodaySubtitle), switch = HomeLayout.today) { HomeLayout.today = !HomeLayout.today } }
+        item(key = "forbidden") { SettingsCard(Glyph.Sunny, tr(R.string.homeForbiddenSalatTimes), tr(R.string.homeForbiddenSubtitle), switch = HomeLayout.forbidden) { HomeLayout.forbidden = !HomeLayout.forbidden } }
+        item(key = "share") { SettingsCard(Glyph.Share, tr(R.string.homeShareRafeeq), tr(R.string.homeShareSubtitle), switch = HomeLayout.share) { HomeLayout.share = !HomeLayout.share } }
+        item(key = "explore-title") { Heading(tr(R.string.homeExplore), note = atLeast) }
+        explore.forEach { entry ->
+            item(key = "explore-${entry.id}") {
+                val on = HomeLayout.shows(entry.id)
+                SettingsCard(entry.icon, tr(entry.label), switch = on) {
+                    if (!HomeLayout.setExplore(entry.id, !on, ids)) Toast.show(atLeast)
+                }
+            }
+        }
     }
 }
 

@@ -57,4 +57,16 @@
     <string name="versionEarlier">Earlier versions</string>
     <string name="openInStore">Open in Google Play</string>
     <string name="moreFromSazen">More from Sazen</string>
+    <string name="customizeHome">Customize Home</string>
+    <string name="customizeHomeSubtitle">Choose what Home shows</string>
+    <string name="homeLayoutCountdown">Ramadan &amp; Eid countdown</string>
+    <string name="homeBigCountdown">Big countdown</string>
+    <string name="homeBigCountdownSubtitle">At the top of Home. Off: a slim bar under the title instead</string>
+    <string name="homeLayoutCards">Cards</string>
+    <string name="homePrayerCard">Prayer card</string>
+    <string name="homePrayerCardSubtitle">Time until the next prayer, with today\'s five prayers</string>
+    <string name="homeTodaySubtitle">Suhoor, Iftar and Tahajjud</string>
+    <string name="homeForbiddenSubtitle">Sunrise, noon and sunset</string>
+    <string name="homeShareSubtitle">A card to share Rafeeq with others</string>
+    <string name="homeExploreMin">Keep at least 3 in Explore</string>
 </resources>

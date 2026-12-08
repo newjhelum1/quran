@@ -153,7 +153,7 @@ fun AppSheet(
             }
             Column(
                 Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-                    .then(if (bleed) Modifier.padding(bottom = 20.dp) else Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp)),
+                    .then(if (bleed) Modifier.padding(bottom = 20.dp) else Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 20.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
             )

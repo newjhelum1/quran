@@ -159,6 +159,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Language", "زبان"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Translate, "language english urdu زبان اردو") { showLanguageSheet(scope) },
     AppEntry(Both("Location", "مقام"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Location, "location city country gps مقام شہر") { push(Route.Location) },
     AppEntry(Both("App theme", "ایپ تھیم"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Palette, "theme dark light mode night تھیم") { showThemeSheet(scope, switchTheme) },
+    AppEntry(Both("Customize Home", "ہوم اپنی مرضی کا"), Both("Settings › General", "ترتیبات › عمومی"), Glyph.Tune, "customize home layout countdown explore cards hide show ترتیب") { push(Route.CustomizeHome) },
     AppEntry(Both("Calculation method", "حساب کا طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Clock, "calculation method karachi isna mwl umm al qura حساب") { push(Route.CalculationMethod) },
     AppEntry(Both("Juristic method", "فقہی طریقہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Layers, "juristic method hanafi shafi asr fiqh فقہی حنفی") { showJuristicSheet(scope) },
     AppEntry(Both("High latitude rule", "اعلی عرض البلد کا قاعدہ"), Both("Settings › Prayer", "ترتیبات › نماز"), Glyph.Public, "high latitude rule angle seventh night") { showHighLatitudeSheet(scope) },

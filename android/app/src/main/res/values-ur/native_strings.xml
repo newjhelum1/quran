@@ -56,4 +56,16 @@
     <string name="versionEarlier">پچھلے ورژن</string>
     <string name="openInStore">گوگل پلے میں کھولیں</string>
     <string name="moreFromSazen">سازن کی مزید ایپس</string>
+    <string name="customizeHome">ہوم اپنی مرضی کا</string>
+    <string name="customizeHomeSubtitle">ہوم پر کیا دکھے، خود چنیں</string>
+    <string name="homeLayoutCountdown">رمضان اور عید کی الٹی گنتی</string>
+    <string name="homeBigCountdown">بڑی الٹی گنتی</string>
+    <string name="homeBigCountdownSubtitle">ہوم کے اوپر۔ بند ہو تو عنوان کے نیچے پتلی پٹی</string>
+    <string name="homeLayoutCards">کارڈز</string>
+    <string name="homePrayerCard">نماز کارڈ</string>
+    <string name="homePrayerCardSubtitle">اگلی نماز تک وقت، آج کی پانچوں نمازوں کے ساتھ</string>
+    <string name="homeTodaySubtitle">سحری، افطار اور تہجد</string>
+    <string name="homeForbiddenSubtitle">طلوع، زوال اور غروب</string>
+    <string name="homeShareSubtitle">رفیق دوسروں سے شیئر کرنے کا کارڈ</string>
+    <string name="homeExploreMin">دریافت میں کم از کم 3 رکھیں</string>
 </resources>

@@ -96,6 +96,7 @@ import com.satechdev.rafeeqapp.screens.LicencesScreen
 import com.satechdev.rafeeqapp.screens.AsmaDetailScreen
 import com.satechdev.rafeeqapp.screens.VersionScreen
 import com.satechdev.rafeeqapp.screens.PrayerAdvancedScreen
+import com.satechdev.rafeeqapp.screens.CustomizeHomeScreen
 import com.satechdev.rafeeqapp.screens.FeedbackScreen
 import com.satechdev.rafeeqapp.screens.AyahPictureScreen
 import com.satechdev.rafeeqapp.screens.PictureAyahPickerScreen
@@ -166,6 +167,7 @@ sealed interface Route {
     data object DeveloperPrefs : Route { override val key = "developer-prefs" }
     data object Version : Route { override val key = "version" }
     data object PrayerAdvanced : Route { override val key = "prayer-advanced" }
+    data object CustomizeHome : Route { override val key = "customize-home" }
     data object Feedback : Route { override val key = "feedback" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
@@ -414,6 +416,7 @@ fun AppRoot() {
                                         Route.DeveloperPrefs -> DeveloperPrefsScreen()
                                         Route.Version -> VersionScreen()
                                         Route.PrayerAdvanced -> PrayerAdvancedScreen()
+                                        Route.CustomizeHome -> CustomizeHomeScreen()
                                         Route.Feedback -> FeedbackScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()

@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.HomeLayout
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -142,7 +143,9 @@ fun HomeScreen() {
     val prayerTimes = { nav.push(Route.PrayerTimes) }
 
     // Ramadan and the Eids: the dates once a day, the time left every second.
-    val countdown = rememberCountdown(now)
+    val upcoming = rememberCountdown(now)
+    // The big banner, unless the person chose the slim bar under the title instead.
+    val countdown = if (HomeLayout.bigCountdown) upcoming else null
     val sky = CountdownColors.of(p.dark)
 
     // The banner folds away as the list scrolls up, and opens again at the top.
@@ -190,7 +193,7 @@ fun HomeScreen() {
         AppBar(
             tr(R.string.appTitle),
             divider = countdown == null,
-            countdown = false,
+            countdown = !HomeLayout.bigCountdown,
             background = lerp(p.background, sky.top, night),
             content = lerp(p.title, sky.ink, night),
         ) {
@@ -229,7 +232,7 @@ fun HomeScreen() {
         }
         CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
             item(key = "dates") { TodayDates(hijriLong(hijri), now, language) }
-            item(key = "focus") {
+            if (HomeLayout.prayerCard) item(key = "focus") {
                 Spacer(Modifier.height(16.dp))
                 val (previous, next) = day?.previousAndNext(now) ?: ((Prayer.None to null) to (Prayer.None to null))
                 val today = day?.today
@@ -256,7 +259,7 @@ fun HomeScreen() {
                 Spacer(Modifier.height(12.dp))
                 ExploreGrid()
             }
-            item(key = "today") {
+            if (HomeLayout.today) item(key = "today") {
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(tr(R.string.homeToday))
                 Spacer(Modifier.height(12.dp))
@@ -267,7 +270,7 @@ fun HomeScreen() {
                     TimeCard(Glyph.Nightlight, tr(R.string.homeTahajjud), time(day?.tahajjudStart), prayerTimes)
                 }
             }
-            item(key = "forbidden") {
+            if (HomeLayout.forbidden) item(key = "forbidden") {
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(tr(R.string.homeForbiddenSalatTimes))
                 Spacer(Modifier.height(12.dp))
@@ -278,7 +281,7 @@ fun HomeScreen() {
                     ForbiddenCard(tr(R.string.homeSunset), time(today?.maghrib?.local()?.minusMinutes(15)), time(today?.maghrib?.local()), SceneArt.Sunset, prayerTimes)
                 }
             }
-            item(key = "share") {
+            if (HomeLayout.share) item(key = "share") {
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(tr(R.string.homeShareRafeeq))
                 Spacer(Modifier.height(12.dp))
@@ -582,23 +585,40 @@ private fun RollingLabel(value: String, content: @Composable (String) -> Unit) {
     ) { content(it) }
 }
 
+/** One of Explore's items: its id (the same as the iOS app's), title and icon. */
+class ExploreEntry(val id: String, val label: Int, val icon: Glyph)
+
+/** Explore's items, in order. Customize Home lists the same ones. */
+fun exploreCatalog(): List<ExploreEntry> = listOfNotNull(
+    ExploreEntry("quran", R.string.quran, Glyph.QuranSolid),
+    ExploreEntry("prayerTimes", R.string.prayerTimes, Glyph.Mosque),
+    ExploreEntry("dailyPrayerLabel", R.string.dailyPrayerLabel, Glyph.MenuBookRounded),
+    ExploreEntry("qibla", R.string.qibla, Glyph.KaabaSolid),
+    ExploreEntry("homeCalendar", R.string.homeCalendar, Glyph.IslamicCalendar),
+    ExploreEntry("homeAllahsNames", R.string.homeAllahsNames, Glyph.AllahSolid),
+    // Hidden until the list is verified; switched on from Remote Config (data/Features.kt).
+    if (Features.asmaUnNabi) ExploreEntry("homeProphetsNames", R.string.homeProphetsNames, Glyph.MuhammadSolid) else null,
+    ExploreEntry("homeAyahPicture", R.string.homeAyahPicture, Glyph.PhotoOnRectangle),
+    ExploreEntry("sixteenLineQuran", R.string.sixteenLineQuran, Glyph.QuranBookSolid),
+)
+
 private class ExploreItem(val label: String, val icon: Glyph, val onClick: () -> Unit)
 
 @Composable
 private fun ExploreGrid() {
     val nav = LocalNavigator.current
-    val items = listOfNotNull(
-        ExploreItem(tr(R.string.quran), Glyph.QuranSolid) { nav.tab = 1 },
-        ExploreItem(tr(R.string.prayerTimes), Glyph.Mosque) { nav.push(Route.PrayerTimes) },
-        ExploreItem(tr(R.string.dailyPrayerLabel), Glyph.MenuBookRounded) { nav.push(Route.Namaz()) },
-        ExploreItem(tr(R.string.qibla), Glyph.KaabaSolid) { nav.tab = 2 },
-        ExploreItem(tr(R.string.homeCalendar), Glyph.IslamicCalendar) { nav.push(Route.HijriCalendar) },
-        ExploreItem(tr(R.string.homeAllahsNames), Glyph.AllahSolid) { nav.push(Route.AsmaList(nabi = false)) },
-        // Hidden until the list is verified; switched on from Remote Config (data/Features.kt).
-        if (Features.asmaUnNabi) ExploreItem(tr(R.string.homeProphetsNames), Glyph.MuhammadSolid) { nav.push(Route.AsmaList(nabi = true)) } else null,
-        ExploreItem(tr(R.string.homeAyahPicture), Glyph.PhotoOnRectangle) { nav.push(Route.AyahPicture()) },
-        ExploreItem(tr(R.string.sixteenLineQuran), Glyph.QuranBookSolid) { nav.push(Route.SixteenLine) },
-    )
+    fun open(id: String) = when (id) {
+        "quran" -> nav.tab = 1
+        "prayerTimes" -> nav.push(Route.PrayerTimes)
+        "dailyPrayerLabel" -> nav.push(Route.Namaz())
+        "qibla" -> nav.tab = 2
+        "homeCalendar" -> nav.push(Route.HijriCalendar)
+        "homeAllahsNames" -> nav.push(Route.AsmaList(nabi = false))
+        "homeProphetsNames" -> nav.push(Route.AsmaList(nabi = true))
+        "homeAyahPicture" -> nav.push(Route.AyahPicture())
+        else -> nav.push(Route.SixteenLine)
+    }
+    val items = exploreCatalog().filter { HomeLayout.shows(it.id) }.map { entry -> ExploreItem(tr(entry.label), entry.icon) { open(entry.id) } }
     BoxWithConstraints {
         val ratio = if (maxWidth < 360.dp) 1.2f else 1.18f
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

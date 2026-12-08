@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.Features
+import com.satechdev.rafeeqapp.data.HomeLayout
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.data.prayer.Reminders
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         Settings.load(this)
         Analytics.init(this)
         Features.init(this)
+        HomeLayout.init(this)
         AppFonts.init(assets)
         setContent { AppRoot() }
         // Tops up the reminders if anything changed since they were last scheduled (Flutter does this on start too).
