@@ -1,0 +1,139 @@
+import RafeeqCore
+import SwiftUI
+
+/// The app's text in its language, by the Android app's string keys (Strings/*.lproj,
+/// made by ios/scripts/strings.py). The language is the app's own setting, not the phone's.
+@MainActor
+func tr(_ key: String, _ args: CVarArg...) -> String {
+    let value = Strings.bundle(RafeeqCore.Settings.shared.language).localizedString(forKey: key, value: nil, table: nil)
+    return args.isEmpty ? value : String(format: value, arguments: args)
+}
+
+@MainActor
+enum Strings {
+    private static var bundles: [AppLanguage: Bundle] = [:]
+
+    static func bundle(_ language: AppLanguage) -> Bundle {
+        if let cached = bundles[language] { return cached }
+        let bundle = Bundle.main.path(forResource: language.code, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
+        bundles[language] = bundle
+        return bundle
+    }
+}
+
+private let urduDigits = Array("۰۱۲۳۴۵۶۷۸۹")
+
+/// Western digits as Urdu ones in Urdu.
+@MainActor
+func localDigits(_ text: String) -> String {
+    guard RafeeqCore.Settings.shared.language == .urdu else { return text }
+    return String(text.map { c in c.wholeNumberValue.flatMap { c.isASCII ? urduDigits[$0] : nil } ?? c })
+}
+
+@MainActor
+func localNumber(_ n: Int) -> String { localDigits(String(n)) }
+
+@MainActor
+func hijriMonth(_ month: Int) -> String {
+    (RafeeqCore.Settings.shared.language == .urdu ? HijriNames.urdu : HijriNames.english)[month - 1]
+}
+
+/// "DD MonthName, YYYY".
+@MainActor
+func hijriLong(_ date: HijriDate?) -> String {
+    guard let date else { return "" }
+    return "\(localNumber(date.day)) \(hijriMonth(date.month)), \(localNumber(date.year))"
+}
+
+/// A prayer time as the user likes it.
+@MainActor
+func time(_ value: LocalDateTime?) -> String {
+    let s = RafeeqCore.Settings.shared
+    return formatTime(value, s.timeFormat, rtl: s.language.rtl)
+}
+
+enum FontFamily {
+    /// GoogleSans, or Noto Nastaliq Urdu in Urdu.
+    case ui
+    case sans
+    case urdu
+    case quran
+}
+
+enum Weight {
+    case regular, medium, semibold, bold
+
+    /// GoogleSans ships one weight; heavier text is drawn bolder, as Android synthesises it.
+    var synthetic: Bool { self == .semibold || self == .bold }
+}
+
+/// Text in the app's fonts, as the Android app's Txt and style().
+struct Txt: View {
+    let text: String
+    var size: CGFloat
+    var color: Color
+    var weight: Weight = .regular
+    var family: FontFamily = .ui
+    var lines: Int? = nil
+    var align: TextAlignment = .leading
+    var tracking: CGFloat = 0
+    var tabular = false
+    /// Extra space between lines, in points.
+    var leading: CGFloat = 0
+
+    init(
+        _ text: String, _ size: CGFloat, _ color: Color, _ weight: Weight = .regular, family: FontFamily = .ui,
+        lines: Int? = nil, align: TextAlignment = .leading, tracking: CGFloat = 0, tabular: Bool = false, leading: CGFloat = 0
+    ) {
+        self.text = text
+        self.size = size
+        self.color = color
+        self.weight = weight
+        self.family = family
+        self.lines = lines
+        self.align = align
+        self.tracking = tracking
+        self.tabular = tabular
+        self.leading = leading
+    }
+
+    @Environment(\.appLanguage) private var language
+
+    private var font: Font {
+        switch family {
+        case .ui: language == .urdu ? AppFont.urdu(size) : AppFont.sans(size)
+        case .sans: AppFont.sans(size)
+        case .urdu: AppFont.urdu(size)
+        case .quran: AppFont.quran(size)
+        }
+    }
+
+    private var label: some View {
+        Text(verbatim: text)
+            .font(tabular ? font.monospacedDigit() : font)
+            .tracking(tracking)
+            .lineSpacing(leading)
+            .lineLimit(lines)
+            .multilineTextAlignment(align)
+            .foregroundStyle(color)
+    }
+
+    var body: some View {
+        if weight.synthetic {
+            label.overlay { label.offset(x: size * (weight == .bold ? 0.04 : 0.03)) }
+        } else {
+            label
+        }
+    }
+}
+
+private struct AppLanguageKey: EnvironmentKey {
+    static let defaultValue = AppLanguage.english
+}
+
+extension EnvironmentValues {
+    var appLanguage: AppLanguage {
+        get { self[AppLanguageKey.self] }
+        set { self[AppLanguageKey.self] = newValue }
+    }
+}

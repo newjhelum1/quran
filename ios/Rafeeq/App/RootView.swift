@@ -1,91 +1,67 @@
 import RafeeqCore
 import SwiftUI
 
-/// The app's first screen while the iOS port is being built: the logo, today's Hijri
-/// date and prayer times from RafeeqCore, and a check that the Quran data loads.
+/// The app: the theme and language from the settings, the tabs, and the screens pushed over them.
 struct RootView: View {
     @Environment(\.colorScheme) private var scheme
-    @State private var loaded = "Loading the Quran…"
+    @State private var nav = Navigator.shared
 
     var body: some View {
-        let palette = scheme == .dark ? Palette.dark : Palette.light
         let settings = RafeeqCore.Settings.shared
-        // No location yet (that is step 5): Karachi stands in.
-        let location = settings.location ?? UserLocation(latitude: 24.8607, longitude: 67.0011, city: "Karachi")
-        let today = LocalDate.today()
-        let day = PrayerDay.of(location, today, settings.calcMethod, settings.asrMethod, settings.highLatitude)
-        let hijri = settings.hijriCorrection.hijri(today)
-        let next = day.previousAndNext(.now()).next
+        let mode = settings.themeMode
+        let dark = mode == .system ? scheme == .dark : mode == .dark
+        let palette = dark ? Palette.dark : Palette.light
+        let language = settings.language
 
-        ScrollView {
-            VStack(spacing: 18) {
-                if let logo = UIImage(named: "logo.png") {
-                    Image(uiImage: logo).resizable().scaledToFit().frame(width: 96, height: 96)
+        NavigationStack(path: $nav.path) {
+            AppShell()
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Route.self) { route in
+                    destination(route)
+                        .toolbar(.hidden, for: .navigationBar)
+                        .background(palette.background.ignoresSafeArea())
                 }
-                Text("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")
-                    .font(AppFont.quran(28))
-                    .foregroundStyle(palette.title)
-                if let hijri {
-                    Text(verbatim: "\(hijri.day) \(HijriNames.english[hijri.month - 1]) \(hijri.year)")
-                        .font(AppFont.sans(18))
-                        .foregroundStyle(palette.accent)
-                    Text(verbatim: "\(hijri.day) \(HijriNames.urdu[hijri.month - 1]) \(hijri.year)")
-                        .font(AppFont.urdu(20))
-                        .foregroundStyle(palette.accent)
-                }
-                VStack(spacing: 8) {
-                    Text(location.city ?? "").font(AppFont.sans(15)).foregroundStyle(palette.subtitle)
-                    ForEach([Prayer.fajr, .sunrise, .dhuhr, .asr, .maghrib, .isha], id: \.self) { prayer in
-                        HStack {
-                            Text(prayerNameKey(prayer, today: today).replacingOccurrences(of: "prayer", with: ""))
-                            Spacer()
-                            Text(formatTime(day.local(day.today.time(for: prayer)!), settings.timeFormat, rtl: false))
-                        }
-                        .font(AppFont.sans(17))
-                        .foregroundStyle(prayer == next.prayer ? palette.accent : palette.title)
-                    }
-                }
-                .padding(16)
-                .background(palette.card, in: RoundedRectangle(cornerRadius: 16))
-                Text(loaded)
-                    .font(AppFont.sans(13))
-                    .foregroundStyle(palette.subtitle)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(24)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(palette.background)
+        .environment(nav)
         .environment(\.palette, palette)
-        .task { await check() }
+        .environment(\.appLanguage, language)
+        .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
+        .environment(\.locale, Locale(identifier: language.code))
+        .preferredColorScheme(mode == .system ? nil : (mode == .dark ? .dark : .light))
+        .tint(palette.accent)
+        .task(priority: .background) { await AppData.shared.warmUp() }
     }
 
-    /// Loads the bundled data and times it.
-    private func check() async {
-        let clock = ContinuousClock()
-        do {
-            var quran: QuranText?
-            var sixteen: SixteenLineQuran?
-            var names: (allah: [AsmaName], nabi: [AsmaName])?
-            var found = 0
-            let quranTime = try await clock.measure { quran = try await AppData.shared.quran() }
-            let pagesTime = try await clock.measure { sixteen = try await AppData.shared.sixteenLineQuran() }
-            names = try await AppData.shared.asma()
-            let searchTime = try await clock.measure {
-                let texts = try await AppData.shared.quranSearch()
-                found = QuranSearch.find(texts, "الرحمن الرحيم").first?.total ?? 0
-            }
-            func ms(_ d: Duration) -> Int { Int(d.components.seconds * 1000 + d.components.attoseconds / 1_000_000_000_000_000) }
-            loaded = """
-            \(quran!.ayahs.count) ayahs (\(ms(quranTime)) ms) · \(sixteen!.pageCount) mushaf pages (\(ms(pagesTime)) ms)
-            \(names!.allah.count) + \(names!.nabi.count) names · search found \(found) ayahs (\(ms(searchTime)) ms)
-            """
-        } catch {
-            loaded = "Could not load: \(error.localizedDescription)"
+    @ViewBuilder
+    private func destination(_ route: Route) -> some View {
+        switch route {
+        case .prayerTimes: PrayerTimesScreen()
+        case .hijriCalendar: ComingSoon(title: tr("homeCalendar"))
+        case .asmaList(let nabi): ComingSoon(title: tr(nabi ? "homeProphetsNames" : "homeAllahsNames"))
+        case .namaz: ComingSoon(title: tr("dailyPrayerLabel"))
+        case .ayahPicture: ComingSoon(title: tr("homeAyahPicture"))
+        case .sixteenLine: ComingSoon(title: tr("sixteenLineQuran"))
+        case .location: ComingSoon(title: tr("location"))
+        case .notificationEditor: ComingSoon(title: tr("notification"))
+        case .search: ComingSoon(title: tr("search"))
         }
     }
 }
 
-#Preview {
-    RootView().environment(Features.shared)
+/// A screen still to be ported from the Android app.
+struct ComingSoon: View {
+    let title: String
+    var tab = false
+    @Environment(Navigator.self) private var nav
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        VStack(spacing: 0) {
+            AppBar(title, onBack: tab ? { nav.tab = .home } : { nav.pop() })
+            Spacer()
+            Txt("Coming soon on iPhone", 15, p.subtitle, family: .sans)
+            Spacer()
+        }
+        .background(p.background)
+    }
 }

@@ -59,3 +59,12 @@ actor AppData {
         return loaded
     }
 }
+
+extension AppData {
+    /// Reads the Quran and builds the search texts in the background at launch, so the
+    /// first search is quick.
+    func warmUp() async {
+        _ = try? quran()
+        _ = try? await quranSearch()
+    }
+}

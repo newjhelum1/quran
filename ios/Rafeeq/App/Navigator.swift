@@ -1,0 +1,43 @@
+import SwiftUI
+import UIKit
+
+/// The screens pushed over the tabs.
+enum Route: Hashable {
+    case prayerTimes
+    case location
+    case hijriCalendar
+    case asmaList(nabi: Bool)
+    case namaz
+    case ayahPicture
+    case sixteenLine
+    case notificationEditor(String)
+    case search
+}
+
+/// The tab shown and the screens pushed over it.
+@MainActor @Observable
+final class Navigator {
+    static let shared = Navigator()
+
+    var tab = Tab.home
+    var path: [Route] = []
+
+    enum Tab: Int, CaseIterable { case home, quran, qibla, settings }
+
+    func push(_ route: Route) { path.append(route) }
+
+    func pop() { if !path.isEmpty { path.removeLast() } }
+}
+
+// The app draws its own app bars, so the system bar is hidden; this keeps the
+// edge swipe that goes back.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
+    }
+}

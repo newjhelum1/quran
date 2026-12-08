@@ -1,0 +1,448 @@
+import RafeeqCore
+import SwiftUI
+
+/// The Rafeeq tab, as the Android app's HomeScreen.
+struct HomeScreen: View {
+    @Environment(Navigator.self) private var nav
+    @Environment(Features.self) private var features
+    @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
+
+    @State private var now = LocalDateTime.now()
+    @State private var folded: CGFloat = 0
+    @State private var cache = HomeCache()
+
+    var body: some View {
+        let settings = RafeeqCore.Settings.shared
+        let date = now.date
+        let location = settings.location
+        let day = cache.day(location, date, settings)
+        let hijri = settings.hijriCorrection.hijri(date)
+        let countdown = Countdown.at(now, cache.occasions(location, date, settings, features.homeCountdown))
+        // While the sky shows, the app bar takes its night colour, easing back as the banner folds away.
+        let night = countdown == nil ? 0 : 1 - folded / countdownHeight
+
+        VStack(spacing: 0) {
+            AppBar(title: tr("appTitle"), divider: countdown == nil, background: p.background.mix(nightSkyTop, night), content: p.title.mix(nightInk, night)) {
+                LocationPill(
+                    label: location?.city ?? location?.country ?? tr("locationNotSet"),
+                    ink: p.title.mix(nightInk, night),
+                    fill: p.card.opacity(0.7).mix(.white.opacity(0.12), night)
+                ) { nav.push(.location) }
+                Spacer().frame(width: 12)
+            }
+            .animation(Motion.easeOut(Motion.fast), value: countdown == nil)
+            ScrollView {
+                VStack(spacing: 0) {
+                    if let countdown {
+                        CountdownBanner(state: countdown, second: now.second)
+                            .opacity(1 - Double(folded / countdownHeight) * 0.8)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView).minY } action: { y in
+                                folded = min(max(-y, 0), countdownHeight)
+                            }
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                    }
+                    content(day: day, hijri: hijri)
+                        .padding(.horizontal, 12)
+                        .padding(.top, 12)
+                        .padding(.bottom, tabBottomPadding)
+                        .frame(maxWidth: 760)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .scrollIndicators(.hidden)
+        }
+        .background(p.background)
+        .overlay(alignment: .bottomTrailing) {
+            SearchFab().padding(.horizontal, 16).padding(.bottom, 84)
+        }
+        .task {
+            // The clock ticks every second, on the second.
+            while !Task.isCancelled {
+                let ms = Date().timeIntervalSince1970 * 1000
+                try? await Task.sleep(for: .milliseconds(1000 - Int(ms) % 1000))
+                now = .now()
+            }
+        }
+    }
+
+    private func content(day: PrayerDay?, hijri: HijriDate?) -> some View {
+        let date = now.date
+        let prayerTimes = { nav.push(.prayerTimes) }
+        let today = day?.today
+        let local = { (millis: Int?) -> LocalDateTime? in millis.flatMap { day?.local($0) } }
+
+        return VStack(alignment: .leading, spacing: 0) {
+            TodayDates(hijri: hijriLong(hijri), date: date, language: language)
+            Spacer().frame(height: 16)
+            let pair = day?.previousAndNext(now)
+            PrayerFocusCard(
+                previousPrayer: tr(prayerNameKey(pair?.previous.prayer ?? .none, today: date)),
+                previousTime: time(pair?.previous.time),
+                nextPrayer: tr(prayerNameKey(pair?.next.prayer ?? .none, today: date)),
+                nextTime: time(pair?.next.time),
+                countdown: formatCountdown(millis: pair.map { now.millis(until: $0.next.time) }),
+                progress: day?.progress(now) ?? 0,
+                scene: PrayerScene.at(now, day),
+                action: prayerTimes
+            )
+
+            Spacer().frame(height: 24)
+            SectionTitle(tr("homeExplore"))
+            Spacer().frame(height: 12)
+            ExploreGrid()
+
+            Spacer().frame(height: 24)
+            SectionTitle(tr("homeToday"))
+            Spacer().frame(height: 12)
+            let previous = pair?.previous.prayer
+            Timeline(
+                prayers: [
+                    ("prayerFajr", today?.fajr, Prayer.fajr),
+                    ("prayerDhuhr", today?.dhuhr, .dhuhr),
+                    ("prayerAsr", today?.asr, .asr),
+                    ("prayerMaghrib", today?.maghrib, .maghrib),
+                    ("prayerIsha", today?.isha, .isha),
+                ].map { key, at, prayer in TimelineItem(label: tr(key), time: time(local(at)), active: prayer == previous) },
+                action: prayerTimes
+            )
+            Spacer().frame(height: 8)
+            HStack(spacing: 8) {
+                TimeCard(icon: .twilight, label: tr("homeSuhurEnd"), time: time(local(today?.fajr)?.plusMinutes(-1)), action: prayerTimes)
+                TimeCard(icon: .sunny, label: tr("iftar"), time: time(local(today?.maghrib)), action: prayerTimes)
+                TimeCard(icon: .nightlight, label: tr("homeTahajjud"), time: time(day?.tahajjudStart), action: prayerTimes)
+            }
+
+            Spacer().frame(height: 24)
+            SectionTitle(tr("homeForbiddenSalatTimes"))
+            Spacer().frame(height: 12)
+            VStack(spacing: 10) {
+                let sunrise = local(today?.sunrise), dhuhr = local(today?.dhuhr), maghrib = local(today?.maghrib)
+                ForbiddenCard(label: tr("prayerSunrise"), start: time(sunrise), end: time(sunrise?.plusMinutes(15)), scene: .sunrise, action: prayerTimes)
+                ForbiddenCard(label: tr("homeNoon"), start: time(dhuhr?.plusMinutes(-10)), end: time(dhuhr), scene: .noon, action: prayerTimes)
+                ForbiddenCard(label: tr("homeSunset"), start: time(maghrib?.plusMinutes(-15)), end: time(maghrib), scene: .sunset, action: prayerTimes)
+            }
+
+            Spacer().frame(height: 24)
+            SectionTitle(tr("homeShareRafeeq"))
+            Spacer().frame(height: 12)
+            SharingCard()
+        }
+    }
+}
+
+/// Today's prayer times and the countdown's dates, worked out once a day rather than every second.
+@MainActor
+private final class HomeCache {
+    private var dayKey: String?
+    private var cachedDay: PrayerDay?
+    private var occasionsKey: String?
+    private var cachedOccasions: [Countdown.Occasion] = []
+
+    private func key(_ location: UserLocation?, _ date: LocalDate, _ s: RafeeqCore.Settings) -> String {
+        "\(String(describing: location))|\(date)|\(s.calcMethod)|\(s.asrMethod)|\(s.highLatitude)"
+    }
+
+    func day(_ location: UserLocation?, _ date: LocalDate, _ s: RafeeqCore.Settings) -> PrayerDay? {
+        let k = key(location, date, s)
+        if k != dayKey {
+            dayKey = k
+            cachedDay = location.map { PrayerDay.of($0, date, s.calcMethod, s.asrMethod, s.highLatitude) }
+        }
+        return cachedDay
+    }
+
+    func occasions(_ location: UserLocation?, _ date: LocalDate, _ s: RafeeqCore.Settings, _ config: String) -> [Countdown.Occasion] {
+        let k = key(location, date, s) + "|\(s.hijriCorrection)|\(config)"
+        if k != occasionsKey {
+            occasionsKey = k
+            cachedOccasions = Countdown.occasions(today: date, correction: s.hijriCorrection, config: config) { d in
+                guard let location else { return d.atTime(18, 0) }
+                let day = PrayerDay.of(location, d, s.calcMethod, s.asrMethod, s.highLatitude)
+                return day.local(day.today.maghrib)
+            }
+        }
+        return cachedOccasions
+    }
+}
+
+private struct TodayDates: View {
+    let hijri: String
+    let date: LocalDate
+    let language: AppLanguage
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        let calendar = Calendar(identifier: .gregorian)
+        let day = calendar.date(from: DateComponents(year: date.year, month: date.month, day: date.day)) ?? Date()
+        let locale = Locale(identifier: language.code)
+        let month = day.formatted(Date.FormatStyle(locale: locale, calendar: calendar).month(.wide))
+        let weekday = day.formatted(Date.FormatStyle(locale: locale, calendar: calendar).weekday(.wide))
+        VStack(alignment: .leading, spacing: 2) {
+            Txt(hijri, 16, p.title, .semibold)
+            Txt("\(localNumber(date.day)) \(month), \(localNumber(date.year))", 14, p.subtitle)
+            Txt(weekday, 14, p.subtitle)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The photo for the time of day with the prayer just passed, the next one, a bar
+/// between them and the countdown.
+private struct PrayerFocusCard: View {
+    let previousPrayer: String
+    let previousTime: String
+    let nextPrayer: String
+    let nextTime: String
+    let countdown: String
+    let progress: Double
+    let scene: PrayerScene
+    let action: () -> Void
+
+    @Environment(\.palette) private var p
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
+        // Text follows the photo: white on dark sky or land, dark on bright.
+        let ink = scene.lightTop ? Color.white : Color(hex: 0x14292D)
+        let veil = scene.lightTop ? Color.black : Color.white
+        let countdownInk = scene.lightBottom ? Color.white : Color(hex: 0x14292D)
+        let countdownVeil = scene.lightBottom ? Color.black : Color.white
+        ZStack(alignment: .topLeading) {
+            (p.dark ? Color(hex: 0x193438) : Color(hex: 0xC8EDF7))
+            PrayerSceneArt(scene: scene)
+            LinearGradient(stops: [.init(color: veil.opacity(0.3), location: 0), .init(color: .clear, location: 0.42)], startPoint: .top, endPoint: .bottom)
+            GeometryReader { geo in
+                RadialGradient(colors: [countdownVeil.opacity(0.3), .clear], center: .bottomLeading, startRadius: 0, endRadius: geo.size.height * 1.5)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    FocusLabel(time: previousTime, prayer: previousPrayer, alignEnd: false, ink: ink)
+                    Capsule()
+                        .fill(ink.opacity(0.28))
+                        .frame(height: 6)
+                        .overlay(alignment: .leading) {
+                            GeometryReader { geo in
+                                Capsule().fill(ink).frame(width: geo.size.width * min(max(progress, 0), 1))
+                            }
+                        }
+                        .padding(.top, 7)
+                        .animation(Motion.easeOut(Motion.page), value: progress)
+                    FocusLabel(time: nextTime, prayer: nextPrayer, alignEnd: true, ink: ink)
+                        .id(nextPrayer)
+                        .transition(still ? .opacity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)))
+                        .animation(Motion.easeOut(Motion.page), value: nextPrayer)
+                }
+                Spacer(minLength: 0)
+                Txt(countdown, 28, countdownInk, .semibold, lines: 1, tracking: 1, tabular: true)
+            }
+            .padding(12)
+        }
+        .animation(.easeOut(duration: 1.6), value: scene)
+        .frame(height: 176)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .pressable(action)
+    }
+}
+
+private struct FocusLabel: View {
+    let time: String
+    let prayer: String
+    let alignEnd: Bool
+    let ink: Color
+
+    var body: some View {
+        VStack(alignment: alignEnd ? .trailing : .leading, spacing: 2) {
+            Txt(time, 16, ink, .semibold, lines: 1, tabular: true)
+            Txt(prayer, 15, ink, .medium, lines: 1)
+        }
+        .fixedSize()
+    }
+}
+
+private struct ExploreItem: Identifiable {
+    let id: String
+    let icon: Glyph
+    let action: () -> Void
+}
+
+private struct ExploreGrid: View {
+    @Environment(Navigator.self) private var nav
+    @Environment(Features.self) private var features
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        var items = [
+            ExploreItem(id: "quran", icon: .quranSolid) { nav.tab = .quran },
+            ExploreItem(id: "dailyPrayerLabel", icon: .menuBookRounded) { nav.push(.namaz) },
+            ExploreItem(id: "qibla", icon: .kaabaSolid) { nav.tab = .qibla },
+            ExploreItem(id: "homeCalendar", icon: .islamicCalendar) { nav.push(.hijriCalendar) },
+            ExploreItem(id: "homeAllahsNames", icon: .allahSolid) { nav.push(.asmaList(nabi: false)) },
+        ]
+        // Hidden until the list is verified; switched on from Remote Config.
+        if features.asmaUnNabi {
+            items.append(ExploreItem(id: "homeProphetsNames", icon: .muhammadSolid) { nav.push(.asmaList(nabi: true)) })
+        }
+        items.append(ExploreItem(id: "homeAyahPicture", icon: .photoOnRectangle) { nav.push(.ayahPicture) })
+        items.append(ExploreItem(id: "sixteenLineQuran", icon: .quranBookSolid) { nav.push(.sixteenLine) })
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
+            ForEach(items) { item in
+                ExploreCard(label: tr(item.id), icon: item.icon, action: item.action)
+                    .aspectRatio(1.18, contentMode: .fit)
+            }
+        }
+    }
+}
+
+private struct ExploreCard: View {
+    let label: String
+    let icon: Glyph
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        ZStack {
+            Txt(label, 13, p.title, .medium, lines: 2)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            Icon(icon, p.highlight, 36)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+        .padding(10)
+        .card(p.card)
+        .pressable(scale: 0.95, action)
+    }
+}
+
+private struct TimelineItem {
+    let label: String
+    let time: String
+    let active: Bool
+}
+
+/// Today's five prayers on a line; the one in its time is the big dot.
+private struct Timeline: View {
+    let prayers: [TimelineItem]
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        VStack(spacing: 12) {
+            ZStack {
+                Rectangle().fill(p.selectedCard).frame(height: 2).padding(.horizontal, 28)
+                HStack(spacing: 0) {
+                    ForEach(prayers.indices, id: \.self) { i in
+                        let active = prayers[i].active
+                        Circle()
+                            .fill(active ? p.accent : p.selectedCard)
+                            .frame(width: active ? 24 : 12, height: active ? 24 : 12)
+                            .frame(maxWidth: .infinity)
+                            .animation(Motion.easeOut(Motion.page), value: active)
+                    }
+                }
+            }
+            .frame(height: 20)
+            HStack(spacing: 0) {
+                ForEach(prayers.indices, id: \.self) { i in
+                    VStack(spacing: 4) {
+                        Txt(prayers[i].label, 12, p.subtitle, .medium, lines: 1)
+                        Txt(prayers[i].time, 12, p.title, .semibold, lines: 1, align: .center, tabular: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 18)
+        .padding(.bottom, 12)
+        .card(p.card)
+        .pressable(action)
+    }
+}
+
+private struct TimeCard: View {
+    let icon: Glyph
+    let label: String
+    let time: String
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Icon(icon, p.accent, 25)
+            Spacer().frame(height: 16)
+            Txt(label, 13, p.subtitle, lines: 1)
+            Spacer().frame(height: 3)
+            Txt(time, 15, p.title, .semibold, lines: 1, tabular: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .card(p.card)
+        .pressable(action)
+    }
+}
+
+private struct ForbiddenCard: View {
+    let label: String
+    let start: String
+    let end: String
+    let scene: SceneArt
+    let action: () -> Void
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        HStack(spacing: 12) {
+            SceneArtwork(scene: scene)
+                .frame(width: 80, height: 64)
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: 10, bottomLeadingRadius: 10))
+            VStack(alignment: .leading, spacing: 4) {
+                Txt(label, 14, p.subtitle, .medium)
+                HStack(spacing: 8) {
+                    Txt(start, 14, p.title, .semibold, lines: 1)
+                    Rectangle().fill(p.selectedCard).frame(height: 1)
+                    Txt(end, 14, p.title, .semibold, lines: 1)
+                }
+            }
+        }
+        .background(p.background, in: RoundedRectangle(cornerRadius: 10))
+        .pressable(action)
+    }
+}
+
+private struct SharingCard: View {
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        let hadith = tr("homeHadithText")
+        let source = tr("homeHadithSource")
+        let text = "\(hadith)\n\n\(source)\n\n\(tr("shareThisApp")): https://rafeeq.teamsazen.com"
+        VStack(alignment: .leading, spacing: 12) {
+            Txt(tr("homeAdFreeMessage"), 17, p.accent, .semibold, leading: 17 * 0.4)
+            Txt(hadith, 16, p.title, leading: 16 * 0.55)
+            Txt(source, 12, p.subtitle)
+            ShareLink(item: text) {
+                Txt(tr("homeShareNow"), 15, p.checkForeground, .semibold)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 40)
+                    .card(p.accent)
+            }
+            .buttonStyle(Pressable())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .card(p.card)
+    }
+}
+
+/// Search everything: the floating button above the bottom bar.
+private struct SearchFab: View {
+    @Environment(Navigator.self) private var nav
+    @Environment(\.palette) private var p
+
+    var body: some View {
+        Icon(.search, p.checkForeground, 26)
+            .frame(width: 58, height: 58)
+            .background(p.accent, in: RoundedRectangle(cornerRadius: 20))
+            .pressable(scale: 0.9) { nav.push(.search) }
+            .accessibilityLabel(tr("search"))
+    }
+}

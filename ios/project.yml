@@ -6,6 +6,7 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  developmentLanguage: en
   generateEmptyDirectories: true
 
 packages:
@@ -57,6 +58,30 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/res/font/google_sans.ttf
         buildPhase: resources
+      # The icon fonts are read for their outlines (UI/Glyph.swift), not registered.
+      - path: ../android/app/src/main/res/font/material_icons.otf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font/cupertino_icons.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font/islamic_icons.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/calligraphy_path.txt
+        buildPhase: resources
+      # The Home prayer card's photos.
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_fajr.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunrise.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_dhuhr.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_asr.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunset.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_maghrib.webp
+        buildPhase: resources
+      - path: ../android/app/src/main/res/drawable-nodpi/prayer_isha.webp
+        buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
@@ -78,6 +103,10 @@ targets:
       path: Rafeeq/Info.plist
       properties:
         CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - ur
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
