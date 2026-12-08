@@ -437,12 +437,78 @@ private struct SharingCard: View {
 private struct SearchFab: View {
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var discovered = RafeeqCore.Settings.shared.flag("appSearchDiscovered")
+    @State private var intro = false
+    @State private var characters = 0
 
     var body: some View {
-        Icon(.search, p.checkForeground, 26)
-            .frame(width: 58, height: 58)
-            .background(p.accent, in: RoundedRectangle(cornerRadius: 20))
-            .pressable(scale: 0.9) { nav.push(.search) }
-            .accessibilityLabel(tr("search"))
+        let urdu = language.rtl
+        let message = urdu ? "رفیق میں کچھ بھی تلاش کریں" : "Find anything in Rafeeq"
+        VStack(alignment: .trailing, spacing: 0) {
+            if !discovered && intro {
+                VStack(alignment: .trailing, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Txt(urdu ? "رفیق میں نیا" : "NEW IN RAFEEQ", 11, p.accent, .semibold)
+                        // Reserve the final text size so typing never moves the bubble.
+                        ZStack(alignment: .topLeading) {
+                            Txt(message, 15, .clear)
+                            Txt(String(message.prefix(characters)), 15, p.title)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .background(p.card, in: RoundedRectangle(cornerRadius: 16))
+                    .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+                    Rectangle()
+                        .fill(p.card)
+                        .frame(width: 12, height: 12)
+                        .rotationEffect(.degrees(45))
+                        .offset(y: -6)
+                        .padding(.trailing, 22)
+                    Spacer().frame(height: 2)
+                }
+                .frame(maxWidth: 280, alignment: .trailing)
+                .transition(still ? .opacity : .opacity.combined(with: .scale(scale: 0.95, anchor: .bottomTrailing)).combined(with: .offset(y: 8)))
+                .pressable(open)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(message)
+            }
+            Icon(.search, p.checkForeground, 26)
+                .frame(width: 58, height: 58)
+                .background(p.accent, in: RoundedRectangle(cornerRadius: 20))
+                .searchZoomSource()
+                .pressable(scale: 0.9, open)
+                .accessibilityLabel(tr("search"))
+        }
+        .task(id: "\(discovered)\(message)") {
+            characters = 0
+            guard !discovered else { return }
+            try? await Task.sleep(for: .seconds(1))
+            if Task.isCancelled { return }
+            if still {
+                characters = message.count
+                intro = true
+                return
+            }
+            withAnimation(Motion.easeOut(0.26)) { intro = true }
+            // Reveal whole Urdu words to keep the joined letter forms.
+            let letters = Array(message)
+            for end in 1...letters.count {
+                if !urdu || end == letters.count || letters[end] == " " {
+                    characters = end
+                    try? await Task.sleep(for: .milliseconds(urdu ? 140 : 35))
+                    if Task.isCancelled { return }
+                }
+            }
+        }
+    }
+
+    private func open() {
+        discovered = true
+        RafeeqCore.Settings.shared.setFlag("appSearchDiscovered")
+        SearchState.shared.query = ""
+        nav.push(.search)
     }
 }

@@ -5,6 +5,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var nav = Navigator.shared
+    @Namespace private var zoom
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared
@@ -33,6 +34,7 @@ struct RootView: View {
         }
         .overlay { ToastHost() }
         .environment(nav)
+        .environment(\.zoomSpace, zoom)
         .environment(\.palette, palette)
         .environment(\.appLanguage, language)
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
@@ -58,7 +60,7 @@ struct RootView: View {
         case .countryPicker: CountryPickerScreen()
         case .cityPicker: CityPickerScreen()
         case .notificationEditor: ComingSoon(title: tr("notification"))
-        case .search: AppSearchScreen()
+        case .search: AppSearchScreen().searchZoomDestination()
         case .calculationMethod: CalculationMethodScreen()
         case .notificationSettings: ComingSoon(title: tr("notification"))
         case .quranSettings: ComingSoon(title: tr("quranViewSettings"))

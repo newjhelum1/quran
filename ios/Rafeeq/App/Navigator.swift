@@ -59,3 +59,40 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
         viewControllers.count > 1
     }
 }
+
+// Search grows out of Home's search button: a zoom transition on iOS 18 and later.
+
+extension EnvironmentValues {
+    @Entry var zoomSpace: Namespace.ID?
+}
+
+private let searchZoomID = "search"
+
+private struct SearchZoomSource: ViewModifier {
+    @Environment(\.zoomSpace) private var space
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *), let space {
+            content.matchedTransitionSource(id: searchZoomID, in: space) { $0.clipShape(RoundedRectangle(cornerRadius: 20)) }
+        } else {
+            content
+        }
+    }
+}
+
+private struct SearchZoomDestination: ViewModifier {
+    @Environment(\.zoomSpace) private var space
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18, *), let space {
+            content.navigationTransition(.zoom(sourceID: searchZoomID, in: space))
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    func searchZoomSource() -> some View { modifier(SearchZoomSource()) }
+    func searchZoomDestination() -> some View { modifier(SearchZoomDestination()) }
+}
