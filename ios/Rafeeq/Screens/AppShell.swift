@@ -11,7 +11,7 @@ struct AppShell: View {
                 switch nav.tab {
                 case .home: HomeScreen()
                 case .quran: QuranHomeScreen()
-                case .qibla: ComingSoon(title: tr("qibla"), tab: true)
+                case .qibla: QiblaScreen()
                 case .settings: SettingsScreen()
                 }
             }
