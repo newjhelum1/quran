@@ -53,7 +53,7 @@ import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
 
-private const val SEEN = "firstNoteSeen.v1"
+internal const val FIRST_NOTE_SEEN = "firstNoteSeen.v1"
 
 /**
  * The one-time note from the Urdu Audio Quran app: the content was prepared
@@ -63,7 +63,7 @@ private const val SEEN = "firstNoteSeen.v1"
  */
 @Composable
 fun FirstLaunchNote(onHome: Boolean) {
-    var seen by remember { mutableStateOf(Settings.flag(SEEN)) }
+    var seen by remember { mutableStateOf(Settings.flag(FIRST_NOTE_SEEN)) }
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(onHome, seen) {
         if (onHome && !seen) {
@@ -72,7 +72,7 @@ fun FirstLaunchNote(onHome: Boolean) {
         }
     }
     fun close() {
-        Settings.setFlag(SEEN)
+        Settings.setFlag(FIRST_NOTE_SEEN)
         seen = true
         visible = false
     }
@@ -123,7 +123,7 @@ private fun NoteContent(onBegin: () -> Unit) {
 }
 
 @Composable
-private fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: () -> Unit) {
+internal fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: () -> Unit) {
     val p = palette
     val fg = if (filled) p.checkForeground else p.accent
     Row(

@@ -68,4 +68,14 @@
     <string name="homeForbiddenSubtitle">طلوع، زوال اور غروب</string>
     <string name="homeShareSubtitle">رفیق دوسروں سے شیئر کرنے کا کارڈ</string>
     <string name="homeExploreMin">دریافت میں کم از کم 3 رکھیں</string>
+    <string name="calendarUpcoming">آنے والے دن</string>
+    <string name="islamicNewYear">اسلامی نیا سال</string>
+    <string name="ashura">عاشورہ</string>
+    <string name="ramadanBegins">آغازِ رمضان</string>
+    <string name="calendarTomorrow">کل</string>
+    <string name="calendarInDays">%1$s دن میں</string>
+    <string name="countdownTipTitle">بڑی الٹی گنتی یا پتلی پٹی؟</string>
+    <string name="countdownTipBody">ہوم پر رمضان اور عید کی الٹی گنتی بڑی دکھ سکتی ہے، یا عنوان کے نیچے پتلی پٹی بن کر۔ ایک چن لیں۔ اسے اور ہوم کی باقی چیزیں \"ہوم اپنی مرضی کا\" میں بدل سکتے ہیں۔</string>
+    <string name="countdownTipBig">بڑی</string>
+    <string name="countdownTipSlim">پتلی پٹی</string>
 </resources>

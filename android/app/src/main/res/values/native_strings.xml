@@ -69,4 +69,14 @@
     <string name="homeForbiddenSubtitle">Sunrise, noon and sunset</string>
     <string name="homeShareSubtitle">A card to share Rafeeq with others</string>
     <string name="homeExploreMin">Keep at least 3 in Explore</string>
+    <string name="calendarUpcoming">Upcoming</string>
+    <string name="islamicNewYear">Islamic New Year</string>
+    <string name="ashura">Ashura</string>
+    <string name="ramadanBegins">Ramadan begins</string>
+    <string name="calendarTomorrow">Tomorrow</string>
+    <string name="calendarInDays">In %1$s days</string>
+    <string name="countdownTipTitle">Big countdown or a slim bar?</string>
+    <string name="countdownTipBody">Home can show the Ramadan and Eid countdown big, or as a slim bar under the title. Pick one. You can change it, and the rest of Home, in Customize Home.</string>
+    <string name="countdownTipBig">Big</string>
+    <string name="countdownTipSlim">Slim bar</string>
 </resources>

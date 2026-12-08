@@ -39,6 +39,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -98,12 +100,15 @@ fun HijriCalendarScreen() {
     fun gregorian(m: HijriMonth, day: Int): LocalDate = HijriDate.toGregorian(m.year, m.month, day).minusDays(correction.days)
     val rtl = Settings.language.rtl
     val swipe = with(LocalDensity.current) { 64.dp.toPx() }
+    val scroll = rememberScrollState()
+    val scope = rememberCoroutineScope()
+    val upcoming = remember(today, correction) { upcomingDays(today, LocalDate.now()) { m, d -> gregorian(m, d) } }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
         AppBar(tr(R.string.hijriCalendarTitle), onBack = nav::pop)
         Column(
             Modifier.fillMaxSize().widthIn(max = 620.dp).align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scroll)
                 .padding(start = 12.dp, top = 12.dp, end = 12.dp)
                 .navigationBarsPadding(),
         ) {
@@ -157,8 +162,88 @@ fun HijriCalendarScreen() {
                     )
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            if (upcoming.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                SectionTitle(tr(R.string.calendarUpcoming))
+                Spacer(Modifier.height(12.dp))
+                // Tapping one turns the calendar to its month and picks its day.
+                UpcomingGrid(upcoming) { day ->
+                    shown = day.month
+                    selected = Triple(day.month.year, day.month.month, day.day)
+                    scope.launch { scroll.animateScrollTo(0) }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** The main days of the Islamic year, by Hijri month and day. */
+private enum class IslamicDay(val month: Int, val day: Int, val title: Int, val icon: Glyph) {
+    NewYear(1, 1, R.string.islamicNewYear, Glyph.IslamicCalendar),
+    Ashura(1, 10, R.string.ashura, Glyph.Calendar),
+    Ramadan(9, 1, R.string.ramadanBegins, Glyph.Nightlight),
+    EidUlFitr(10, 1, R.string.eidUlFitr, Glyph.Mosque),
+    Arafah(12, 9, R.string.dayOfArafah, Glyph.KaabaSolid),
+    EidUlAdha(12, 10, R.string.eidUlAdha, Glyph.Mosque),
+}
+
+/** One of them in a given year, with the Gregorian day it falls on. */
+private class UpcomingDay(val kind: IslamicDay, val month: HijriMonth, val day: Int, val date: LocalDate, val daysLeft: Long)
+
+/** The next main days from today, soonest first: this Hijri year's still to come, then next year's. */
+private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMonth, Int) -> LocalDate): List<UpcomingDay> =
+    listOf(today.year, today.year + 1).flatMap { year ->
+        IslamicDay.entries.mapNotNull { kind ->
+            val month = HijriMonth(year, kind.month)
+            val date = runCatching { gregorian(month, kind.day) }.getOrNull() ?: return@mapNotNull null
+            val left = java.time.temporal.ChronoUnit.DAYS.between(now, date)
+            if (left < 0) null else UpcomingDay(kind, month, kind.day, date, left)
+        }
+    }.sortedBy { it.date }.take(6)
+
+@Composable
+private fun UpcomingGrid(days: List<UpcomingDay>, onOpen: (UpcomingDay) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        days.chunked(2).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { day -> Box(Modifier.weight(1f)) { UpcomingTile(day, first = day === days.first()) { onOpen(day) } } }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** A coming day: its name, Hijri and Gregorian dates and how soon. The soonest is filled in the accent. */
+@Composable
+private fun UpcomingTile(day: UpcomingDay, first: Boolean, onClick: () -> Unit) {
+    val p = palette
+    val language = Settings.language
+    val ink = if (first) p.background else p.title
+    val sub = if (first) p.background.copy(alpha = .82f) else p.subtitle
+    val gregorian = day.date.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.forLanguageTag(language.code)))
+    val soon = when (day.daysLeft) {
+        0L -> tr(R.string.homeToday)
+        1L -> tr(R.string.calendarTomorrow)
+        else -> tr(R.string.calendarInDays, localNumber(day.daysLeft.toInt()))
+    }
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (first) p.accent else p.card)
+            .pressable(onClick, scale = .96f).padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(day.kind.icon, if (first) p.background else p.accent, 22.dp)
+            Spacer(Modifier.weight(1f))
+            Box(Modifier.clip(RoundedCornerShape(50)).background(if (first) p.background.copy(alpha = .18f) else p.accent.copy(alpha = .1f)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+                Txt(soon, style(11.sp, if (first) p.background else p.accent, FontWeight.SemiBold), maxLines = 1)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Txt(tr(day.kind.title), style(15.sp, ink, FontWeight.Bold), maxLines = 1)
+        Spacer(Modifier.height(4.dp))
+        Txt("${localNumber(day.day)} ${hijriMonth(day.month.month)} ${localNumber(day.month.year)}", style(13.sp, sub, FontWeight.Medium), maxLines = 1)
+        Spacer(Modifier.height(2.dp))
+        Txt(gregorian, style(12.sp, sub), maxLines = 1)
     }
 }
 

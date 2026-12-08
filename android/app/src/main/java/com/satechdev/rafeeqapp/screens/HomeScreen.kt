@@ -146,6 +146,8 @@ fun HomeScreen() {
     val upcoming = rememberCountdown(now)
     // The big banner, unless the person chose the slim bar under the title instead.
     val countdown = if (HomeLayout.bigCountdown) upcoming else null
+    // Once: the big countdown can shrink to the slim bar (Settings › Customize Home).
+    CountdownTip(showing = countdown != null && nav.stack.last() == Route.Shell && nav.tab == 0)
     val sky = CountdownColors.of(p.dark)
 
     // The banner folds away as the list scrolls up, and opens again at the top.
