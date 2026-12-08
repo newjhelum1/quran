@@ -79,4 +79,6 @@
     <string name="countdownTipBody">Home can show the Ramadan and Eid countdown big, or as a slim bar under the title. Pick one. You can change it, and the rest of Home, in Customize Home.</string>
     <string name="countdownTipBig">Big</string>
     <string name="countdownTipSlim">Slim bar</string>
+    <string name="rabiulAwwal12">12 Rabi ul Awwal</string>
+    <string name="shabeBarat">Shab-e-Barat</string>
 </resources>

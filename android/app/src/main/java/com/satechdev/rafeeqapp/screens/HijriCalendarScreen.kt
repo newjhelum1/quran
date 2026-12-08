@@ -182,6 +182,9 @@ fun HijriCalendarScreen() {
 private enum class IslamicDay(val month: Int, val day: Int, val title: Int, val icon: Glyph) {
     NewYear(1, 1, R.string.islamicNewYear, Glyph.IslamicCalendar),
     Ashura(1, 10, R.string.ashura, Glyph.Calendar),
+    RabiulAwwal(3, 12, R.string.rabiulAwwal12, Glyph.MuhammadSolid),
+    // The night falls on the evening of 14 Sha'ban, as Pakistan's calendars mark it.
+    ShabeBarat(8, 14, R.string.shabeBarat, Glyph.Nightlight),
     Ramadan(9, 1, R.string.ramadanBegins, Glyph.Nightlight),
     EidUlFitr(10, 1, R.string.eidUlFitr, Glyph.Mosque),
     Arafah(12, 9, R.string.dayOfArafah, Glyph.KaabaSolid),
@@ -191,7 +194,7 @@ private enum class IslamicDay(val month: Int, val day: Int, val title: Int, val 
 /** One of them in a given year, with the Gregorian day it falls on. */
 private class UpcomingDay(val kind: IslamicDay, val month: HijriMonth, val day: Int, val date: LocalDate, val daysLeft: Long)
 
-/** The next main days from today, soonest first: this Hijri year's still to come, then next year's. */
+/** The main days of the coming year, soonest first: this Hijri year's still to come, then next year's. */
 private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMonth, Int) -> LocalDate): List<UpcomingDay> =
     listOf(today.year, today.year + 1).flatMap { year ->
         IslamicDay.entries.mapNotNull { kind ->
@@ -200,7 +203,7 @@ private fun upcomingDays(today: HijriDate, now: LocalDate, gregorian: (HijriMont
             val left = java.time.temporal.ChronoUnit.DAYS.between(now, date)
             if (left < 0) null else UpcomingDay(kind, month, kind.day, date, left)
         }
-    }.sortedBy { it.date }.take(6)
+    }.sortedBy { it.date }.take(IslamicDay.entries.size)
 
 @Composable
 private fun UpcomingGrid(days: List<UpcomingDay>, onOpen: (UpcomingDay) -> Unit) {

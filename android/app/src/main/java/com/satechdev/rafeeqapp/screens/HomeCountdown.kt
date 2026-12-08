@@ -1,5 +1,8 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.Analytics
+import com.satechdev.rafeeqapp.ui.pressable
+import com.satechdev.rafeeqapp.LocalNavigator
 import androidx.compose.runtime.key
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -286,7 +289,9 @@ fun CountdownStrip() {
     AnimatedVisibility(state != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         val shown = remember { mutableStateOf(state) }
         if (state != null) shown.value = state
-        shown.value?.let { CountdownStripBar(it) }
+        val nav = LocalNavigator.current
+        // A tap opens the countdown's sheet: big or slim, and Customize Home.
+        shown.value?.let { CountdownStripBar(it, Modifier.pressable({ Analytics.event("countdown_sheet_opened"); showCountdownSheet(nav) })) }
     }
 }
 

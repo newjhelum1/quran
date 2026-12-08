@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.HomeLayout
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Rect
@@ -218,7 +219,8 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
             val shown = remember { mutableStateOf(countdown) }
             if (countdown != null) shown.value = countdown
             shown.value?.let { state ->
-                Box {
+                // A tap opens the countdown's sheet: big or slim, and Customize Home.
+                Box(Modifier.pressable(if (preview) null else ({ Analytics.event("countdown_sheet_opened"); showCountdownSheet(nav) }))) {
                     CountdownBanner(
                         state,
                         now.second,

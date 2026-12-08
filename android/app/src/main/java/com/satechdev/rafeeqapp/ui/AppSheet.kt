@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.ui
 
+import androidx.compose.animation.core.animate
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -87,14 +88,20 @@ fun AppSheet(
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(visible) {
-        if (visible) drag.snapTo(0f)
-        progress.animateTo(
-            if (visible) 1f else 0f,
-            tween(if (visible) 340 else 260, easing = if (visible) AppMotion.easeOut else easeInCubic),
-        ) {
-            SheetBlur.amount = AppMotion.easeOut.transform((value / .4f).coerceIn(0f, 1f))
+        if (visible) {
+            drag.snapTo(0f)
+            // In, the blur leads the sheet.
+            progress.animateTo(1f, tween(340, easing = AppMotion.easeOut)) {
+                SheetBlur.amount = AppMotion.easeOut.transform((value / .4f).coerceIn(0f, 1f))
+            }
+        } else {
+            // Out, the blur clears as soon as the sheet starts to go, and is gone with it.
+            launch {
+                animate(SheetBlur.amount, 0f, animationSpec = tween(220, easing = AppMotion.easeOut)) { v, _ -> SheetBlur.amount = v }
+            }
+            progress.animateTo(0f, tween(260, easing = easeInCubic))
+            SheetBlur.amount = 0f
         }
-        if (!visible) SheetBlur.amount = 0f
     }
     if (!visible && progress.value == 0f) return
 

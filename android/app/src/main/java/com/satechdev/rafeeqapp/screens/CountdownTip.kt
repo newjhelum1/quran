@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.Navigator
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Constraints
@@ -71,14 +72,17 @@ fun CountdownTip(showing: Boolean) {
         if (Sheets.content != null) return@LaunchedEffect
         Settings.setFlag(TIP_SEEN)
         Analytics.event("countdown_tip_shown")
-        Sheets.show {
-            CountdownTipContent(onCustomize = {
-                Analytics.event("countdown_tip_customize")
-                Sheets.close()
-                nav.push(Route.CustomizeHome)
-            })
-        }
+        showCountdownSheet(nav)
     }
+}
+
+/** The countdown's sheet: big or slim, both pictured, and the way to Customize Home. Opens once by itself, and on a tap on the countdown. */
+fun showCountdownSheet(nav: Navigator) = Sheets.show {
+    CountdownTipContent(onCustomize = {
+        Analytics.event("countdown_tip_customize")
+        Sheets.close()
+        nav.push(Route.CustomizeHome)
+    })
 }
 
 @Composable
