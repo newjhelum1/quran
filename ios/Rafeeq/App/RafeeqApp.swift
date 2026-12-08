@@ -10,6 +10,8 @@ struct RafeeqApp: App {
         }
         Features.shared.start()
         Reminders.shared.start()
+        // Lists stop where their content ends, with no rubber-band bounce past it.
+        UIScrollView.appearance().bounces = false
     }
 
     @Environment(\.scenePhase) private var phase
