@@ -44,6 +44,7 @@ import com.satechdev.rafeeqapp.StatusBar
 import com.satechdev.rafeeqapp.data.Settings
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
+import com.satechdev.rafeeqapp.ui.CalligraphyMark
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
@@ -72,15 +73,6 @@ import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.sin
 
-/** The launch colour, the same green as the system splash and the icon. */
-private val green = Color(0xFF033736)
-private val cream = Color(0xFFF5E5C8)
-
-/**
- * Ramadan 2027: the splash wears the Ramadan icon's night sky, lantern, crescent and
- * ribbon. Set to false after Eid ul-Fitr, together with the icon in AndroidManifest.xml.
- */
-private const val RAMADAN = true
 
 /** The calligraphy's width over its height (splash_calligraphy.webp). */
 private const val LOGO_RATIO = 401f / 311f
@@ -97,7 +89,9 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
     val still = reducedMotion()
     val enter = remember { Animatable(if (still) 1f else 0f) }
     // The sky fades in over the system splash's plain green, so there is no seam.
-    val sky = remember { Animatable(if (still || !RAMADAN) 1f else 0f) }
+    val sky = remember { Animatable(if (still) 1f else 0f) }
+    // Light or dark with the app's theme; the system splash before it is the sky's middle.
+    val colors = SkyColors.of(palette.dark)
     val leave = remember { Animatable(0f) }
     val barColor = if (StatusBar.night) NightSkyTop else palette.background
     LaunchedEffect(Unit) {
@@ -131,13 +125,11 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
                 .height(height)
                 .graphicsLayer { alpha = panelAlpha }
                 .clip(RoundedCornerShape(bottomStart = corner, bottomEnd = corner))
-                .background(if (fold) lerp(green, barColor, (e * 1.4f).coerceAtMost(1f)) else green),
+                .background(if (fold) lerp(colors.middle, barColor, (e * 1.4f).coerceAtMost(1f)) else colors.middle),
         ) {
-            if (RAMADAN) {
-                // Behind the calligraphy; it hands over to the bar's colour as the panel folds.
-                val skyAlpha = sky.value * (if (fold) (1f - e * 1.4f).coerceIn(0f, 1f) else 1f)
-                RamadanSky(screenHeight, statusTop, still, Modifier.graphicsLayer { alpha = skyAlpha })
-            }
+            // Behind the calligraphy; it hands over to the bar's colour as the panel folds.
+            val skyAlpha = sky.value * (if (fold) (1f - e * 1.4f).coerceIn(0f, 1f) else 1f)
+            EventSky(Modifier.height(screenHeight).graphicsLayer { alpha = skyAlpha }, top = statusTop)
         }
 
         // The calligraphy: from the middle of the screen to the bar's title.
@@ -151,10 +143,10 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
         val endY = statusTop + 28.dp - logoHeight / 2
         val logoScale = if (fold) 1f + (endHeight / logoHeight - 1f) * e else 1f + .08f * e
         val logoAlpha = if (fold) (1f - (e - .7f) / .25f).coerceIn(0f, 1f) else 1f - e
-        val logoColorShift = if (fold && !StatusBar.night) e else 0f
-        Image(
-            painterResource(R.drawable.splash_calligraphy),
-            null,
+        // Over the night bar the calligraphy stays cream; over Home's bar it takes the title colour.
+        val logoColor = if (fold && !StatusBar.night) lerp(colors.ink, palette.title, e) else if (fold && StatusBar.night) lerp(colors.ink, Color(0xFFF5E5C8), e) else colors.ink
+        CalligraphyMark(
+            logoColor,
             Modifier
                 .offset(x = if (fold) lerp(startX, endX, e) else startX, y = if (fold) lerp(startY, endY, e) else startY)
                 .width(logoWidth)
@@ -165,7 +157,6 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
                     scaleY = s
                     alpha = logoAlpha * enter.value.coerceIn(0f, 1f)
                 },
-            colorFilter = if (logoColorShift > 0f) androidx.compose.ui.graphics.ColorFilter.tint(lerp(cream, palette.title, logoColorShift)) else null,
         )
 
         // The words go first, so only the calligraphy travels.
@@ -177,18 +168,18 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
                 .graphicsLayer { alpha = wordsAlpha },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            if (RAMADAN) {
-                Rise(enter.value, 0) { Ribbon(tr(R.string.ramadanBadge)) }
+            if (Ramadan.ON) {
+                Rise(enter.value, 0) { RamadanRibbon(tr(R.string.ramadanBadge)) }
                 Spacer(Modifier.height(20.dp))
             }
             Rise(enter.value, 0) {
-                Txt(tr(R.string.splashTagline), style(17.sp, cream, FontWeight.Medium, align = TextAlign.Center), Modifier.fillMaxWidth().padding(horizontal = 24.dp))
+                Txt(tr(R.string.splashTagline), style(17.sp, colors.ink, FontWeight.Medium, align = TextAlign.Center), Modifier.fillMaxWidth().padding(horizontal = 24.dp))
             }
             Spacer(Modifier.height(8.dp))
             Rise(enter.value, 1) {
                 Txt(
                     tr(R.string.splashVersion, BuildConfig.VERSION_NAME),
-                    style(12.sp, cream.copy(alpha = .55f), family = AppFonts.sans, align = TextAlign.Center),
+                    style(12.sp, colors.inkSoft, family = AppFonts.sans, align = TextAlign.Center),
                     Modifier.fillMaxWidth(),
                 )
             }
@@ -197,7 +188,7 @@ fun Splash(toHome: Boolean, onDone: () -> Unit) {
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 28.dp).graphicsLayer { alpha = wordsAlpha },
         ) {
             Rise(enter.value, 2) {
-                Txt(tr(R.string.poweredBySazen), style(12.sp, cream.copy(alpha = .6f), FontWeight.Medium, family = AppFonts.sans).copy(letterSpacing = 1.sp))
+                Txt(tr(R.string.poweredBySazen), style(12.sp, colors.inkSoft, FontWeight.Medium, family = AppFonts.sans).copy(letterSpacing = 1.sp))
             }
         }
     }
@@ -210,93 +201,3 @@ private fun Rise(enter: Float, order: Int, content: @Composable () -> Unit) {
     Box(Modifier.graphicsLayer { alpha = t; translationY = 14.dp.toPx() * (1 - t) }) { content() }
 }
 
-private val skyTop = Color(0xFF1D2C55)
-private val skyMid = Color(0xFF122247)
-private val moonGold = Color(0xFFF2D98F)
-private val ribbonGold = Color(0xFFD7B867)
-private val ribbonTail = Color(0xFF9C7B35)
-private val ribbonFold = Color(0xFF6E5524)
-private val ribbonInk = Color(0xFF03312F)
-
-private class SplashStar(val x: Float, val y: Float, val size: Float, val phase: Float)
-
-/** The Ramadan icon's night: a sky over the green, twinkling stars, a crescent and a swaying lantern. */
-@Composable
-private fun RamadanSky(height: Dp, statusTop: Dp, still: Boolean, modifier: Modifier) {
-    val rtl = Settings.language.rtl
-    val motion = rememberInfiniteTransition(label = "ramadan")
-    val time by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing)), label = "time")
-    val swing by motion.animateFloat(-5f, 5f, infiniteRepeatable(tween(2_200, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "swing")
-    val flicker by motion.animateFloat(.75f, 1f, infiniteRepeatable(tween(1_100, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "flicker")
-    val stars = remember {
-        val r = Random(1448)
-        List(46) { SplashStar(r.nextFloat(), r.nextFloat() * .62f, if (r.nextFloat() < .25f) 1.6f else 1f, r.nextFloat()) }
-    }
-    Box(modifier.fillMaxWidth().height(height)) {
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(Brush.verticalGradient(0f to skyTop, .45f to skyMid, 1f to green))
-            val t = if (still) .25f else time
-            stars.forEach { s ->
-                val tw = .5f + .5f * sin((t * 3 + s.phase) * 2 * PI).toFloat()
-                drawCircle(moonGold.copy(alpha = .15f + .55f * tw), s.size.dp.toPx() * (.8f + .5f * tw), Offset(s.x * size.width, s.y * size.height))
-            }
-            val r = 26.dp.toPx()
-            val c = Offset(if (rtl) 64.dp.toPx() else size.width - 64.dp.toPx(), statusTop.toPx() + 84.dp.toPx())
-            drawCircle(Brush.radialGradient(listOf(moonGold.copy(alpha = .3f), Color.Transparent), c, r * 2.6f), r * 2.6f, c)
-            val crescent = Path().apply {
-                op(
-                    Path().apply { addOval(Rect(c, r)) },
-                    Path().apply { addOval(Rect(c + Offset(r * .42f, -r * .3f), r * .88f)) },
-                    PathOperation.Difference,
-                )
-            }
-            drawPath(crescent, moonGold)
-            // The lantern's string, from the top of the screen down to where it swings.
-            val x = (28.dp + 24.dp).toPx().let { if (rtl) size.width - it else it }
-            drawLine(Color(0xFFC9A75A), Offset(x, 0f), Offset(x, statusTop.toPx()), 1.6.dp.toPx())
-        }
-        Lantern(
-            Modifier
-                .align(if (rtl) Alignment.TopEnd else Alignment.TopStart)
-                .padding(horizontal = 28.dp)
-                .offset(y = statusTop)
-                .size(48.dp, 132.dp)
-                .graphicsLayer {
-                    rotationZ = if (still) 0f else swing
-                    transformOrigin = TransformOrigin(.5f, 0f)
-                },
-            glow = if (still) 1f else flicker,
-        )
-    }
-}
-
-/** The Ramadan icon's ribbon: a gold band with folded tails behind it. */
-@Composable
-private fun Ribbon(text: String) {
-    Box(
-        Modifier
-            .padding(horizontal = 28.dp, vertical = 6.dp)
-            .drawBehind {
-                val h = size.height
-                val w = size.width
-                val drop = h * .24f
-                val out = h * .5f
-                val inset = h * .27f
-                val notch = h * .27f
-                fun tail(left: Boolean) = Path().apply {
-                    val x0 = if (left) -out else w + out
-                    val x1 = if (left) inset else w - inset
-                    val n = if (left) notch else -notch
-                    moveTo(x0, drop); lineTo(x1, drop); lineTo(x1, h + drop); lineTo(x0, h + drop); lineTo(x0 + n, drop + h / 2); close()
-                }
-                drawPath(tail(true), ribbonTail)
-                drawPath(tail(false), ribbonTail)
-                drawPath(Path().apply { moveTo(0f, h); lineTo(inset, h + drop); lineTo(inset, h); close() }, ribbonFold)
-                drawPath(Path().apply { moveTo(w, h); lineTo(w - inset, h + drop); lineTo(w - inset, h); close() }, ribbonFold)
-                drawRect(ribbonGold)
-            }
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-    ) {
-        Txt(text, style(16.sp, ribbonInk, FontWeight.Bold).copy(letterSpacing = 1.4.sp), maxLines = 1)
-    }
-}

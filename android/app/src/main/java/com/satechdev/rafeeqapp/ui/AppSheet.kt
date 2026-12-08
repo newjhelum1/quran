@@ -73,7 +73,14 @@ private val easeInCubic = CubicBezierEasing(.32f, 0f, .67f, 0f)
  * sheet's own buttons can.
  */
 @Composable
-fun AppSheet(visible: Boolean, onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun AppSheet(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    dismissible: Boolean = true,
+    /** The content runs to the sheet's edges and keeps its own padding. */
+    bleed: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val p = palette
     val still = reducedMotion()
     val progress = remember { Animatable(0f) }
@@ -136,14 +143,17 @@ fun AppSheet(visible: Boolean, onDismiss: () -> Unit, dismissible: Boolean = tru
                 .clickable(remember { MutableInteractionSource() }, indication = null) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(10.dp))
-            if (dismissible) {
-                Box(Modifier.width(36.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(p.subtitle.copy(alpha = .35f)))
-            } else {
-                Spacer(Modifier.size(5.dp))
+            if (!bleed) {
+                Spacer(Modifier.height(10.dp))
+                if (dismissible) {
+                    Box(Modifier.width(36.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(p.subtitle.copy(alpha = .35f)))
+                } else {
+                    Spacer(Modifier.size(5.dp))
+                }
             }
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .then(if (bleed) Modifier.padding(bottom = 20.dp) else Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
             )

@@ -86,7 +86,7 @@ fun FirstLaunchNote(onHome: Boolean) {
         seen = true
         visible = false
     }
-    AppSheet(visible, onDismiss = ::close, dismissible = false) {
+    AppSheet(visible, onDismiss = ::close, dismissible = false, bleed = true) {
         NoteContent(
             onBegin = { Analytics.event("first_note_begin"); close() },
             onReport = { Analytics.event("first_note_report_mistake"); close(); context.reportMistake() },
@@ -98,8 +98,10 @@ fun FirstLaunchNote(onHome: Boolean) {
 private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
     val p = palette
     val urdu = Settings.language.rtl
-    Logo()
-    Spacer(Modifier.height(18.dp))
+    // The sky runs to the sheet's edges and fades into it at the bottom.
+    Emblem(200.dp, card = true)
+    Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Spacer(Modifier.height(2.dp))
     Reveal(160) {
         Txt(tr(R.string.firstNoteTitle), style(22.sp, p.title, FontWeight.Bold, lineHeight = if (urdu) 1.6f else 1.25f, align = TextAlign.Center), Modifier.fillMaxWidth())
     }
@@ -132,40 +134,6 @@ private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
     Reveal(400) { Pill(tr(R.string.firstNoteBegin), filled = true, onClick = onBegin) }
     Spacer(Modifier.height(10.dp))
     Reveal(460) { Pill(tr(R.string.reportMistake), filled = false, icon = Glyph.Mail, onClick = onReport) }
-}
-
-/** The app's logo, springing in with a soft ring behind it. */
-@Composable
-private fun Logo() {
-    val p = palette
-    val still = reducedMotion()
-    val t = remember { Animatable(if (still) 1f else 0f) }
-    val ring = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        delay(120)
-        t.animateTo(1f, spring(dampingRatio = .55f, stiffness = Spring.StiffnessLow))
-    }
-    LaunchedEffect(Unit) {
-        delay(260)
-        ring.animateTo(1f, tween(900, easing = com.satechdev.rafeeqapp.ui.AppMotion.easeOut))
-    }
-    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(112.dp).graphicsLayer {
-                val s = .7f + .3f * ring.value
-                scaleX = s; scaleY = s
-                alpha = ring.value
-            }.clip(CircleShape).background(p.accent.copy(alpha = .1f)),
-        )
-        Image(
-            painterResource(R.drawable.logo), null,
-            Modifier.size(84.dp).graphicsLayer {
-                val s = .6f + .4f * t.value
-                scaleX = s; scaleY = s
-                alpha = t.value.coerceIn(0f, 1f)
-            }.clip(CircleShape),
-            contentScale = ContentScale.Crop,
-        )
     }
 }
 

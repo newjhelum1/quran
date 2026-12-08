@@ -25,4 +25,6 @@
     <string name="liveUnmute">Unmute Azan</string>
     <string name="liveMutedToday">Azan muted today</string>
     <string name="liveMutedTomorrow">Azan muted tomorrow</string>
+    <!-- The welcome page's title after "Rafeeq - ". -->
+    <string name="onboardingTagline">Quran, Qiblah &amp; Accurate Prayer Times</string>
 </resources>

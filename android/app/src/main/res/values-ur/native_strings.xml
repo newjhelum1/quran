@@ -24,4 +24,6 @@
     <string name="liveUnmute">اذان دوبارہ آن کریں</string>
     <string name="liveMutedToday">آج اذان بند</string>
     <string name="liveMutedTomorrow">کل اذان بند</string>
+    <!-- The welcome page's title after "Rafeeq - ". -->
+    <string name="onboardingTagline">قرآن، قبلہ اور نماز کے درست اوقات</string>
 </resources>
