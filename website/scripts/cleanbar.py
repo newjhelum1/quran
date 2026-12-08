@@ -13,7 +13,8 @@ with the app's top colour (or painted in from the photo) and the gesture handle 
 
 usage: uv run --with numpy --with pillow --with opencv-python-headless \
          python scripts/cleanbar.py [--bare] shots/device/x.png shots/ready/x.png
-(1080x2400 capture from an S21; never run it on its own output)"""
+(1080x2400 capture from an S21, or with --bare a 1440x3040 one from a Pixel 4 XL in demo mode;
+never run it on its own output)"""
 import sys
 from pathlib import Path
 import cv2
@@ -76,9 +77,17 @@ def luma(rgb):
     return 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
 
 
-def erase_handle(a):
+# Where each phone draws its status bar icons (y0, y1, x0, x1) and its gesture handle
+# (x0, y0, x1, y1), by capture size. --bare paints both away from the pixels around them.
+PHONES = {
+    (1080, 2400): dict(icons=[(10, BAR - 4, 30, 360), (10, BAR - 4, 740, 1062)], handle=HANDLE),  # S21
+    (1440, 3040): dict(icons=[(20, 82, 55, 575), (20, 82, 920, 1375)], handle=(531, 2991, 908, 3004)),  # Pixel 4 XL
+}
+
+
+def erase_handle(a, handle=HANDLE):
     """Paint the gesture handle away from the pixels around it."""
-    x0, y0, x1, y1 = HANDLE
+    x0, y0, x1, y1 = handle
     mask = np.zeros(a.shape[:2], np.uint8)
     mask[y0 - 6: y1 + 6, x0 - 8: x1 + 8] = 255
     return cv2.inpaint(np.ascontiguousarray(a.astype(np.uint8)), mask, 7, cv2.INPAINT_TELEA).astype(np.float32)
@@ -94,18 +103,19 @@ def main():
     scene = any(k in Path(src).stem for k in ("rain", "birds"))  # a photo behind the bar
 
     if bare:
+        # The icons painted in from what is around them: the app's own colour on a plain
+        # screen, the picture on one with art under the bar.
+        phone = PHONES[(w, h)]
+        mask = np.zeros((h, w), np.uint8)
+        for y0, y1, x0, x1 in phone["icons"]:
+            mask[y0:y1, x0:x1] = 255
+        top = max(y1 for _, y1, _, _ in phone["icons"]) + 8
         a = orig.copy()
-        if scene:
-            mask = np.zeros(a.shape[:2], np.uint8)
-            mask[10:BAR - 4, 30:360] = 255
-            mask[10:BAR - 4, 740:1062] = 255
-            a[:BAR] = cv2.inpaint(np.ascontiguousarray(orig[:BAR]), mask[:BAR], 9, cv2.INPAINT_TELEA)
-        else:
-            a[:BAR] = np.median(orig[BAR + 2], 0)  # the app's own top colour
-        a = erase_handle(a)
+        a[:top] = cv2.inpaint(np.ascontiguousarray(orig[:top]), mask[:top], 9, cv2.INPAINT_TELEA)
+        a = erase_handle(a.astype(np.float32), phone["handle"])
         Path(out).parent.mkdir(parents=True, exist_ok=True)
         Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(out)
-        print(out, "bare", "scene" if scene else "plain")
+        print(out, "bare")
         return
 
     if scene:
