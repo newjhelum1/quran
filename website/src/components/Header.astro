@@ -3,10 +3,11 @@
 // visitor's phone (both on a computer). The theme button is a round glass button of its own.
 import { nav, site } from '../data/site';
 import StoreButtons from './StoreButtons.astro';
+import Logo from './Logo.astro';
 ---
 <header class="pill-wrap">
   <nav class="navpill" aria-label="Main">
-    <a class="brand" href="/"><img src="/img/logo.png" width="36" height="36" alt="" /><span class="brand-text">{site.name}<small>{site.byline}</small></span></a>
+    <a class="brand" href="/"><Logo size="36px" round eager /><span class="brand-text">{site.name}<small>{site.byline}</small></span></a>
     <div class="nav">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     </div>

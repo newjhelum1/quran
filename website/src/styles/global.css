@@ -2,6 +2,9 @@
    the app's own look: warm paper and teal by day, deep charcoal at night, gold for small
    accents. Google Sans like the app, and Amiri for Arabic. */
 @font-face { font-family: "Google Sans"; src: url("/fonts/google-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+/* The app's own Arabic and Urdu faces (android/app/src/main/assets/fonts), cut to the Arabic script. */
+@font-face { font-family: "PDMS Saleem Quran"; src: url("/fonts/pdms-saleem-quran.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Noto Nastaliq Urdu"; src: url("/fonts/noto-nastaliq-urdu.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --bg: #FBF8F1;
@@ -27,7 +30,8 @@
   --shadow: rgba(20, 40, 38, .22);
   --ease: cubic-bezier(.16, 1, .3, 1);
   --sans: "Google Sans", "Product Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --arabic: "Amiri", "Noto Naskh Arabic", serif;
+  --arabic: "PDMS Saleem Quran", "Noto Naskh Arabic", serif;
+  --urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", serif;
   --gutter: clamp(16px, 3.4vw, 64px);
   --r-card: clamp(28px, 3.2vw, 44px);
   color-scheme: light;
@@ -68,6 +72,7 @@ a:hover { color: var(--accent-edge); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
 .wrap { width: calc(100% - 2 * var(--gutter)); max-width: 1440px; margin-inline: auto; }
 [lang="ar"] { font-family: var(--arabic); font-weight: 400; letter-spacing: 0; line-height: 1.9; }
+[lang="ur"] { font-family: var(--urdu); font-weight: 400; letter-spacing: 0; line-height: 2; }
 .skip { position: absolute; left: 16px; top: -60px; z-index: 50; padding: 10px 16px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-weight: 700; text-decoration: none; }
 .skip:focus { top: 16px; color: var(--on-ink); }
 [hidden] { display: none !important; }
@@ -164,6 +169,7 @@ section { padding-block: clamp(56px, 8vw, 112px); }
 
 /* ---------- Logo ---------- */
 .logo { display: block; width: var(--size); height: auto; border-radius: 23%; }
+.logo.round { border-radius: 50%; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; padding-block: calc(110px + env(safe-area-inset-top)) clamp(32px, 4vw, 56px); overflow: hidden; }
@@ -195,7 +201,8 @@ section { padding-block: clamp(56px, 8vw, 112px); }
 .marquee-track span { font-size: clamp(28px, 4vw, 58px); font-weight: 700; letter-spacing: -.04em; line-height: 1.3; padding-right: .7em; white-space: nowrap; }
 .marquee-track span:nth-child(even) { color: transparent; -webkit-text-stroke: 1.2px var(--ink); letter-spacing: 0; }
 .marquee-track span:nth-child(4n+1) { color: var(--accent); -webkit-text-stroke: 0; }
-.marquee-track span[lang="ar"] { -webkit-text-stroke: 0; color: var(--gold); font-size: clamp(32px, 4.6vw, 68px); line-height: 1.3; }
+.marquee-track span[lang="ar"] { -webkit-text-stroke: 0; color: var(--gold); font-size: clamp(44px, 6.4vw, 92px); line-height: 1; }
+.marquee-track span[lang="ur"] { -webkit-text-stroke: 0; color: var(--gold); font-size: clamp(24px, 3.4vw, 50px); line-height: 1.4; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- Rows: phones beside text ---------- */
@@ -267,7 +274,7 @@ section { padding-block: clamp(56px, 8vw, 112px); }
 .final-logo { margin-bottom: 18px; }
 .final h2 { margin-bottom: 14px; }
 .final .lead { margin-inline: auto; margin-bottom: 10px; }
-.final-ar { margin: 0 0 22px; font-family: var(--arabic); font-size: clamp(26px, 2.6vw, 36px); color: var(--gold); line-height: 1.8; }
+.final-ar { margin: 0 0 22px; font-family: var(--arabic); font-size: clamp(40px, 4.2vw, 58px); color: var(--gold); line-height: 1.8; }
 .final .store-row { justify-content: center; }
 
 /* ---------- Footer: the brand, the legal pages, the store and the studio ---------- */
@@ -302,7 +309,7 @@ section { padding-block: clamp(56px, 8vw, 112px); }
 .legal-body section:first-child p { color: var(--ink); font-size: clamp(19px, 1.6vw, 23px); line-height: 1.5; }
 .legal-body ul { padding-left: 20px; }
 .nf { min-height: 70svh; display: grid; align-content: center; justify-items: start; gap: 18px; }
-.nf [lang="ar"] { margin: 0; font-size: clamp(30px, 4vw, 48px); color: var(--accent); }
+.nf [lang="ar"] { margin: 0; font-size: clamp(46px, 6vw, 76px); color: var(--accent); }
 @media (max-width: 900px) { .legal-grid { grid-template-columns: minmax(0, 1fr); } .toc { position: static; } }
 
 /* ---------- Motion (site.js adds .in when visible) ---------- */

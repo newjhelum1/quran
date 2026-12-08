@@ -2,10 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Shot from '../components/Shot.astro';
 import StoreButtons from '../components/StoreButtons.astro';
+import Logo from '../components/Logo.astro';
 import { icons, star } from '../data/icons';
 
 // The highlights, rolling by under the hero.
-const marquee = ['Qur’an', 'Prayer times', 'Free', 'بِسْمِ ٱللَّٰهِ', 'Qibla', 'No ads', '16 Line mushaf', 'Hijri calendar', 'رَفِيق', 'English & Urdu', 'Open source', 'Namaz guide', 'Light & dark', 'No account'];
+const marquee = ['Qur’an', 'Prayer times', 'Free', 'بِسْمِ ٱللَّٰهِ', 'Qibla', 'No ads', '16 Line mushaf', 'Hijri calendar', 'رَفِيق', 'English & Urdu', 'اردو', 'Open source', 'Namaz guide', 'Light & dark', 'No account'];
 
 // Everything else in the app, each in a line or two of its own text.
 const features: [keyof typeof icons, string, string][] = [
@@ -47,7 +48,7 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <img class="logo hero-logo" src="/img/logo.png" width="128" height="128" style="--size: clamp(72px, 8vw, 104px)" alt="" />
+        <Logo size="clamp(72px, 8vw, 104px)" class="hero-logo" eager />
         <p class="tag">Qur’an · Prayer times · Qibla</p>
         <h1>Your Muslim<br><span class="hl">companion.</span></h1>
         <p class="lead">The Holy Qur’an with translations and recitations, accurate prayer times, the Qibla and more, in one calm, free app. In English and Urdu.</p>
@@ -61,7 +62,7 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
       </div>
     </div>
     <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">{[...marquee, ...marquee].map((item) => <span lang={/[؀-ۿ]/.test(item) ? 'ar' : undefined}>{item}</span>)}</div>
+      <div class="marquee-track">{[...marquee, ...marquee].map((item) => <span lang={/[؀-ۿ]/.test(item) ? (/[ے-ۓ]|اردو/.test(item) ? 'ur' : 'ar') : undefined}>{item}</span>)}</div>
     </div>
   </section>
 
@@ -152,7 +153,7 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
 
   <section class="final">
     <div class="wrap">
-      <img class="logo final-logo" src="/img/logo.png" width="128" height="128" style="--size: clamp(96px, 10vw, 128px)" alt="" />
+      <Logo size="clamp(96px, 10vw, 128px)" class="final-logo" />
       <h2>Take Rafeeq<br>with you.</h2>
       <p class="lead">Free, with no ads and no account. Made with care by two brothers, for the Ummah.</p>
       <p class="final-ar" lang="ar" dir="rtl">رَبَّنَا تَقَبَّلْ مِنَّا</p>
