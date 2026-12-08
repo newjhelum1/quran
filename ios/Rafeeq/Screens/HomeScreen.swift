@@ -11,6 +11,9 @@ struct HomeScreen: View {
     @State private var now = LocalDateTime.now()
     @State private var folded: CGFloat = 0
     @State private var cache = HomeCache()
+    /// Set, Home is drawn as a still picture of itself (the countdown tip's choices): big
+    /// countdown or slim bar as given, without the tip or the search button.
+    var previewBigCountdown: Bool? = nil
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared
@@ -21,13 +24,14 @@ struct HomeScreen: View {
         let layout = HomeLayout.shared
         let upcoming = Countdown.at(now, cache.occasions(location, date, settings, features.homeCountdown))
         // The big banner, unless the person chose the slim bar under the title instead.
-        let countdown = layout.bigCountdown ? upcoming : nil
+        let big = previewBigCountdown ?? layout.bigCountdown
+        let countdown = big ? upcoming : nil
         let sky = CountdownColors.of(dark: p.dark)
         // While the sky shows, the app bar takes its colour (night or dawn), easing back as the banner folds away.
         let night = countdown == nil ? 0 : 1 - folded / countdownHeight
 
         VStack(spacing: 0) {
-            AppBar(title: tr("appTitle"), divider: countdown == nil, countdown: !layout.bigCountdown, background: p.background.mix(sky.top, night), content: p.title.mix(sky.ink, night)) {
+            AppBar(title: tr("appTitle"), divider: countdown == nil, countdown: !big, background: p.background.mix(sky.top, night), content: p.title.mix(sky.ink, night)) {
                 LocationPill(
                     label: location?.city ?? location?.country ?? tr("locationNotSet"),
                     ink: p.title.mix(sky.ink, night),
@@ -67,9 +71,11 @@ struct HomeScreen: View {
         }
         .background(p.background)
         // Once: the big countdown can shrink to the slim bar (Settings › Customize Home).
-        .countdownTip(showing: countdown != nil && nav.tab == .home && nav.path.isEmpty)
+        .countdownTip(showing: previewBigCountdown == nil && countdown != nil && nav.tab == .home && nav.path.isEmpty)
         .overlay(alignment: .bottomTrailing) {
-            SearchFab().padding(.horizontal, 16).padding(.bottom, 16)
+            if previewBigCountdown == nil {
+                SearchFab().padding(.horizontal, 16).padding(.bottom, 16)
+            }
         }
         .task {
             // The clock ticks every second, just after the second turns: waking a hair early

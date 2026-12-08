@@ -77,7 +77,7 @@ private struct TipContent: View {
     }
 }
 
-/// A small picture of Home with the big countdown or the slim bar; picking it switches Home to it.
+/// Home itself, small, with the big countdown or the slim bar; picking it switches Home to it.
 private struct LayoutChoice: View {
     let big: Bool
     let selected: Bool
@@ -86,55 +86,22 @@ private struct LayoutChoice: View {
     @Environment(\.palette) private var p
 
     var body: some View {
-        let sky = CountdownColors.of(dark: p.dark)
-        let skyFill = LinearGradient(colors: [sky.top, sky.middle, sky.bottom], startPoint: .top, endPoint: .bottom)
         let edge = selected ? p.accent : p.divider
+        // The top of Home as wide as the phone, scaled down to the tile; only the tile takes taps.
+        let width = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
         VStack(spacing: 10) {
-            VStack(spacing: 0) {
-                // The title bar.
-                HStack {
-                    Capsule().fill(big ? sky.ink.opacity(0.7) : p.title.opacity(0.6)).frame(width: 34, height: 6)
-                    Spacer()
-                    Capsule().fill(p.subtitle.opacity(0.25)).frame(width: 22, height: 8)
-                }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 8)
-                .background(big ? sky.top : p.background)
-                if big {
-                    VStack(spacing: 5) {
-                        Capsule().fill(sky.inkSoft.opacity(0.7)).frame(width: 40, height: 3)
-                        Text("61:00:14").font(.system(size: 15, weight: .bold)).foregroundStyle(sky.ink)
+            Color.clear
+                .aspectRatio(1 / 1.25, contentMode: .fit)
+                .overlay(alignment: .topLeading) {
+                    GeometryReader { g in
+                        HomeScreen(previewBigCountdown: big)
+                            .frame(width: width, height: width * 1.25)
+                            .scaleEffect(g.size.width / width, anchor: .topLeading)
                     }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 58)
-                    .background(skyFill)
-                } else {
-                    HStack(spacing: 4) {
-                        Circle().fill(sky.moon).frame(width: 4, height: 4)
-                        Capsule().fill(sky.inkSoft).frame(width: 30, height: 3)
-                        Capsule().fill(sky.ink).frame(width: 18, height: 4)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 14)
-                    .background(skyFill)
+                    .allowsHitTesting(false)
                 }
-                // Home's cards, more of them in sight with the slim bar.
-                VStack(alignment: .leading, spacing: 6) {
-                    Capsule().fill(p.subtitle.opacity(0.3)).frame(width: 44, height: 4)
-                    RoundedRectangle(cornerRadius: 8).fill(p.card).frame(height: 34)
-                    ForEach(0..<2, id: \.self) { _ in
-                        HStack(spacing: 5) {
-                            ForEach(0..<3, id: \.self) { _ in RoundedRectangle(cornerRadius: 7).fill(p.card).frame(height: 30) }
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(8)
-            }
-            .frame(height: 176)
-            .background(p.background)
-            .clipShape(RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(edge, lineWidth: selected ? 2 : 1))
+                .clipShape(RoundedRectangle(cornerRadius: 18))
+                .overlay(RoundedRectangle(cornerRadius: 18).stroke(edge, lineWidth: selected ? 2 : 1))
             HStack(spacing: 8) {
                 ZStack {
                     Circle().fill(selected ? p.accent : p.background)
@@ -146,6 +113,7 @@ private struct LayoutChoice: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
         .animation(.easeInOut(duration: 0.18), value: selected)
         .pressable(scale: 0.96, action)
     }
