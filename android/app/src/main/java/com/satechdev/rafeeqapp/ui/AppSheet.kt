@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.ui
 
+import androidx.compose.animation.core.animate
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -73,21 +74,34 @@ private val easeInCubic = CubicBezierEasing(.32f, 0f, .67f, 0f)
  * sheet's own buttons can.
  */
 @Composable
-fun AppSheet(visible: Boolean, onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun AppSheet(
+    visible: Boolean,
+    onDismiss: () -> Unit,
+    dismissible: Boolean = true,
+    /** The content runs to the sheet's edges and keeps its own padding. */
+    bleed: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val p = palette
     val still = reducedMotion()
     val progress = remember { Animatable(0f) }
     val drag = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(visible) {
-        if (visible) drag.snapTo(0f)
-        progress.animateTo(
-            if (visible) 1f else 0f,
-            tween(if (visible) 340 else 260, easing = if (visible) AppMotion.easeOut else easeInCubic),
-        ) {
-            SheetBlur.amount = AppMotion.easeOut.transform((value / .4f).coerceIn(0f, 1f))
+        if (visible) {
+            drag.snapTo(0f)
+            // In, the blur leads the sheet.
+            progress.animateTo(1f, tween(340, easing = AppMotion.easeOut)) {
+                SheetBlur.amount = AppMotion.easeOut.transform((value / .4f).coerceIn(0f, 1f))
+            }
+        } else {
+            // Out, the blur clears as soon as the sheet starts to go, and is gone with it.
+            launch {
+                animate(SheetBlur.amount, 0f, animationSpec = tween(220, easing = AppMotion.easeOut)) { v, _ -> SheetBlur.amount = v }
+            }
+            progress.animateTo(0f, tween(260, easing = easeInCubic))
+            SheetBlur.amount = 0f
         }
-        if (!visible) SheetBlur.amount = 0f
     }
     if (!visible && progress.value == 0f) return
 
@@ -136,14 +150,17 @@ fun AppSheet(visible: Boolean, onDismiss: () -> Unit, dismissible: Boolean = tru
                 .clickable(remember { MutableInteractionSource() }, indication = null) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(10.dp))
-            if (dismissible) {
-                Box(Modifier.width(36.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(p.subtitle.copy(alpha = .35f)))
-            } else {
-                Spacer(Modifier.size(5.dp))
+            if (!bleed) {
+                Spacer(Modifier.height(10.dp))
+                if (dismissible) {
+                    Box(Modifier.width(36.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(p.subtitle.copy(alpha = .35f)))
+                } else {
+                    Spacer(Modifier.size(5.dp))
+                }
             }
             Column(
-                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 20.dp),
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    .then(if (bleed) Modifier.padding(bottom = 20.dp) else Modifier.padding(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 20.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
             )

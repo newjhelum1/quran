@@ -97,6 +97,7 @@ fun SixteenLineIndexScreen(currentPage: Int) {
             }
             Tabs(listOf(tr(R.string.surah), tr(R.string.juz)), pager.currentPage) { scope.launch { pager.animateScrollToPage(it) } }
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+            CountdownStrip()
         }
         val q = quran
         val t = text

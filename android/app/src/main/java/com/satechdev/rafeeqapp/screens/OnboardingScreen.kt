@@ -1,5 +1,14 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import kotlinx.coroutines.delay
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -83,7 +92,6 @@ import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.OnboardingArt
-import com.satechdev.rafeeqapp.ui.OnboardingArtwork
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
@@ -208,7 +216,13 @@ fun OnboardingScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding()) {
+    // The event's sky behind every step; its lantern and crescent hang over the welcome page only.
+    val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
+    val decorations by animateFloatAsState(if (step == Step.Welcome) 1f else 0f, tween(AppMotion.PAGE), label = "decorations")
+    Box(Modifier.fillMaxSize()) {
+    EventSky(top = statusTop, decorations = false)
+    EventSky(Modifier.graphicsLayer { alpha = decorations }, top = statusTop)
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
             AnimatedContent(
                 step,
@@ -227,26 +241,20 @@ fun OnboardingScreen() {
                         title = null,
                         welcome = true,
                         subtitle = tr(R.string.onboardingWelcomeDescription),
-                        art = OnboardingArt.Welcome,
-                        header = {
-                            Image(
-                                painterResource(R.drawable.logo), null,
-                                Modifier.size(72.dp).clip(CircleShape),
-                                contentScale = ContentScale.Crop,
-                            )
-                        },
+                        picture = R.drawable.onboarding_welcome,
+                        header = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Emblem(190.dp) } },
                     )
-                    Step.Language -> Page(tr(R.string.selectLanguage), tr(R.string.onboardingLanguageDescription)) {
+                    Step.Language -> Page(tr(R.string.selectLanguage), tr(R.string.onboardingLanguageDescription), R.drawable.onboarding_language) {
                         AppLanguage.entries.forEach { language ->
                             PickerTile(languageLabel(language), selected = Settings.language == language) { Settings.setLanguage(language) }
                             if (language != AppLanguage.entries.last()) Spacer(Modifier.height(8.dp))
                         }
                     }
-                    Step.Notifications -> Page(tr(R.string.allowNotifications), tr(R.string.onboardingNotificationsDescription), OnboardingArt.Notifications) {
+                    Step.Notifications -> Page(tr(R.string.allowNotifications), tr(R.string.onboardingNotificationsDescription), R.drawable.onboarding_notifications) {
                         Spacer(Modifier.height(16.dp))
                         NotificationPreview()
                     }
-                    Step.Location -> Page(tr(R.string.location), tr(R.string.onboardingLocationDescription), OnboardingArt.Location) {
+                    Step.Location -> Page(tr(R.string.location), tr(R.string.onboardingLocationDescription), R.drawable.onboarding_location) {
                         val location = Settings.location
                         LocationOptionCard(
                             icon = Glyph.MyLocation,
@@ -293,7 +301,7 @@ fun OnboardingScreen() {
                             }
                         }
                     }
-                    Step.Theme -> Page(tr(R.string.theme), tr(R.string.onboardingThemeDescription), OnboardingArt.Theme) {
+                    Step.Theme -> Page(tr(R.string.theme), tr(R.string.onboardingThemeDescription), R.drawable.onboarding_theme) {
                         val switchTheme = LocalThemeReveal.current
                         listOf(ThemeMode.System, ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
                             PickerTile(themeLabel(mode), selected = Settings.themeMode == mode) { switchTheme(mode) }
@@ -305,6 +313,7 @@ fun OnboardingScreen() {
         }
         Actions(step, busy || LocationDraft.updatingManual, onBack = { go(Step.entries[step.ordinal - 1]) }, onNext = onNext)
     }
+    }
 }
 
 /**
@@ -315,7 +324,7 @@ fun OnboardingScreen() {
 private fun Page(
     title: String?,
     subtitle: String,
-    art: OnboardingArt? = null,
+    @DrawableRes picture: Int? = null,
     welcome: Boolean = false,
     header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
@@ -329,32 +338,33 @@ private fun Page(
             Column(Modifier.onSizeChanged { contentHeight = it.height }) {
                 if (header != null) {
                     header()
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(28.dp))
                 }
                 if (welcome) {
                     val name = tr(R.string.onboardingAppName)
-                    val rest = tr(R.string.onboardingWelcomeTitle)
+                    val rest = tr(R.string.onboardingTagline)
                     BasicText(
                         buildAnnotatedString {
                             withStyle(SpanStyle(color = p.accent)) { append(name) }
                             append(" - $rest")
                         },
-                        style = style(32.sp, p.title, FontWeight.Bold),
+                        style = style(32.sp, p.title, FontWeight.Bold, align = TextAlign.Center),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 } else if (title != null) {
                     Txt(title, style(28.sp, p.title, FontWeight.Bold))
                 }
                 Spacer(Modifier.height(8.dp))
-                Txt(subtitle, style(16.sp, p.subtitle, lineHeight = 1.5f))
+                Txt(subtitle, style(16.sp, p.subtitle, lineHeight = 1.5f, align = if (welcome) TextAlign.Center else TextAlign.Start), Modifier.fillMaxWidth())
                 Spacer(Modifier.height(24.dp))
                 content()
             }
-            if (art != null) {
+            if (picture != null) {
                 // What the text and the page padding leave; the art's own padding sits inside it.
                 val used = with(density) { contentHeight.toDp() } + 56.dp
                 val room: Dp = (available - used).coerceAtLeast(160.dp)
                 Box(Modifier.fillMaxWidth().height(room).padding(top = 12.dp, bottom = (12 + ACTIONS_HEIGHT).dp), contentAlignment = Alignment.Center) {
-                    OnboardingArtwork(art)
+                    OnboardingPicture(picture)
                 }
             }
         }
@@ -368,7 +378,7 @@ private fun NotificationPreview() {
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, p.accent.copy(alpha = .25f), RoundedCornerShape(12.dp)).padding(12.dp),
     ) {
-        Image(painterResource(R.drawable.logo), null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
+        Image(painterResource(appLogo(p.dark)), null, Modifier.size(44.dp).clip(RoundedCornerShape(11.dp)), contentScale = ContentScale.Crop)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Txt(tr(R.string.onboardingAppName), style(14.sp, p.title, FontWeight.Bold))
@@ -387,8 +397,7 @@ private fun Actions(step: Step, loading: Boolean, onBack: () -> Unit, onNext: ()
     val p = palette
     val first = step == Step.Welcome
     val last = step == Step.Theme
-    Column(Modifier.fillMaxWidth().background(p.background)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+    Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().navigationBarsPadding(), contentAlignment = Alignment.Center) {
             Row(
                 Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
@@ -418,4 +427,27 @@ private fun Actions(step: Step, loading: Boolean, onBack: () -> Unit, onNext: ()
             }
         }
     }
+}
+
+/** The step's picture (made with Codex), fading and settling in. */
+@Composable
+private fun OnboardingPicture(@DrawableRes picture: Int) {
+    val still = reducedMotion()
+    val t = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!still) {
+            delay(250)
+            t.animateTo(1f, tween(800, easing = AppMotion.easeOut))
+        }
+    }
+    Image(
+        painterResource(picture), null,
+        Modifier.heightIn(max = 320.dp).graphicsLayer {
+            alpha = t.value
+            val k = .92f + .08f * t.value
+            scaleX = k
+            scaleY = k
+        },
+        contentScale = ContentScale.Fit,
+    )
 }

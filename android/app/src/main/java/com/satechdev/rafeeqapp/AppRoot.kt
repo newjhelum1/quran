@@ -95,6 +95,9 @@ import com.satechdev.rafeeqapp.screens.LicenceDetailScreen
 import com.satechdev.rafeeqapp.screens.LicencesScreen
 import com.satechdev.rafeeqapp.screens.AsmaDetailScreen
 import com.satechdev.rafeeqapp.screens.VersionScreen
+import com.satechdev.rafeeqapp.screens.PrayerAdvancedScreen
+import com.satechdev.rafeeqapp.screens.CustomizeHomeScreen
+import com.satechdev.rafeeqapp.screens.FeedbackScreen
 import com.satechdev.rafeeqapp.screens.AyahPictureScreen
 import com.satechdev.rafeeqapp.screens.PictureAyahPickerScreen
 import com.satechdev.rafeeqapp.screens.PictureSurahPickerScreen
@@ -163,6 +166,9 @@ sealed interface Route {
     data object DeveloperPanel : Route { override val key = "developer" }
     data object DeveloperPrefs : Route { override val key = "developer-prefs" }
     data object Version : Route { override val key = "version" }
+    data object PrayerAdvanced : Route { override val key = "prayer-advanced" }
+    data object CustomizeHome : Route { override val key = "customize-home" }
+    data object Feedback : Route { override val key = "feedback" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
     /** [refs] are AsmaName.ref, the list to swipe through; [hero] the tab it was opened from. */
@@ -256,7 +262,11 @@ val LocalThemeReveal = compositionLocalOf<(ThemeMode) -> Unit> { { Settings.setT
 
 /** True while a screen paints a dark night sky under the status bar (Home's countdown). */
 object StatusBar {
+    /** True while a dark sky (Home's countdown at night) is behind the status bar. */
     var night by mutableStateOf(false)
+
+    /** True while Home's countdown sky is behind the status bar, night or dawn. */
+    var sky by mutableStateOf(false)
 
     /** True while the launch splash's green is behind the bars. */
     var splash by mutableStateOf(false)
@@ -405,6 +415,9 @@ fun AppRoot() {
                                         Route.DeveloperPanel -> DeveloperPanelScreen()
                                         Route.DeveloperPrefs -> DeveloperPrefsScreen()
                                         Route.Version -> VersionScreen()
+                                        Route.PrayerAdvanced -> PrayerAdvancedScreen()
+                                        Route.CustomizeHome -> CustomizeHomeScreen()
+                                        Route.Feedback -> FeedbackScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()
                                         is Route.AsmaDetail -> AsmaDetailScreen(route)

@@ -154,20 +154,22 @@ private fun <T> ColumnScope.Options(
 
 // ---------- Our other apps and games ----------
 
-private class OtherApp(val name: String, @param:DrawableRes val icon: Int, val pkg: String, val waitsForRemoteConfig: Boolean = false)
+/** One of the team's apps: its name, a line on what it is for (English, Urdu), icon and package. */
+class OtherApp(val name: String, val tagline: String, val taglineUr: String, @param:DrawableRes val icon: Int, val pkg: String) {
+    val playUrl get() = "https://play.google.com/store/apps/details?id=$pkg"
+}
 
-/** The team's live apps and games on Google Play (developer "Sazen"). */
-private val otherApps = listOf(
-    // Listed once Remote Config wedding_app_live is true (it is still in review).
-    OtherApp("Wedding Invitation Card Maker", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free", waitsForRemoteConfig = true),
-    OtherApp("Exit Rush", R.drawable.other_app_exit_rush, "com.sazen.exit.rush"),
-    OtherApp("Quran Urdu Audio", R.drawable.other_app_quran_urdu_audio, "com.sazen.urdu.audio.quran.transcribed.shamshad.ali.khan"),
-    OtherApp("Budget AI", R.drawable.other_app_budget_ai, "com.budgetai.android"),
-    OtherApp("Bg Remover & Photo Enhancer", R.drawable.other_app_bg_remover, "com.sazen.bg.remover"),
-    OtherApp("99 Names", R.drawable.other_app_asmaul_husna, "com.muzamil.asmaulhusna"),
-    OtherApp("SalahLog", R.drawable.other_app_salah_log, "com.track_prayer"),
-    OtherApp("Quran Khatam Tracker", R.drawable.other_app_quran_khatam_tracker, "com.quran.khatam.tracker"),
-    OtherApp("FM Crafts", R.drawable.other_app_fm_crafts, "com.fmcrafts.fmcrafts"),
+/** The team's live apps and games on Google Play (developer "Sazen"), as its page orders them. */
+val otherApps = listOf(
+    OtherApp("Exit Rush", "A calm arrow puzzle. Tap them out in order", "تیر صحیح ترتیب سے نکالیں، ایک پرسکون پزل", R.drawable.other_app_exit_rush, "com.sazen.exit.rush"),
+    OtherApp("Wedding Invitation Card Maker", "Beautiful wedding cards, ready to share", "خوبصورت شادی کارڈ، شیئر کرنے کے لیے تیار", R.drawable.other_app_wedding_invitation, "com.sazen.online.wedding.invitation.card.maker.free"),
+    OtherApp("Quran Urdu Audio", "The Quran's Urdu translation, word by word", "قرآن کا اردو ترجمہ، لفظ بہ لفظ", R.drawable.other_app_quran_urdu_audio, "com.sazen.urdu.audio.quran.transcribed.shamshad.ali.khan"),
+    OtherApp("Budget AI", "Track your spending and budgets with AI", "اپنے خرچ اور بجٹ کا آسان حساب", R.drawable.other_app_budget_ai, "com.budgetai.android"),
+    OtherApp("Bg Remover & Photo Enhancer", "Remove backgrounds and sharpen photos", "تصویر کا پس منظر ہٹائیں اور اسے نکھاریں", R.drawable.other_app_bg_remover, "com.sazen.bg.remover"),
+    OtherApp("Quran Khatam Tracker", "Plan and keep track of your khatam", "قرآن ختم کا منصوبہ اور ریکارڈ", R.drawable.other_app_quran_khatam_tracker, "com.quran.khatam.tracker"),
+    OtherApp("FM Crafts", "Handmade crochet gifts", "ہاتھ سے بنے کروشیا کے تحفے", R.drawable.other_app_fm_crafts, "com.fmcrafts.fmcrafts"),
+    OtherApp("99 Names", "The 99 names of Allah, with their meanings", "اللہ کے 99 نام، معانی کے ساتھ", R.drawable.other_app_asmaul_husna, "com.muzamil.asmaulhusna"),
+    OtherApp("SalahLog", "Keep a record of your daily salah", "روزانہ نماز کا ریکارڈ رکھیں", R.drawable.other_app_salah_log, "com.track_prayer"),
 )
 
 const val SAZEN_WEBSITE = "https://teamsazen.com"
@@ -176,7 +178,7 @@ fun showOtherAppsSheet() = Sheets.show {
     val context = LocalContext.current
     val p = palette
     val error = tr(R.string.aboutLinkOpenError)
-    val apps = otherApps.filter { !it.waitsForRemoteConfig || Features.weddingAppLive }
+    val apps = otherApps
     Reveal(60) {
         Image(painterResource(R.drawable.other_app_sazen), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)), contentScale = ContentScale.Crop)
     }
@@ -190,7 +192,7 @@ fun showOtherAppsSheet() = Sheets.show {
             apps.forEachIndexed { i, app ->
                 AppRow(app.name, tr(R.string.otherAppsSubtitle), app.icon) {
                     Analytics.event("other_app_opened", "app" to app.pkg)
-                    context.openLink("https://play.google.com/store/apps/details?id=${app.pkg}", error)
+                    context.openLink(app.playUrl, error)
                 }
                 if (i != apps.lastIndex) Box(Modifier.padding(start = 76.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
             }
@@ -230,4 +232,61 @@ fun Context.openLink(url: String, error: String) {
     } catch (_: ActivityNotFoundException) {
         Toast.show(error)
     }
+}
+
+/** What a feedback message is about. */
+fun showFeedbackKindSheet(scope: CoroutineScope, selected: FeedbackKind, onPick: (FeedbackKind) -> Unit) = Sheets.show {
+    Options(Glyph.ChatBubble, tr(R.string.feedbackAbout), FeedbackKind.entries, selected, { tr(it.label) }) {
+        onPick(it)
+        scope.launch { delay(SETTLE_MS); Sheets.close() }
+    }
+}
+
+/**
+ * Which app to send feedback with: the phone's mail apps, each with its own icon and name so
+ * it is plain where the message goes. With none, the address to write to, copied on a tap.
+ */
+fun showSendWithSheet(apps: List<MailApp>, email: String, onPick: (MailApp) -> Unit) = Sheets.show {
+    val context = LocalContext.current
+    val p = palette
+    val flip = if (Settings.language.rtl) -1f else 1f
+    SheetHeading(Glyph.Mail, tr(R.string.feedbackSendWith))
+    Reveal(160) {
+        Txt(
+            tr(if (apps.isEmpty()) R.string.feedbackNoMailApp else R.string.feedbackSendWithSubtitle, email),
+            style(14.sp, p.subtitle, lineHeight = 1.4f, align = TextAlign.Center), Modifier.fillMaxWidth(),
+        )
+    }
+    Spacer(Modifier.height(16.dp))
+    Reveal(220) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(p.card)) {
+            if (apps.isEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().pressable({
+                        val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                        clip?.setPrimaryClip(android.content.ClipData.newPlainText(email, email))
+                        Toast.show(email)
+                    }).padding(horizontal = 14.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(Glyph.Mail, p.accent, 22.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Txt(email, style(15.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), maxLines = 1)
+                }
+            }
+            apps.forEachIndexed { i, app ->
+                Row(
+                    Modifier.fillMaxWidth().pressable({ Sheets.close(); onPick(app) }).padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Image(app.icon, null, Modifier.size(44.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Txt(app.label, style(16.sp, p.title, FontWeight.SemiBold, family = AppFonts.sans), Modifier.weight(1f), maxLines = 1)
+                    AppIcon(Glyph.ChevronRight, p.subtitle, 20.dp, Modifier.graphicsLayer { scaleX = flip })
+                }
+                if (i != apps.lastIndex) Box(Modifier.padding(start = 72.dp, end = 16.dp).fillMaxWidth().height(1.dp).background(p.subtitle.copy(alpha = .12f)))
+            }
+        }
+    }
+    Spacer(Modifier.height(12.dp))
 }

@@ -1,5 +1,8 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -69,6 +72,8 @@ fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     divider: Boolean = true,
+    /** The slim Ramadan/Eid countdown under the bar, while one is near; Home has its banner instead. */
+    countdown: Boolean = true,
     background: Color? = null,
     content: Color? = null,
     actions: @Composable RowScope.() -> Unit = {},
@@ -92,6 +97,7 @@ fun AppBar(
             actions()
         }
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+        if (countdown) CountdownStrip()
     }
 }
 
@@ -131,6 +137,8 @@ fun SettingsCard(
     subtitle: String? = null,
     switch: Boolean? = null,
     foreground: Color? = null,
+    /** A brand's own mark (a vector drawable), drawn in place of [icon] in the same tint. */
+    @DrawableRes mark: Int? = null,
     supporting: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -146,7 +154,11 @@ fun SettingsCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
-                AppIcon(icon, foreground ?: p.accent, 22.dp)
+                if (mark != null) {
+                    androidx.compose.foundation.Image(painterResource(mark), null, Modifier.size(21.dp), colorFilter = ColorFilter.tint(foreground ?: p.accent))
+                } else {
+                    AppIcon(icon, foreground ?: p.accent, 22.dp)
+                }
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

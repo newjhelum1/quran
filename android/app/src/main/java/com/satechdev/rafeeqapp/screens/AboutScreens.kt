@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -73,10 +76,14 @@ private fun local(size: Int, color: androidx.compose.ui.graphics.Color, weight: 
 
 /** A page of reading: the app bar and a centred column of items. */
 @Composable
-private fun ReadingPage(title: String, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+private fun ReadingPage(
+    title: String,
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
     val nav = LocalNavigator.current
     Column(Modifier.fillMaxSize().background(palette.background)) {
-        AppBar(title, onBack = nav::pop)
+        AppBar(title, onBack = nav::pop, actions = actions)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxSize(),
@@ -87,17 +94,40 @@ private fun ReadingPage(title: String, content: androidx.compose.foundation.lazy
     }
 }
 
-/** What changed in this release (version_screen.dart). */
+/** One earlier release's notes, from assets/releases.json (shared with the iOS app). */
+class Release(val title: String, val notes: List<String>)
+
+private fun Context.earlierReleases(): List<Release> = runCatching {
+    val json = org.json.JSONArray(assets.open("releases.json").bufferedReader().use { it.readText() })
+    List(json.length()) { i ->
+        val o = json.getJSONObject(i)
+        val notes = o.getJSONArray("notes")
+        Release(o.getString("title"), List(notes.length()) { notes.getString(it) })
+    }
+}.getOrDefault(emptyList())
+
+/** What changed in this release, then in the ones before it. Google Play's mark in the app
+ *  bar opens Rafeeq on the store. */
 @Composable
 fun VersionScreen() {
     val p = palette
+    val context = LocalContext.current
+    val earlier = remember { context.earlierReleases() }
+    val storeError = tr(R.string.aboutLinkOpenError)
     val sections = listOf(
         R.string.versionDetailsFeatures to R.string.release200FeaturesBody,
         R.string.versionDetailsDesign to R.string.release200DesignBody,
         R.string.versionDetailsEnhancements to R.string.release200EnhancementsBody,
         R.string.versionDetailsBugFixes to R.string.release200BugFixesBody,
     )
-    ReadingPage(tr(R.string.version)) {
+    ReadingPage(tr(R.string.version), actions = {
+        Box(Modifier.size(48.dp).pressable({ context.openLink(Links.PLAY_STORE, storeError) }, scale = .85f), contentAlignment = Alignment.Center) {
+            androidx.compose.foundation.Image(
+                androidx.compose.ui.res.painterResource(R.drawable.brand_google_play), tr(R.string.openInStore), Modifier.size(21.dp),
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.title),
+            )
+        }
+    }) {
         item {
             Txt(com.satechdev.rafeeqapp.BuildConfig.VERSION_NAME, local(24, p.title, FontWeight.Bold))
             Spacer(Modifier.height(8.dp))
@@ -109,6 +139,26 @@ fun VersionScreen() {
                     Txt(tr(title), local(17, p.title, FontWeight.Bold, 1.35f))
                     Spacer(Modifier.height(8.dp))
                     Txt(tr(body), local(15, p.subtitle, lineHeight = 1.65f))
+                }
+            }
+        }
+        if (earlier.isNotEmpty()) {
+            item { Txt(tr(R.string.versionEarlier), local(20, p.title, FontWeight.Bold), Modifier.padding(top = 36.dp, bottom = 6.dp)) }
+            earlier.forEach { release ->
+                // The notes are English: they read left to right in Urdu too.
+                item {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Column(Modifier.padding(top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(14.dp)) {
+                            Txt(release.title, style(16.sp, p.title, FontWeight.Bold, family = AppFonts.sans))
+                            release.notes.forEach { note ->
+                                Row(Modifier.padding(top = 8.dp)) {
+                                    Box(Modifier.padding(top = 7.dp).size(5.dp).clip(CircleShape).background(p.accent))
+                                    Spacer(Modifier.width(8.dp))
+                                    Txt(note, style(14.sp, p.subtitle, lineHeight = 1.45f, family = AppFonts.sans))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

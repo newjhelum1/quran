@@ -214,6 +214,7 @@ fun AsmaListScreen(nabi: Boolean) {
             onBack = { if (searching) closeSearch() else nav.pop() },
             onToggle = { if (searching) closeSearch() else searching = true },
         )
+        CountdownStrip()
         Tabs(
             listOf(
                 tr(R.string.asmaTitle),

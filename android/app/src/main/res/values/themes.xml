@@ -8,7 +8,9 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
-    <color name="splash">#033736</color>
+    <!-- The middle of the splash's sky (screens/EventArt.kt SkyColors), light here and dark
+         in values-night. Ramadan: #F8ECCF / #122247; after Eid: #F6EBD3 / #033736. -->
+    <color name="splash">#F8ECCF</color>
     <!-- Behind the icon's calligraphy: the same green as the foreground's own
          square, so the launch and exit animations show no other colour. -->
     <color name="ic_launcher_background">#033736</color>

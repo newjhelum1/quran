@@ -75,7 +75,7 @@ fun InfoDialog(title: String, onDismiss: () -> Unit, content: @Composable Column
                 .background(p.background),
         ) {
             Row(Modifier.padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.logo), null, Modifier.size(32.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+                Image(painterResource(appLogo(palette.dark)), null, Modifier.size(32.dp).clip(CircleShape), contentScale = ContentScale.Crop)
                 Spacer(Modifier.width(10.dp))
                 Txt(
                     title,

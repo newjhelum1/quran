@@ -155,6 +155,7 @@ fun QuranHomeScreen(onBack: () -> Unit) {
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+            CountdownStrip()
         }
 
         val text = quran

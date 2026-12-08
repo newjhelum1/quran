@@ -1,9 +1,5 @@
 package com.satechdev.rafeeqapp.screens
 
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -33,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -41,7 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
@@ -59,10 +53,7 @@ import com.satechdev.rafeeqapp.ui.reducedMotion
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
 
-/** Where people report mistakes in the content. */
-private const val REPORT_EMAIL = "teamsazen@gmail.com"
-
-private const val SEEN = "firstNoteSeen.v1"
+internal const val FIRST_NOTE_SEEN = "firstNoteSeen.v1"
 
 /**
  * The one-time note from the Urdu Audio Quran app: the content was prepared
@@ -72,7 +63,7 @@ private const val SEEN = "firstNoteSeen.v1"
  */
 @Composable
 fun FirstLaunchNote(onHome: Boolean) {
-    var seen by remember { mutableStateOf(Settings.flag(SEEN)) }
+    var seen by remember { mutableStateOf(Settings.flag(FIRST_NOTE_SEEN)) }
     var visible by remember { mutableStateOf(false) }
     LaunchedEffect(onHome, seen) {
         if (onHome && !seen) {
@@ -80,26 +71,24 @@ fun FirstLaunchNote(onHome: Boolean) {
             visible = true
         }
     }
-    val context = LocalContext.current
     fun close() {
-        Settings.setFlag(SEEN)
+        Settings.setFlag(FIRST_NOTE_SEEN)
         seen = true
         visible = false
     }
-    AppSheet(visible, onDismiss = ::close, dismissible = false) {
-        NoteContent(
-            onBegin = { Analytics.event("first_note_begin"); close() },
-            onReport = { Analytics.event("first_note_report_mistake"); close(); context.reportMistake() },
-        )
+    AppSheet(visible, onDismiss = ::close, dismissible = false, bleed = true) {
+        NoteContent(onBegin = { Analytics.event("first_note_begin"); close() })
     }
 }
 
 @Composable
-private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
+private fun NoteContent(onBegin: () -> Unit) {
     val p = palette
     val urdu = Settings.language.rtl
-    Logo()
-    Spacer(Modifier.height(18.dp))
+    // The sky runs to the sheet's edges and fades into it at the bottom.
+    Emblem(200.dp, card = true)
+    Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Spacer(Modifier.height(2.dp))
     Reveal(160) {
         Txt(tr(R.string.firstNoteTitle), style(22.sp, p.title, FontWeight.Bold, lineHeight = if (urdu) 1.6f else 1.25f, align = TextAlign.Center), Modifier.fillMaxWidth())
     }
@@ -130,47 +119,11 @@ private fun NoteContent(onBegin: () -> Unit, onReport: () -> Unit) {
     }
     Spacer(Modifier.height(24.dp))
     Reveal(400) { Pill(tr(R.string.firstNoteBegin), filled = true, onClick = onBegin) }
-    Spacer(Modifier.height(10.dp))
-    Reveal(460) { Pill(tr(R.string.reportMistake), filled = false, icon = Glyph.Mail, onClick = onReport) }
-}
-
-/** The app's logo, springing in with a soft ring behind it. */
-@Composable
-private fun Logo() {
-    val p = palette
-    val still = reducedMotion()
-    val t = remember { Animatable(if (still) 1f else 0f) }
-    val ring = remember { Animatable(if (still) 1f else 0f) }
-    LaunchedEffect(Unit) {
-        delay(120)
-        t.animateTo(1f, spring(dampingRatio = .55f, stiffness = Spring.StiffnessLow))
-    }
-    LaunchedEffect(Unit) {
-        delay(260)
-        ring.animateTo(1f, tween(900, easing = com.satechdev.rafeeqapp.ui.AppMotion.easeOut))
-    }
-    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.size(112.dp).graphicsLayer {
-                val s = .7f + .3f * ring.value
-                scaleX = s; scaleY = s
-                alpha = ring.value
-            }.clip(CircleShape).background(p.accent.copy(alpha = .1f)),
-        )
-        Image(
-            painterResource(R.drawable.logo), null,
-            Modifier.size(84.dp).graphicsLayer {
-                val s = .6f + .4f * t.value
-                scaleX = s; scaleY = s
-                alpha = t.value.coerceIn(0f, 1f)
-            }.clip(CircleShape),
-            contentScale = ContentScale.Crop,
-        )
     }
 }
 
 @Composable
-private fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: () -> Unit) {
+internal fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: () -> Unit) {
     val p = palette
     val fg = if (filled) p.checkForeground else p.accent
     Row(
@@ -181,17 +134,5 @@ private fun Pill(label: String, filled: Boolean, icon: Glyph? = null, onClick: (
     ) {
         if (icon != null) { AppIcon(icon, fg, 22.dp); Spacer(Modifier.width(8.dp)) }
         Txt(label, style(16.sp, fg, FontWeight.SemiBold), maxLines = 1)
-    }
-}
-
-/** Opens an email draft to report a mistake. */
-fun Context.reportMistake() {
-    val subject = "Rafeeq: mistake report"
-    val body = "Where in the app (e.g. Surah and ayah, or the screen):\n\nWhat is wrong:\n\n\nApp version: ${BuildConfig.VERSION_NAME}\n"
-    val uri = Uri.parse("mailto:$REPORT_EMAIL?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
-    try {
-        startActivity(Intent(Intent.ACTION_SENDTO, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    } catch (_: ActivityNotFoundException) {
-        Toast.show(REPORT_EMAIL)
     }
 }
