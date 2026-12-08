@@ -3,7 +3,8 @@ import RafeeqCore
 
 extension Reciter {
     /// The reciter's photo on Wikimedia Commons (freely licensed), fetched when first shown
-    /// and kept in the caches folder; the others show their initial.
+    /// and kept in the caches folder; the others carry a small photo in the app
+    /// (Assets: Reciter-<case>).
     var photoURL: URL? {
         let link: String? = switch self {
         case .abdurrahmaansudais: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Abdul-Rahman_Al-Sudais_%28Cropped%2C_2011%29.jpg/500px-Abdul-Rahman_Al-Sudais_%28Cropped%2C_2011%29.jpg"

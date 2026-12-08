@@ -217,9 +217,14 @@ enum ReciterPhotos {
     private static var memory: [Reciter: UIImage] = [:]
     private static let folder = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "reciters")
 
-    /// The photo if it is already here (in memory or the caches folder), without fetching.
+    /// The photo if it is already here (in the app, in memory or the caches folder), without
+    /// fetching. Reciters with no freely licensed photo online carry a small one in the app.
     static func cached(_ reciter: Reciter) -> UIImage? {
         if let image = memory[reciter] { return image }
+        if let image = UIImage(named: "Reciter-\(reciter)") {
+            memory[reciter] = image
+            return image
+        }
         let file = folder.appending(path: "\(reciter.rawValue).img")
         guard let data = try? Data(contentsOf: file), let image = UIImage(data: data) else { return nil }
         memory[reciter] = image
