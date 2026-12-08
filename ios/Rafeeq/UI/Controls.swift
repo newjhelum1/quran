@@ -24,8 +24,9 @@ extension View {
 
 /// Room under a tab's list; the tab bar and mini player keep their own room in the safe area.
 let tabBottomPadding: CGFloat = 24
-/// Room under a pushed screen's list.
-let screenBottomPadding: CGFloat = 60
+/// Room under a pushed screen's list; the home indicator and the mini player keep their own
+/// room in the safe area, as on the tabs.
+let screenBottomPadding: CGFloat = 24
 
 /// The app bar: 56 tall under the status bar, a back arrow when [onBack] is set,
 /// the title and a hairline below.

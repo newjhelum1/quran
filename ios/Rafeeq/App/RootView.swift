@@ -33,8 +33,9 @@ struct RootView: View {
                         .background(palette.background.ignoresSafeArea())
                 }
         }
-        .overlay(alignment: .bottom) {
-            // The player floats over pushed screens; the tabs and the reader place it themselves.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // The player floats over pushed screens in glass, and their lists keep its room at
+            // the end, as the tabs do; the tabs and the reader place it themselves.
             MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer, floating: true)
         }
         .overlay { ToastHost() }
