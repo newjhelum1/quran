@@ -108,7 +108,6 @@ struct HomeScreen: View {
             ]
             PrayerDayCard(
                 nextPrayer: tr(prayerNameKey(pair?.next.prayer ?? .none, today: date)),
-                nextTime: time(pair?.next.time),
                 countdown: formatCountdown(millis: pair.map { now.millis(until: $0.next.time) }),
                 prayers: five.map { key, at, prayer in
                     TimelineItem(label: tr(key), time: time(local(at)), active: prayer == pair?.previous.prayer)
@@ -211,7 +210,6 @@ private struct TodayDates: View {
 /// the sun (or the moon, below the horizon) where now is, and the five names and times.
 private struct PrayerDayCard: View {
     let nextPrayer: String
-    let nextTime: String
     let countdown: String
     let prayers: [TimelineItem]
     let position: Double
@@ -227,19 +225,12 @@ private struct PrayerDayCard: View {
             LinearGradient(colors: [sky.top, sky.bottom], startPoint: .top, endPoint: .bottom)
             if sky.stars { Stars(ink: .white) }
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Txt(tr("timeUntilPrayer", nextPrayer), 14, ink.opacity(0.85), .medium, lines: 1)
-                            .id(nextPrayer)
-                            .transition(.opacity)
-                        Txt(countdown, 32, ink, .semibold, lines: 1, tracking: 1, tabular: true)
-                    }
-                    Spacer(minLength: 0)
-                    Txt(nextTime, 15, ink, .semibold, lines: 1, tabular: true)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 5)
-                        .background(ink.opacity(0.14), in: Capsule())
-                        .padding(.top, 2)
+                // The next prayer's time is in the row below; the top keeps to the countdown.
+                VStack(alignment: .leading, spacing: 0) {
+                    Txt(tr("timeUntilPrayer", nextPrayer), 13, ink.opacity(0.85), .medium, lines: 1)
+                        .id(nextPrayer)
+                        .transition(.opacity)
+                    Txt(countdown, 28, ink, .semibold, lines: 1, tracking: 1, tabular: true)
                 }
                 .padding(.horizontal, 14)
                 .animation(Motion.easeOut(Motion.page), value: nextPrayer)
@@ -255,21 +246,20 @@ private struct PrayerDayCard: View {
                             Capsule()
                                 .fill(p.accent)
                                 .frame(width: 24, height: 3)
-                                .padding(.top, 3)
+                                .padding(.top, 2)
                                 .opacity(active ? 1 : 0)
                         }
-                        .padding(.top, 5)
                         .frame(maxWidth: .infinity)
                     }
                 }
                 .padding(.horizontal, 6)
                 .animation(Motion.easeOut(Motion.page), value: prayers.firstIndex { $0.active })
             }
-            .padding(.top, 14)
-            .padding(.bottom, 8)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
         }
         .animation(.easeOut(duration: 1.6), value: scene)
-        .frame(height: 244)
+        .frame(height: 196)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .pressable(action)
     }
