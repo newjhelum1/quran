@@ -146,11 +146,15 @@ private struct TimePart: View {
         let sky = CountdownColors.of(dark: p.dark)
         let text = pad && value < 10 ? localNumber(0) + localNumber(value) : localNumber(value)
         VStack(spacing: 0) {
-            Txt(text, 30, sky.ink, .semibold, lines: 1, tabular: true)
+            // Only the digits that change roll, down as the time runs out, quick and blurred in motion.
+            Text(text)
+                .font(AppFont.sans(30, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(sky.ink)
+                .lineLimit(1)
                 .shadow(color: sky.moon.opacity(sky.glow), radius: 12)
-                .id(text)
-                .transition(still ? .identity : .asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .move(edge: .top).combined(with: .opacity)))
-                .animation(Motion.easeOut(0.45), value: text)
+                .contentTransition(still ? .identity : .numericText(countsDown: true))
+                .animation(still ? nil : .snappy(duration: 0.32, extraBounce: 0.12), value: value)
             Txt(tr(label).uppercased(), 10, sky.ink.opacity(0.7), lines: 1, tracking: 1.2)
         }
         .frame(width: 54)
@@ -230,13 +234,14 @@ struct CountdownStrip: View {
             let now = LocalDateTime.now()
             let s = RafeeqCore.Settings.shared
             if let state = Countdown.at(now, cache.occasions(s.location, now.date, s, features.homeCountdown)) {
-                StripContent(state: state)
+                CountdownStripBar(state: state)
             }
         }
     }
 }
 
-private struct StripContent: View {
+/// The slim bar itself; Home's banner turns into it as it folds away.
+struct CountdownStripBar: View {
     let state: Countdown.State
     @Environment(\.palette) private var p
 
@@ -255,8 +260,13 @@ private struct StripContent: View {
             if let left = state.leftMillis {
                 let secs = left / 1000
                 Txt(tr(state.titleKey), 12, sky.inkSoft, .medium, lines: 1)
-                Txt("\(localNumber(secs / 86_400)) \(tr("countdownDays"))  \(two(secs % 86_400 / 3_600)):\(two(secs % 3_600 / 60)):\(two(secs % 60))",
-                    14, sky.ink, .semibold, lines: 1, tabular: true)
+                Text("\(localNumber(secs / 86_400)) \(tr("countdownDays"))  \(two(secs % 86_400 / 3_600)):\(two(secs % 3_600 / 60)):\(two(secs % 60))")
+                    .font(AppFont.sans(14, .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(sky.ink)
+                    .lineLimit(1)
+                    .contentTransition(.numericText(countsDown: true))
+                    .animation(.snappy(duration: 0.28), value: secs)
             } else {
                 Txt(tr(state.titleKey), 14, sky.ink, .semibold, lines: 1)
             }

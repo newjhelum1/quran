@@ -52,16 +52,26 @@ struct HomeScreen: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
+            .overlay(alignment: .top) {
+                // As the banner folds under the app bar it turns into the slim bar the other screens show.
+                if let countdown {
+                    let shown = min(max((folded - (countdownHeight - countdownStripHeight - 24)) / 24, 0), 1)
+                    CountdownStripBar(state: countdown)
+                        .opacity(shown)
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .background(p.background)
         .overlay(alignment: .bottomTrailing) {
             SearchFab().padding(.horizontal, 16).padding(.bottom, 16)
         }
         .task {
-            // The clock ticks every second, on the second.
+            // The clock ticks every second, just after the second turns: waking a hair early
+            // or late used to show one second twice and then skip the next.
             while !Task.isCancelled {
-                let ms = Date().timeIntervalSince1970 * 1000
-                try? await Task.sleep(for: .milliseconds(1000 - Int(ms) % 1000))
+                let ms = Int(Date().timeIntervalSince1970 * 1000) % 1000
+                try? await Task.sleep(for: .milliseconds(1000 - ms + 15), tolerance: .milliseconds(5))
                 now = .now()
             }
         }
