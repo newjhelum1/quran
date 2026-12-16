@@ -27,6 +27,8 @@ concurrency:
 jobs:
   deploy:
     name: Build and deploy to Cloudflare Pages
+    # Rafeeq's website only: the Quran app's fork (newjhelum1/quran) carries this file too.
+    if: github.repository == 'teamsazen/Rafeeq'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:

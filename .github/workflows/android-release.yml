@@ -48,7 +48,7 @@ env:
 jobs:
   build:
     name: Build signed AAB and APK
-    # Rafeeq's own release: the Quran app's fork (newjhelum1/quran) has its own workflow and secrets.
+    # Rafeeq's own release only: the Quran app's fork (newjhelum1/quran) carries this file too.
     if: github.repository == 'teamsazen/Rafeeq'
     runs-on: ubuntu-latest
     timeout-minutes: 45
