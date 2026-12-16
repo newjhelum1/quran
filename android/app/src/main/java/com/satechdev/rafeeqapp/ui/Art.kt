@@ -40,14 +40,14 @@ import kotlin.math.sin
  * and scene_artwork.dart), drawn with the same shapes and coordinates.
  */
 
-/** The illustration colours, from the palette: teal and gold in both themes. */
+/** The illustration colours, from the palette and Rafeeq's gold, in both themes. */
 class ArtColors(val palette: Palette) {
     val dark = palette.dark
     val primary = if (dark) palette.selectedCard else palette.accent
-    val gold = Palette.Dark.accent
+    val gold = Color(0xFFC0A35C)
     val surface = palette.card
     val surfaceDeep = if (dark) lerp(palette.card, palette.subtitle, .22f) else lerp(palette.card, palette.selectedCard, .2f)
-    val wood = if (dark) lerp(Palette.Dark.accent, Color.Black, .45f) else palette.selectedCard
+    val wood = if (dark) lerp(gold, Color.Black, .45f) else palette.selectedCard
 
     val primaryDeep get() = lerp(primary, Color.Black, .3f)
     val goldLight get() = lerp(gold, Color.White, .45f)

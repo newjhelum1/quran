@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.search.SearchText
+import com.satechdev.rafeeqapp.data.search.Fuzzy
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import com.satechdev.rafeeqapp.data.audio.QuranAudio
@@ -78,7 +80,9 @@ import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.quran.Ayah
 import com.satechdev.rafeeqapp.data.quran.JuzNames
+import com.satechdev.rafeeqapp.data.quran.Surah
 import com.satechdev.rafeeqapp.data.quran.QuranStore
 import com.satechdev.rafeeqapp.data.quran.QuranText
 import com.satechdev.rafeeqapp.data.quran.SurahNames
@@ -98,6 +102,11 @@ import kotlinx.coroutines.launch
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
+/** The page search asked the Qur'an tab to open on (0 surahs, 1 juz, 2 bookmarks); null once it has. */
+object QuranTabPage {
+    var requested by mutableStateOf<Int?>(null)
+}
+
 /** The Qur'an tab, as lib/ui/quran/read_quran_home_screen.dart: surahs, juz and bookmarks. */
 @Composable
 fun QuranHomeScreen(onBack: () -> Unit) {
@@ -112,6 +121,10 @@ fun QuranHomeScreen(onBack: () -> Unit) {
     val search = rememberTextFieldState()
     val pager = rememberPagerState { 3 }
     val scope = rememberCoroutineScope()
+    // Search can open the tab on surahs, juz or bookmarks.
+    LaunchedEffect(QuranTabPage.requested) {
+        QuranTabPage.requested?.let { pager.scrollToPage(it); QuranTabPage.requested = null }
+    }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
         // App bar: the title, or the search field while searching.
@@ -131,7 +144,7 @@ fun QuranHomeScreen(onBack: () -> Unit) {
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             decorator = { field ->
                                 Box(Modifier.padding(vertical = 10.dp)) {
-                                    if (search.text.isEmpty()) Txt(tr(R.string.searchQuranHint), style(15.sp, p.subtitle), maxLines = 1)
+                                    if (search.text.isEmpty()) Txt(tr(R.string.quranTabSearchHint), style(15.sp, p.subtitle), maxLines = 1)
                                     field()
                                 }
                             },
@@ -164,7 +177,7 @@ fun QuranHomeScreen(onBack: () -> Unit) {
                 Txt(tr(R.string.errorLoadingQuranData), style(14.sp, p.title))
             }
             text == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
-            searching -> SurahList(text, search.text.toString())
+            searching -> QuranTabResults(text, search.text.toString())
             else -> HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 when (page) {
                     0 -> SurahList(text, "")
@@ -177,7 +190,7 @@ fun QuranHomeScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun BackArrow(onBack: () -> Unit) {
+internal fun BackArrow(onBack: () -> Unit) {
     val mirror = if (Settings.language.rtl) -1f else 1f
     Box(Modifier.size(56.dp).pressable(onBack, scale = .9f), contentAlignment = Alignment.Center) {
         AppIcon(Glyph.ArrowBack, palette.title, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
@@ -237,38 +250,41 @@ internal fun Tabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit) 
 private fun index(n: Int) = (if (n < 10) localNumber(0) else "") + localNumber(n)
 
 @Composable
-private fun SurahList(quran: QuranText, query: String) {
+private fun SurahList(quran: QuranText, @Suppress("UNUSED_PARAMETER") query: String) {
+    IndexList(quran.surahs.size) { i -> SurahCard(quran.surahs[i]) }
+}
+
+/** A surah's row; in search it also gives the ayah count, so a match by count is plain to see. */
+@Composable
+private fun SurahCard(surah: Surah, ayahCount: Boolean = false) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val urdu = Settings.language.rtl
-    val q = query.trim().lowercase()
-    val surahs = if (q.isEmpty()) quran.surahs else quran.surahs.filter {
-        it.number.toString() == q || it.name.contains(q) || it.englishName.lowercase().contains(q) ||
-            it.englishNameTranslation.lowercase().contains(q) || SurahNames.urdu[it.number].contains(q)
-    }
-    IndexList(surahs.size) { i ->
-        val surah = surahs[i]
-        IndexCard(
-            heroKey = "surah-${surah.number}",
-            index = index(surah.number),
-            title = if (urdu) SurahNames.urdu[surah.number] else surah.englishName,
-            subtitle = if (urdu) SurahNames.urduMeanings[surah.number] else surah.englishNameTranslation,
-            onClick = { nav.push(Route.QuranReader(surah = surah.number)) },
-            playback = Playback(PlaybackScope.Surah, surah.number) {
-                nav.push(Route.QuranReader(surah = surah.number))
-                playAudio(context) { QuranAudio.playSurah(context, surah.number) }
-            },
-        )
-    }
+    val meaning = if (urdu) SurahNames.urduMeanings[surah.number] else surah.englishNameTranslation
+    IndexCard(
+        heroKey = "surah-${surah.number}",
+        index = index(surah.number),
+        title = if (urdu) SurahNames.urdu[surah.number] else surah.englishName,
+        subtitle = if (ayahCount) meaning + "  ·  " + tr(R.string.ayahsCount, localNumber(surah.ayahs.size)) else meaning,
+        onClick = { nav.push(Route.QuranReader(surah = surah.number)) },
+        playback = Playback(PlaybackScope.Surah, surah.number) {
+            nav.push(Route.QuranReader(surah = surah.number))
+            playAudio(context) { QuranAudio.playSurah(context, surah.number) }
+        },
+    )
 }
 
 @Composable
 private fun JuzList() {
+    IndexList(30) { i -> JuzCard(i + 1) }
+}
+
+@Composable
+private fun JuzCard(juz: Int) {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val urdu = Settings.language.rtl
-    IndexList(30) { i ->
-        val juz = i + 1
+    val i = juz - 1
         IndexCard(
             heroKey = "juz-$juz",
             index = index(juz),
@@ -280,7 +296,6 @@ private fun JuzList() {
                 playAudio(context) { QuranAudio.playJuz(context, juz) }
             },
         )
-    }
 }
 
 @Composable
@@ -326,9 +341,7 @@ private fun BookmarksList(quran: QuranText) {
     val nav = LocalNavigator.current
     val p = palette
     val urdu = Settings.language.rtl
-    val marks = Settings.bookmarks
-        .mapNotNull { b -> quran.surahs.getOrNull(b.surah - 1)?.let { s -> s.ayahs.firstOrNull { it.numberInSurah == b.ayah }?.let { s to it } } }
-        .sortedWith(compareBy({ it.first.number }, { it.second.numberInSurah }))
+    val marks = bookmarkedAyahs(quran)
     if (marks.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             AppIcon(Glyph.BookmarkBorder, p.subtitle.copy(alpha = .6f), 48.dp)
@@ -339,8 +352,20 @@ private fun BookmarksList(quran: QuranText) {
         }
         return
     }
-    IndexList(marks.size) { i ->
-        val (surah, ayah) = marks[i]
+    IndexList(marks.size) { i -> BookmarkCard(marks[i].first, marks[i].second) }
+}
+
+/** The ayahs bookmarked, in mushaf order. */
+private fun bookmarkedAyahs(quran: QuranText): List<Pair<Surah, Ayah>> = Settings.bookmarks
+    .mapNotNull { b -> quran.surahs.getOrNull(b.surah - 1)?.let { s -> s.ayahs.firstOrNull { it.numberInSurah == b.ayah }?.let { s to it } } }
+    .sortedWith(compareBy({ it.first.number }, { it.second.numberInSurah }))
+
+@Composable
+private fun BookmarkCard(surah: Surah, ayah: Ayah) {
+    val nav = LocalNavigator.current
+    val p = palette
+    val urdu = Settings.language.rtl
+    run {
         val text = ayah.withoutBismillah()
         Column(
             Modifier.fillMaxWidth().pressable({ nav.push(Route.QuranReader(surah = surah.number, ayah = ayah.numberInSurah)) })
@@ -411,6 +436,158 @@ private fun PlayAction(playback: Playback) {
                 1 -> PlayingWave(p.accent)
                 else -> AppIcon(Glyph.Play, p.accent.copy(alpha = .75f), 26.dp)
             }
+        }
+    }
+}
+
+// ---------- Search ----------
+
+/**
+ * What the Qur'an tab's search found: surahs (by name in English, Urdu or Arabic, in loose
+ * spellings, by meaning, number or ayah count), juz (by number or name), bookmarks, and an
+ * ayah given as "2:255". As the iOS app's.
+ */
+private class QuranTabFound(
+    var ayah: Pair<Surah, Int>? = null,
+    val surahs: MutableList<Surah> = mutableListOf(),
+    val juz: MutableList<Int> = mutableListOf(),
+    val bookmarks: MutableList<Pair<Surah, Ayah>> = mutableListOf(),
+) {
+    val isEmpty get() = ayah == null && surahs.isEmpty() && juz.isEmpty() && bookmarks.isEmpty()
+}
+
+private val surahWords = setOf("surah", "surat", "sura", "surha", "soorah", "سورت", "سورہ", "سوره", "سورة")
+private val juzWords = setOf("juz", "juzz", "para", "parah", "parha", "sipara", "siparah", "پارہ", "پاره", "سپارہ", "جز", "جزء")
+private val ayahWords = setOf("ayah", "ayahs", "ayat", "ayaat", "ayats", "aayat", "verse", "verses", "آیات", "آیت", "ايات", "آيات")
+
+private fun quranTabSearch(query: String, quran: QuranText): QuranTabFound {
+    val words = SearchText.fold(query).split(" ").filter { it.isNotEmpty() }
+    val found = QuranTabFound()
+    if (words.isEmpty()) return found
+    val surahOnly = words.any { it in surahWords }
+    val juzOnly = words.any { it in juzWords }
+    val byCount = words.any { it in ayahWords }
+    val rest = words.filter { it !in surahWords && it !in juzWords && it !in ayahWords }
+    val numbers = rest.mapNotNull { it.toIntOrNull() }
+    val marks = bookmarkedAyahs(quran)
+
+    // "2:255", "2 255": that ayah.
+    if (numbers.size == 2 && rest.size == 2 && numbers[0] in 1..114) {
+        val s = quran.surahs[numbers[0] - 1]
+        if (numbers[1] in 1..s.ayahs.size) found.ayah = s to numbers[1]
+        found.bookmarks += marks.filter { it.first.number == numbers[0] && it.second.numberInSurah == numbers[1] }
+        return found
+    }
+    // A number: the surah and juz of that number, and surahs with that many ayahs.
+    if (numbers.size == 1 && rest.size == 1) {
+        val n = numbers[0]
+        if (!juzOnly && !byCount && n in 1..114) found.surahs += quran.surahs[n - 1]
+        if (!juzOnly) found.surahs += quran.surahs.filter { it.ayahs.size == n && it !in found.surahs }
+        if (!surahOnly && !byCount && n in 1..30) found.juz += n
+        if (!juzOnly && !byCount) found.bookmarks += marks.filter { it.first.number == n }
+        return found
+    }
+    if (rest.isEmpty()) {
+        // Only "surah", "para" or "ayat": all of that kind.
+        if (juzOnly) found.juz += 1..30 else found.surahs += quran.surahs
+        return found
+    }
+
+    fun names(text: String): QuranTabFound {
+        val f = QuranTabFound()
+        if (!juzOnly) {
+            f.surahs += quran.surahs
+                .map { s -> s to Fuzzy.score(text, s.englishName, s.englishNameTranslation, SurahNames.urdu[s.number], SurahNames.urduMeanings[s.number], s.name) }
+                .filter { it.second >= 64 }
+                .sortedByDescending { it.second }
+                .map { it.first }
+        }
+        if (!surahOnly) {
+            f.juz += (1..30).filter { j -> Fuzzy.score(text, JuzNames.urdu[j - 1], JuzNames.english.getOrElse(j - 1) { "" }) >= 75 }
+        }
+        if (!juzOnly) {
+            // Bookmarks: by their surah's name, or the words of the ayah itself.
+            val ids = f.surahs.map { it.number }.toSet()
+            val folded = SearchText.fold(text)
+            val arabic = SearchText.hasArabic(text)
+            f.bookmarks += marks.filter { m -> m.first.number in ids || (arabic && folded.length >= 2 && SearchText.fold(m.second.text).contains(folded)) }
+        }
+        return f
+    }
+    val all = names(rest.joinToString(" "))
+    if (!all.isEmpty || rest.size < 2) return all
+    // Nothing for the words together: what each word finds on its own ("surat maida", "mulk tilawat").
+    for (word in rest) {
+        val f = names(word)
+        found.surahs += f.surahs.filter { it !in found.surahs }
+        found.juz += f.juz.filter { it !in found.juz }
+        found.bookmarks += f.bookmarks.filter { b -> found.bookmarks.none { it.second.number == b.second.number } }
+    }
+    return found
+}
+
+/** The Qur'an tab's search results, by kind. */
+@Composable
+private fun QuranTabResults(quran: QuranText, query: String) {
+    val nav = LocalNavigator.current
+    val p = palette
+    val urdu = Settings.language.rtl
+    if (query.isBlank()) return SurahList(quran, "")
+    val found = remember(query, quran, Settings.bookmarks) { quranTabSearch(query, quran) }
+    if (found.isEmpty) {
+        Box(Modifier.fillMaxSize().padding(top = 48.dp), contentAlignment = Alignment.TopCenter) {
+            Txt(tr(R.string.noResultsFound), style(15.sp, p.subtitle, align = TextAlign.Center))
+        }
+        return
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            Modifier.widthIn(max = 760.dp).fillMaxSize(),
+            contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            found.ayah?.let { (surah, n) ->
+                item(key = "ayah-head") { ResultHeading(tr(R.string.goToAyah)) }
+                item(key = "ayah") {
+                    Row(
+                        Modifier.fillMaxWidth().pressable({ nav.push(Route.QuranReader(surah = surah.number, ayah = n)) })
+                            .clip(RoundedCornerShape(12.dp)).background(p.card).padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AppIcon(Glyph.MenuBook, p.accent, 22.dp)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Txt((if (urdu) SurahNames.urdu[surah.number] else surah.englishName) + "  ·  " + tr(R.string.ayahNumber, localNumber(n)), style(16.sp, p.title, FontWeight.SemiBold), maxLines = 1)
+                            Spacer(Modifier.height(3.dp))
+                            Txt(localNumber(surah.number) + ":" + localNumber(n), style(14.sp, p.subtitle), maxLines = 1)
+                        }
+                    }
+                }
+            }
+            if (found.surahs.isNotEmpty()) {
+                item(key = "surah-head") { ResultHeading(tr(R.string.surah), found.surahs.size) }
+                items(found.surahs.size, key = { "s-${found.surahs[it].number}" }) { SurahCard(found.surahs[it], ayahCount = true) }
+            }
+            if (found.juz.isNotEmpty()) {
+                item(key = "juz-head") { ResultHeading(tr(R.string.juz), found.juz.size) }
+                items(found.juz.size, key = { "j-${found.juz[it]}" }) { JuzCard(found.juz[it]) }
+            }
+            if (found.bookmarks.isNotEmpty()) {
+                item(key = "mark-head") { ResultHeading(tr(R.string.bookmarks), found.bookmarks.size) }
+                items(found.bookmarks.size, key = { "b-${found.bookmarks[it].second.number}" }) { BookmarkCard(found.bookmarks[it].first, found.bookmarks[it].second) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResultHeading(text: String, count: Int? = null) {
+    val p = palette
+    Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(text, style(13.sp, p.subtitle, FontWeight.SemiBold), maxLines = 1)
+        if (count != null) {
+            Spacer(Modifier.width(8.dp))
+            Txt(localNumber(count), style(13.sp, p.accent, FontWeight.SemiBold))
         }
     }
 }

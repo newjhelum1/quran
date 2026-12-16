@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- Icon options for the Quran app, drawn as flat vectors. #1 … #6 renders one option at 1024px;
+     #board lays all six out at store size and home-screen size to compare. -->
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif}
+#one{width:1024px;height:1024px}
+#board{display:none;width:1500px;padding:56px;background:#F2F3F7}
+#board h1{font-size:30px;color:#141B2D;margin-bottom:6px;font-weight:700}
+#board p.sub{font-size:17px;color:#5A6378;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 40px}
+.tile{display:flex;flex-direction:column;align-items:center}
+.big{width:300px;height:300px;border-radius:66px;overflow:hidden;box-shadow:0 10px 30px rgba(20,27,45,.16)}
+.big svg,.small svg{width:100%;height:100%;display:block}
+.row{display:flex;gap:16px;margin-top:18px;align-items:center}
+.small{width:60px;height:60px;border-radius:14px;overflow:hidden}
+.circle{width:60px;height:60px;border-radius:50%;overflow:hidden}
+.circle svg{width:100%;height:100%;display:block}
+.dark{background:#111;padding:8px;border-radius:12px}
+.name{margin-top:14px;font-size:20px;font-weight:700;color:#141B2D}
+.note{font-size:15px;color:#5A6378;margin-top:4px;text-align:center;max-width:330px}
+</style></head><body>
+<div id="one"></div>
+<div id="board"><h1>Quran: Qibla &amp; Prayer Times · icon options</h1>
+<p class="sub">Each at store size, then as it sits on a phone: rounded, round mask, and on a dark wallpaper.</p>
+<div class="grid" id="grid"></div></div>
+<script>
+const NAVY='#0F1E4A', ROYAL='#1E3A8A', ROYAL2='#2A4FC4', DEEP='#142B72', GOLD='#E2B857', GOLD2='#C99A3A', CREAM='#FBF6EA', PAGE2='#E9E2CF';
+// An open book: two pages meeting at the spine, at (cx, top) with width w.
+function book(cx, top, w, fillL, fillR, spine){
+  const h=w*.62, s=w/440;
+  const L=`M${cx} ${top+30*s} C${cx-60*s} ${top-2*s} ${cx-150*s} ${top-10*s} ${cx-220*s} ${top+12*s} L${cx-220*s} ${top+h} C${cx-150*s} ${top+h-22*s} ${cx-60*s} ${top+h-14*s} ${cx} ${top+h+18*s} Z`;
+  const R=`M${cx} ${top+30*s} C${cx+60*s} ${top-2*s} ${cx+150*s} ${top-10*s} ${cx+220*s} ${top+12*s} L${cx+220*s} ${top+h} C${cx+150*s} ${top+h-22*s} ${cx+60*s} ${top+h-14*s} ${cx} ${top+h+18*s} Z`;
+  let lines='';
+  if(spine){ for(let i=0;i<4;i++){const y=top+(78+i*42)*s;
+    lines+=`<path d="M${cx-188*s} ${y-6*s} C${cx-140*s} ${y-18*s} ${cx-80*s} ${y-14*s} ${cx-34*s} ${y+4*s}" stroke="${spine}" stroke-width="${9*s}" stroke-linecap="round" fill="none" opacity=".55"/>`;
+    lines+=`<path d="M${cx+188*s} ${y-6*s} C${cx+140*s} ${y-18*s} ${cx+80*s} ${y-14*s} ${cx+34*s} ${y+4*s}" stroke="${spine}" stroke-width="${9*s}" stroke-linecap="round" fill="none" opacity=".55"/>`;}}
+  return `<path d="${L}" fill="${fillL}"/><path d="${R}" fill="${fillR}"/>${lines}`;
+}
+function star8(cx,cy,r,attrs){
+  const sq=(a)=>{let p=[];for(let i=0;i<4;i++){const t=a+i*Math.PI/2;p.push(`${cx+r*Math.cos(t)},${cy+r*Math.sin(t)}`)}return p.join(' ')};
+  return `<polygon points="${sq(Math.PI/4)}" ${attrs}/><polygon points="${sq(0)}" ${attrs}/>`;
+}
+function smallStar(cx,cy,r,fill){ // five-point star
+  let p=[];for(let i=0;i<10;i++){const rr=i%2?r*.45:r, t=-Math.PI/2+i*Math.PI/5;p.push(`${cx+rr*Math.cos(t)},${cy+rr*Math.sin(t)}`)}
+  return `<polygon points="${p.join(' ')}" fill="${fill}"/>`;
+}
+const defs=`<defs>
+ <linearGradient id="royal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ROYAL2}"/><stop offset="1" stop-color="${DEEP}"/></linearGradient>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2C66"/><stop offset="1" stop-color="${NAVY}"/></linearGradient>
+ <mask id="moon"><rect width="1024" height="1024" fill="#fff"/><circle cx="600" cy="400" r="250" fill="#000"/></mask>
+</defs>`;
+const options=[
+ {name:'1 · Rehal', note:'The open Quran on its crossed stand: the most direct, made flat and quiet.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  <path d="M370 640 L668 846" stroke="${GOLD}" stroke-width="50" stroke-linecap="round"/>
+  <path d="M654 640 L356 846" stroke="${GOLD}" stroke-width="50" stroke-linecap="round"/>
+  ${book(512,360,500,CREAM,PAGE2,'#9AA7C7')}`},
+ {name:'2 · Mihrab', note:'An arch of light over the open book: prayer and the Quran in one shape.', svg:()=>`
+  <rect width="1024" height="1024" fill="${DEEP}"/>
+  <path d="M300 800 L300 500 C300 360 410 290 512 214 C614 290 724 360 724 500 L724 800 Z" fill="${ROYAL}"/>
+  <path d="M300 800 L300 500 C300 360 410 290 512 214 C614 290 724 360 724 500 L724 800" stroke="${GOLD}" stroke-width="30" fill="none" stroke-linejoin="round"/>
+  ${book(512,560,360,CREAM,PAGE2,null)}`},
+ {name:'3 · Star', note:'The eight-pointed star of the Quran\'s ḥizb marks, holding the open book.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  ${star8(512,512,330,`fill="${DEEP}" stroke="${GOLD}" stroke-width="22" stroke-linejoin="round"`)}
+  ${book(512,435,380,CREAM,PAGE2,null)}`},
+ {name:'4 · Crescent', note:'A gold crescent cradling the open book, on a night sky.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#night)"/>
+  <circle cx="512" cy="470" r="300" fill="${GOLD}" mask="url(#moon)"/>
+  ${smallStar(720,300,40,GOLD)}
+  ${book(540,560,380,CREAM,PAGE2,null)}`},
+ {name:'5 · Qibla', note:'A compass whose needle finds the Kaaba, over the open book.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  <circle cx="512" cy="512" r="318" fill="none" stroke="${CREAM}" stroke-width="18" opacity=".9"/>
+  ${[0,90,180,270].map(a=>`<line x1="512" y1="214" x2="512" y2="250" stroke="${CREAM}" stroke-width="18" stroke-linecap="round" transform="rotate(${a} 512 512)"/>`).join('')}
+  <rect x="470" y="268" width="84" height="84" rx="8" fill="#111827"/><rect x="470" y="288" width="84" height="12" fill="${GOLD}"/>
+  <path d="M512 372 L540 520 L512 548 L484 520 Z" fill="${GOLD}"/>
+  ${book(512,572,300,CREAM,PAGE2,null)}`},
+ {name:'6 · Light page', note:'Cream and navy, the book as one bold mark under a star: calm and timeless.', svg:()=>`
+  <rect width="1024" height="1024" fill="${CREAM}"/>
+  ${star8(512,300,92,`fill="${GOLD}"`)}
+  ${book(512,470,540,ROYAL,DEEP,null)}`},
+];
+function svg(i){return `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">${defs}${options[i].svg()}</svg>`}
+const h=location.hash.slice(1);
+if(h==='board'){
+  document.getElementById('one').style.display='none';
+  document.getElementById('board').style.display='block';
+  document.getElementById('grid').innerHTML=options.map((o,i)=>`<div class="tile"><div class="big">${svg(i)}</div>
+   <div class="row"><div class="small">${svg(i)}</div><div class="circle">${svg(i)}</div><div class="dark"><div class="small">${svg(i)}</div></div></div>
+   <div class="name">${o.name}</div><div class="note">${o.note}</div></div>`).join('');
+} else {
+  document.getElementById('one').innerHTML=svg((parseInt(h)||1)-1);
+}
+</script></body></html>

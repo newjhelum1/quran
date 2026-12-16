@@ -1,10 +1,10 @@
 import RafeeqCore
 import SwiftUI
 
-private let tipSeenKey = "homeCountdownTipSeen.v1"
+private let tipSeenKey = "homeCountdownPromptSeen.v2"
 
-/// The countdown's sheet: big or slim, both pictured, and the way to Customize Home. It opens
-/// once by itself and on a tap on the countdown; RootView presents it.
+/// The countdown's question: keep it on Home or hide it (Customize Home brings it back). It
+/// asks once by itself and on a tap on the countdown; RootView presents it.
 @MainActor @Observable final class CountdownSheet {
     static let shared = CountdownSheet()
     var visible = false
@@ -12,11 +12,11 @@ private let tipSeenKey = "homeCountdownTipSeen.v1"
 }
 
 extension View {
-    /// Once, while Home shows the big Ramadan or Eid countdown: opens the countdown's sheet.
+    /// Once, while Home shows the Ramadan or Eid countdown: opens the countdown's sheet.
     /// Waits until the first-launch note has been read.
     func countdownTip(showing: Bool) -> some View { modifier(CountdownTip(showing: showing)) }
 
-    /// Presents the countdown's sheet whenever it is asked for.
+    /// Asks the countdown's question whenever it is asked for.
     func countdownSheetHost() -> some View { modifier(CountdownSheetHost()) }
 }
 
@@ -35,102 +35,20 @@ private struct CountdownTip: ViewModifier {
     }
 }
 
+/// The question, as an iOS alert: Keep It, or Hide It, which folds the countdown away.
 private struct CountdownSheetHost: ViewModifier {
-    @State private var height: CGFloat = 560
-    @Environment(Navigator.self) private var nav
-    @Environment(\.palette) private var p
-
     func body(content: Content) -> some View {
         let sheet = CountdownSheet.shared
         content
-            .sheet(isPresented: Binding(get: { sheet.visible }, set: { sheet.visible = $0 })) {
-                TipContent(onHeight: { height = $0 }, done: { sheet.visible = false }, customize: {
-                    sheet.visible = false
-                    Task {
-                        try? await Task.sleep(for: .milliseconds(350))
-                        nav.push(.customizeHome)
-                    }
-                })
-                .presentationDetents([.height(height)])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(p.background)
-                .blursBehind()
+            .alert(tr("countdownPromptTitle"), isPresented: Binding(get: { sheet.visible }, set: { sheet.visible = $0 })) {
+                Button(tr("countdownKeep"), role: .cancel) {}
+                Button(tr("countdownHide"), role: .destructive, action: hide)
+            } message: {
+                Text(tr("countdownPromptBody"))
             }
     }
-}
 
-private struct TipContent: View {
-    let onHeight: (CGFloat) -> Void
-    let done: () -> Void
-    let customize: () -> Void
-    @Environment(\.palette) private var p
-    @Environment(\.appLanguage) private var language
-
-    var body: some View {
-        let layout = HomeLayout.shared
-        let urdu = language.rtl
-        ScrollView {
-            VStack(spacing: 0) {
-                Txt(tr("countdownTipTitle"), 20, p.title, .bold, align: .center, leading: urdu ? 6 : 2).frame(maxWidth: .infinity)
-                Spacer().frame(height: 8)
-                Txt(tr("countdownTipBody"), 15, p.subtitle, align: .center, leading: urdu ? 8 : 4).frame(maxWidth: .infinity)
-                Spacer().frame(height: 18)
-                HStack(spacing: 10) {
-                    LayoutChoice(big: true, selected: layout.bigCountdown, label: tr("countdownTipBig")) { layout.setBigCountdown(true) }
-                    LayoutChoice(big: false, selected: !layout.bigCountdown, label: tr("countdownTipSlim")) { layout.setBigCountdown(false) }
-                }
-                Spacer().frame(height: 20)
-                Pill(label: tr("gotIt"), filled: true, action: done)
-                Spacer().frame(height: 8)
-                Pill(label: tr("customizeHome"), filled: false, icon: .tune, action: customize)
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 28)
-            .padding(.bottom, 12)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
-        }
-        .scrollBounceBehavior(.basedOnSize)
-    }
-}
-
-/// Home itself, small, with the big countdown or the slim bar; picking it switches Home to it.
-private struct LayoutChoice: View {
-    let big: Bool
-    let selected: Bool
-    let label: String
-    let action: () -> Void
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        let edge = selected ? p.accent : p.divider
-        // The top of Home as wide as the phone, scaled down to the tile; only the tile takes taps.
-        let width = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.screen.bounds.width ?? 390
-        VStack(spacing: 10) {
-            Color.clear
-                .aspectRatio(1 / 1.25, contentMode: .fit)
-                .overlay(alignment: .topLeading) {
-                    GeometryReader { g in
-                        HomeScreen(previewBigCountdown: big)
-                            .frame(width: width, height: width * 1.25)
-                            .scaleEffect(g.size.width / width, anchor: .topLeading)
-                    }
-                    .allowsHitTesting(false)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 18))
-                .overlay(RoundedRectangle(cornerRadius: 18).stroke(edge, lineWidth: selected ? 2 : 1))
-            HStack(spacing: 8) {
-                ZStack {
-                    Circle().fill(selected ? p.accent : p.background)
-                    Circle().stroke(edge, lineWidth: 1.5)
-                    if selected { Icon(.check, p.background, 14) }
-                }
-                .frame(width: 20, height: 20)
-                Txt(label, 14, selected ? p.title : p.subtitle, .semibold, lines: 1)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-        .animation(.easeInOut(duration: 0.18), value: selected)
-        .pressable(scale: 0.96, action)
+    private func hide() {
+        withAnimation(.smooth(duration: 0.45)) { HomeLayout.shared.setCountdown(false) }
     }
 }

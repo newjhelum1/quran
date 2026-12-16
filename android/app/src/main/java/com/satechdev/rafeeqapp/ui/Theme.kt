@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.ui
 
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import android.content.res.AssetManager
 import androidx.compose.animation.core.CubicBezierEasing
@@ -40,7 +41,11 @@ data class Palette(
     val navShadow: Color,
 ) {
     companion object {
-        val Light = Palette(
+        /** This brand's (build.gradle.kts, productFlavors): Rafeeq's beige, teal and gold, or the Quran app's blues. */
+        val Light get() = if (BuildConfig.QURAN) QuranLight else RafeeqLight
+        val Dark get() = if (BuildConfig.QURAN) QuranDark else RafeeqDark
+
+        private val RafeeqLight = Palette(
             dark = false,
             background = Color(0xFFFFFEFA),
             card = Color(0xFFEFE8D9),
@@ -61,7 +66,7 @@ data class Palette(
             navIndicator = Color(0xFF125E5C).copy(alpha = .1f),
             navShadow = Color.Transparent,
         )
-        val Dark = Palette(
+        private val RafeeqDark = Palette(
             dark = true,
             background = Color(0xFF111212),
             card = Color(0xFF172021),
@@ -74,6 +79,49 @@ data class Palette(
             checkForeground = Color(0xFF1B3030),
             selectedTitle = Color(0xFFF6F6F2),
             selectedSubtitle = Color(0xFFC4C9C7),
+            navTop = Color.Black.copy(alpha = .32f),
+            navBottom = Color.Black.copy(alpha = .58f),
+            navBorder = Color.White.copy(alpha = .14f),
+            navForeground = Color.White.copy(alpha = .68f),
+            navSelected = Color.White,
+            navIndicator = Color.White.copy(alpha = .16f),
+            navShadow = Color.Black.copy(alpha = .54f),
+        )
+        // The Quran app: royal blue on cool white, and a deep navy night, from its icon.
+        private val QuranLight = Palette(
+            dark = false,
+            background = Color(0xFFFAFBFF),
+            card = Color(0xFFE9EEF8),
+            selectedCard = Color(0xFF1E3A8A),
+            highlight = Color(0xFF1E3A8A),
+            title = Color(0xFF141B2D),
+            subtitle = Color(0xFF4A5672),
+            accent = Color(0xFF2F5BD8),
+            divider = Color(0xFFE6EAF3),
+            checkForeground = Color(0xFFFAFBFF),
+            selectedTitle = Color(0xFFFAFBFF),
+            selectedSubtitle = Color(0xFFDCE4F7),
+            navTop = Color(0xF7FAFBFF),
+            navBottom = Color(0xFFFAFBFF),
+            navBorder = Color(0xFFE6EAF3),
+            navForeground = Color(0xFF4A5672),
+            navSelected = Color(0xFF1E3A8A),
+            navIndicator = Color(0xFF1E3A8A).copy(alpha = .1f),
+            navShadow = Color.Transparent,
+        )
+        private val QuranDark = Palette(
+            dark = true,
+            background = Color(0xFF0D1117),
+            card = Color(0xFF161D2B),
+            selectedCard = Color(0xFF263B6B),
+            highlight = Color(0xFF8FB0FF),
+            title = Color(0xFFF3F5FA),
+            subtitle = Color(0xFFB9C1D3),
+            accent = Color(0xFF7FA6FF),
+            divider = Color(0xFF1F2633),
+            checkForeground = Color(0xFF0D1A33),
+            selectedTitle = Color(0xFFF3F5FA),
+            selectedSubtitle = Color(0xFFB9C1D3),
             navTop = Color.Black.copy(alpha = .32f),
             navBottom = Color.Black.copy(alpha = .58f),
             navBorder = Color.White.copy(alpha = .14f),

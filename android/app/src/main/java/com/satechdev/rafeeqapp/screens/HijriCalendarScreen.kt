@@ -105,7 +105,13 @@ fun HijriCalendarScreen() {
     val upcoming = remember(today, correction) { upcomingDays(today, LocalDate.now()) { m, d -> gregorian(m, d) } }
 
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.hijriCalendarTitle), onBack = nav::pop)
+        AppBar(tr(R.string.hijriCalendarTitle), onBack = nav::pop) {
+            // The Hijri correction, here as well as in Settings: the calendar moves with it.
+            Box(Modifier.size(48.dp).pressable({ showHijriCorrectionSheet(scope) }, scale = .9f), contentAlignment = Alignment.Center) {
+                AppIcon(Glyph.Tune, palette.title, 22.dp)
+            }
+            Spacer(Modifier.width(4.dp))
+        }
         Column(
             Modifier.fillMaxSize().widthIn(max = 620.dp).align(Alignment.CenterHorizontally)
                 .verticalScroll(scroll)

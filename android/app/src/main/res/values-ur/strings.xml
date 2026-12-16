@@ -180,7 +180,6 @@
     <string name="homeDailyDuaText">اللہ کے نام سے جو نہایت مہربان، بہت رحم فرمانے والا ہے۔ کہہ دیجیے: وہ اللہ ایک ہے۔ اللہ سب سے بے نیاز ہے۔ نہ اس کی کوئی اولاد ہے اور نہ وہ کسی کی اولاد، اور کوئی اس کے برابر نہیں۔</string>
     <string name="homeDuaAndZikr">دعا اور ذکر</string>
     <string name="homeExplore">دریافت کریں</string>
-    <string name="homeForbiddenSalatTimes">نماز کے ممنوع اوقات</string>
     <string name="homeHadithSource">صحیح مسلم، کتاب 20، حدیث 4665</string>
     <string name="homeHadithText">حضرت محمد صلی اللہ علیہ وسلم نے فرمایا: ’جو شخص کسی نیکی کی طرف رہنمائی کرے، اسے نیکی کرنے والے کے برابر اجر ملے گا۔‘</string>
     <string name="homeMosques">مساجد</string>
@@ -327,7 +326,6 @@
     <string name="redesignDialogBody">ہم نے رفیق کو مکمل طور پر نئے انداز میں پیش کیا ہے تاکہ آپ کا روزمرہ اسلامی تجربہ مزید صاف، آسان اور خوبصورت ہو۔</string>
     <string name="redesignDialogTitle">رفیق کا نیا خوبصورت انداز</string>
     <string name="redesignExtendedHome">توسیع شدہ ہوم تجربہ</string>
-    <string name="redesignExtendedHomeDescription">توسیع شدہ ہوم اسکرین پر نماز کے ممنوعہ اوقات، روزانہ کی آیت، ایپ شیئر کارڈ، افطار، سحری اور تہجد کے اوقات دیکھیں۔</string>
     <string name="redesignHomeScreen">ہوم اسکرین</string>
     <string name="redesignNewFeatures">مزید نئے تجربات</string>
     <string name="redesignQiblaScreen">قبلہ اسکرین</string>
@@ -376,9 +374,7 @@
     <string name="shareThisApp">اس ایپ کو شیئر کریں</string>
     <string name="shareThisAppSubtitle">رفیق ایپ کو دوستوں اور گھر والوں کے ساتھ شیئر کریں</string>
     <string name="showArabic">عربی دکھائیں</string>
-    <string name="showingMeaningInUrdu">معنی اردو میں دکھایا جا رہا ہے</string>
     <string name="showMeaning">معنی دکھائیں</string>
-    <string name="showMeaningInUrdu">معنی اردو میں دکھائیں</string>
     <string name="showTranslation">ترجمہ دکھائیں</string>
     <string name="showTransliteration">تلفظ دکھائیں</string>
     <string name="showTransliterationSubtitle">عربی کے نیچے صوتی لائن دکھائیں۔</string>
@@ -484,9 +480,6 @@
     <string name="unableToLoadQuran">قرآن لوڈ نہیں ہو سکا</string>
     <string name="updateDownloadedMessage">رفیق کا نیا ورژن ڈاؤن لوڈ ہو چکا ہے اور انسٹال ہونے کے لیے تیار ہے۔</string>
     <string name="updateReady">اپ ڈیٹ تیار ہے</string>
-    <string name="urduMode">اردو انداز</string>
-    <string name="useUrduPictureLayout">اردو کارڈ کی ترتیب اور ترجمہ استعمال کریں</string>
-    <string name="usingUrduPictureLayout">اردو کارڈ کی ترتیب اور ترجمہ منتخب ہے</string>
     <string name="version">ورژن</string>
     <string name="versionDetailsBugFixes">خرابیوں کی اصلاح</string>
     <string name="versionDetailsBugFixesBody">قرآن ریڈر میں منی پلیئر بحال کیا گیا ہے۔</string>
@@ -523,8 +516,5 @@
     <string name="countdownMinutes">منٹ</string>
     <string name="countdownSeconds">سیکنڈ</string>
     <string name="ourAppsSubtitle">سیزن کی ایپس اور گیمز</string>
-    <string name="splashTagline">رفیق: قرآن اور نماز کے اوقات</string>
-    <string name="splashVersion">ورژن %1$s</string>
     <string name="ramadanBadge">رمضان ۲۰۲۷</string>
-    <string name="poweredBySazen">Powered by Sazen</string>
 </resources>

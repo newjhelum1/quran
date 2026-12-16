@@ -18,21 +18,42 @@ enum class NotifKey(@StringRes val label: Int) {
     Iftar(R.string.iftar),
     Maghrib(R.string.prayerMaghrib),
     Isha(R.string.prayerIsha),
-    Eid(R.string.eidPrayer);
+    Eid(R.string.eidPrayer),
+    // After the Flutter app's nine, so their ordinals (and reminder IDs) stay as they were.
+    Noon(R.string.homeNoon),
+    Sunset(R.string.homeSunset),
+    Tahajjud(R.string.homeTahajjud);
 
     val stored get() = name.replaceFirstChar(Char::lowercase)
 
     val isDailyPrayer get() = this in listOf(Fajr, Dhuhr, Asr, Maghrib, Isha)
 
-    /** The azan sound is for the five prayers only. */
-    val availableSounds get() = if (isDailyPrayer) NotificationSound.entries else listOf(NotificationSound.Silent, NotificationSound.Default)
+    /** Sunrise, noon and sunset: a short span of the day, not a prayer. */
+    val isSunTime get() = this in listOf(Sunrise, Noon, Sunset)
 
-    /** The Flutter defaults: the azan at alarm volume for the five prayers, the default sound otherwise. */
-    val defaultSound get() = if (isDailyPrayer) NotificationSound.Azan else NotificationSound.Default
+    /**
+     * The azan is for the five prayers only; sunrise, noon and sunset keep the default sound,
+     * with no choice; Tahajjud is silent or the default sound.
+     */
+    val availableSounds get() = when {
+        isDailyPrayer -> NotificationSound.entries
+        isSunTime -> listOf(NotificationSound.Default)
+        else -> listOf(NotificationSound.Silent, NotificationSound.Default)
+    }
+
+    /** The azan at alarm volume for the five prayers, silent for Tahajjud (it comes in the night), the default sound otherwise. */
+    val defaultSound get() = when {
+        isDailyPrayer -> NotificationSound.Azan
+        this == Tahajjud -> NotificationSound.Silent
+        else -> NotificationSound.Default
+    }
     val defaultVolume get() = if (isDailyPrayer) VolumeType.Alarm else VolumeType.Notification
 
     companion object {
         fun of(stored: String) = entries.firstOrNull { it.stored == stored }
+
+        /** In the order the day runs, for lists. */
+        val dayOrder = listOf(Suhoor, Fajr, Sunrise, Noon, Dhuhr, Asr, Sunset, Iftar, Maghrib, Isha, Tahajjud, Eid)
     }
 }
 
@@ -74,6 +95,7 @@ data class NotificationSettings(
     val timing: NotificationTiming = NotificationTiming.OnTime,
 ) {
     fun isEnabled(key: NotifKey) = enabled[key] == true
-    fun sound(key: NotifKey) = sounds[key] ?: key.defaultSound
+    /** The sound chosen, if it is still one the key offers. */
+    fun sound(key: NotifKey) = sounds[key]?.takeIf { it in key.availableSounds } ?: key.defaultSound
     fun volume(key: NotifKey) = volumes[key] ?: key.defaultVolume
 }

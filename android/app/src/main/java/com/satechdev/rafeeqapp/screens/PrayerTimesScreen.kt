@@ -1,5 +1,20 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.runtime.rememberCoroutineScope
+
+import com.satechdev.rafeeqapp.data.prayer.DayTime
+import com.satechdev.rafeeqapp.data.prayer.formatDayTime
+import com.satechdev.rafeeqapp.data.prayer.isRamadan
+import com.satechdev.rafeeqapp.data.prayer.times
+
+import com.satechdev.rafeeqapp.ui.Reveal
+import com.satechdev.rafeeqapp.ui.Sheets
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
@@ -72,20 +87,24 @@ import java.time.LocalDateTime
 
 private val tabular = TextStyle(fontFeatureSettings = "tnum")
 
-/** Today's prayers, forbidden times and the night, as lib/ui/prayer_times/prayer_times_screen.dart. */
+/**
+ * The day's times with their reminders, as the iOS app's PrayerTimesScreen: the five prayers
+ * with sunrise, noon and sunset (each a span) between them, Tahajjud, and Suhoor and Iftar in
+ * Ramadan, all in one list. A tap opens a time's reminder.
+ */
 @Composable
 fun PrayerTimesScreen() {
     val nav = LocalNavigator.current
     val p = palette
     val location = Settings.location
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.prayerTimes), onBack = nav::pop) {
-            LocationPill(location?.city?.takeIf { it.isNotBlank() } ?: tr(R.string.locationNotSet)) { nav.push(Route.Location) }
+        AppBar(tr(R.string.prayerTimesAndMore), onBack = nav::pop) {
+            LocationPill(location?.city?.takeIf { it.isNotBlank() } ?: location?.country ?: tr(R.string.locationNotSet)) { showLocationSheet(nav) }
             Spacer(Modifier.width(12.dp))
         }
         CenteredList(bottom = ScreenBottomPadding) {
             if (location == null) {
-                item(key = "no-location") { NoLocation { nav.push(Route.Location) } }
+                item(key = "no-location") { NoLocation { showLocationSheet(nav) } }
             } else {
                 item(key = "content") { PrayerTimesContent() }
             }
@@ -118,17 +137,13 @@ private fun NoLocation(onClick: () -> Unit) {
     }
 }
 
-private class PrayerRow(val prayer: Prayer, val name: String, val start: LocalDateTime, val key: NotifKey, val icon: Glyph)
-
-private class ForbiddenRow(val label: String, val start: String, val end: String, val icon: Glyph)
-
 @Composable
 private fun PrayerTimesContent() {
     val nav = LocalNavigator.current
     val location = Settings.location ?: return
     val language = Settings.language
     val date = remember { LocalDate.now() }
-    // Ticks on the minute so the highlighted prayer moves on while the screen is open.
+    // Ticks on the minute so the highlighted time moves on while the screen is open.
     var nowMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
@@ -139,79 +154,58 @@ private fun PrayerTimesContent() {
     val day = remember(location, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude) {
         PrayerDay.of(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
     }
-    fun time(value: LocalDateTime) = formatTime(value, Settings.timeFormat, language)
-    val times = day.today
+    val t = day.today
+    val now = nowMillis.local()
     val friday = date.dayOfWeek == DayOfWeek.FRIDAY
-    val rows = buildList {
-        add(PrayerRow(Prayer.Fajr, tr(R.string.prayerFajr), times.fajr.local(), NotifKey.Fajr, Glyph.Twilight))
-        add(PrayerRow(Prayer.Dhuhr, tr(if (friday) R.string.prayerJumma else R.string.prayerDhuhr), times.dhuhr.local(), NotifKey.Dhuhr, Glyph.Sunny))
-        add(PrayerRow(Prayer.Asr, tr(R.string.prayerAsr), times.asr.local(), NotifKey.Asr, Glyph.Cloudy))
-        add(PrayerRow(Prayer.Maghrib, tr(R.string.prayerMaghrib), times.maghrib.local(), NotifKey.Maghrib, Glyph.Twilight))
-        add(PrayerRow(Prayer.Isha, tr(R.string.prayerIsha), times.isha.local(), NotifKey.Isha, Glyph.Nightlight))
-        // Eid prayer, half an hour after sunrise, from the last days of Ramadan to 1 Shawwal.
-        val hijri = HijriDate.of(date)
-        if ((hijri.month == 9 && hijri.day >= 29) || (hijri.month == 10 && hijri.day == 1)) {
-            add(PrayerRow(Prayer.None, tr(R.string.eidPrayer), times.sunrise.local().plusMinutes(30), NotifKey.Eid, Glyph.Mosque))
-        }
-    }
+    // The prayer in its time, until the next (Isha's until tomorrow's Fajr); a span while it lasts.
     val ranges = listOf(
-        Prayer.Fajr to (times.fajr to times.dhuhr), Prayer.Dhuhr to (times.dhuhr to times.asr),
-        Prayer.Asr to (times.asr to times.maghrib), Prayer.Maghrib to (times.maghrib to times.isha),
-        Prayer.Isha to (times.isha to day.tomorrow.fajr),
+        DayTime.Fajr to (t.fajr to t.dhuhr), DayTime.Dhuhr to (t.dhuhr to t.asr),
+        DayTime.Asr to (t.asr to t.maghrib), DayTime.Maghrib to (t.maghrib to t.isha),
+        DayTime.Isha to (t.isha to day.tomorrow.fajr),
     )
-    val active = ranges.firstOrNull { (_, r) -> nowMillis >= r.first && nowMillis < r.second }?.first
-
-    var dialog by remember { mutableStateOf<ForbiddenRow?>(null) }
+    val prayer = ranges.firstOrNull { (_, r) -> nowMillis >= r.first && nowMillis < r.second }?.first
+    val entries = day.times(isRamadan(date))
     Column {
-        SectionLabel(tr(R.string.prayerTimes))
-        Spacer(Modifier.height(8.dp))
-        rows.forEach { row ->
-            val isActive = row.prayer == active
-            PrayerTimeCard(row, time(row.start), isActive, if (isActive) Modifier.hero("prayer-focus") else Modifier) {
-                nav.push(Route.NotificationEditor(row.key))
-            }
+        entries.forEach { entry ->
+            val end = entry.end
+            val active = if (end != null) !now.isBefore(entry.start) && now.isBefore(end) else entry.time.isPrayer && entry.time == prayer
+            PrayerTimeCard(
+                tr(entry.time.label(friday)),
+                formatDayTime(entry, Settings.timeFormat, language),
+                entry.time.notifKey,
+                active,
+                if (active && entry.time.isPrayer) Modifier.hero("prayer-focus") else Modifier,
+            ) { nav.push(Route.NotificationEditor(entry.time.notifKey)) }
             Spacer(Modifier.height(8.dp))
         }
-        SectionLabel(tr(R.string.homeForbiddenSalatTimes))
-        Spacer(Modifier.height(8.dp))
-        val forbidden = listOf(
-            ForbiddenRow(tr(R.string.prayerSunrise), time(times.sunrise.local()), time(times.sunrise.local().plusMinutes(15)), Glyph.Twilight),
-            ForbiddenRow(tr(R.string.homeNoon), time(times.dhuhr.local().minusMinutes(10)), time(times.dhuhr.local()), Glyph.Sunny),
-            ForbiddenRow(tr(R.string.homeSunset), time(times.maghrib.local().minusMinutes(15)), time(times.maghrib.local()), Glyph.Twilight),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            forbidden.forEach { row -> ForbiddenTimeCard(row) { dialog = row } }
-        }
-        Spacer(Modifier.height(16.dp))
-        SectionLabel(tr(R.string.suhoor))
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(
-                Triple(tr(R.string.homeSuhurEnd), times.fajr.local().minusMinutes(1), Glyph.Twilight),
-                Triple(tr(R.string.iftar), times.maghrib.local(), Glyph.Sunny),
-                Triple(tr(R.string.homeTahajjud), day.tahajjudStart, Glyph.Nightlight),
-            ).forEach { (label, at, icon) -> NightCard(label, time(at), icon, Modifier.weight(1f)) }
+        // Eid prayer, half an hour after sunrise, from the last days of Ramadan to 1 Shawwal.
+        val hijri = Settings.hijriCorrection.hijri(date)
+        if ((hijri.month == 9 && hijri.day >= 29) || (hijri.month == 10 && hijri.day == 1)) {
+            PrayerTimeCard(
+                tr(R.string.eidPrayer),
+                formatTime(t.sunrise.local().plusMinutes(30), Settings.timeFormat, language),
+                NotifKey.Eid,
+                false,
+                Modifier,
+            ) { nav.push(Route.NotificationEditor(NotifKey.Eid)) }
         }
     }
-    dialog?.let { ForbiddenDialog(it) { dialog = null } }
 }
 
-@Composable
-private fun SectionLabel(text: String) = Txt(text, style(15.sp, palette.title, FontWeight.SemiBold))
 
 @Composable
-private fun PrayerTimeCard(row: PrayerRow, time: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun PrayerTimeCard(name: String, time: String, key: NotifKey, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val p = palette
-    val enabled = Settings.notifications.isEnabled(row.key)
+    val enabled = Settings.notifications.isEnabled(key)
     val card by animateColorAsState(if (active) p.selectedCard else p.card, tween(AppMotion.FAST), label = "card")
     Row(
         modifier.fillMaxWidth().pressable(onClick).clip(RoundedCornerShape(12.dp)).background(card).padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Txt(row.name, style(16.sp, if (active) p.selectedTitle else p.title, FontWeight.Bold))
+            Txt(name, style(16.sp, if (active) p.selectedTitle else p.title, FontWeight.Bold), maxLines = 1)
             Spacer(Modifier.height(4.dp))
-            Txt(time, style(14.sp, if (active) p.selectedSubtitle else p.subtitle, family = AppFonts.sans).merge(tabular))
+            Txt(time, style(14.sp, if (active) p.selectedSubtitle else p.subtitle, family = AppFonts.sans).merge(tabular), maxLines = 1, autoSize = true)
         }
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
             AppIcon(if (enabled) Glyph.BellFill else Glyph.Bell, if (active) p.selectedTitle else p.title, 20.dp)
@@ -219,63 +213,6 @@ private fun PrayerTimeCard(row: PrayerRow, time: String, active: Boolean, modifi
     }
 }
 
-@Composable
-private fun ForbiddenTimeCard(row: ForbiddenRow, onClick: () -> Unit) {
-    val p = palette
-    Row(
-        Modifier.fillMaxWidth().pressable(onClick).clip(RoundedCornerShape(12.dp)).background(p.card).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AppIcon(row.icon, p.accent, 24.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Txt(row.label, style(16.sp, p.title, FontWeight.SemiBold))
-            Spacer(Modifier.height(4.dp))
-            Txt("${row.start} – ${row.end}", style(14.sp, p.subtitle, family = AppFonts.sans).merge(tabular))
-        }
-        Spacer(Modifier.width(12.dp))
-        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { AppIcon(Glyph.InfoCircle, p.title, 20.dp) }
-    }
-}
-
-@Composable
-private fun NightCard(label: String, time: String, icon: Glyph, modifier: Modifier) {
-    val p = palette
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(p.card).padding(start = 10.dp, top = 12.dp, end = 10.dp, bottom = 11.dp)) {
-        AppIcon(icon, p.accent, 23.dp)
-        Spacer(Modifier.height(12.dp))
-        Txt(label, style(12.sp, p.subtitle), maxLines = 1)
-        Spacer(Modifier.height(4.dp))
-        Txt(time, style(14.sp, p.title, FontWeight.Bold, family = AppFonts.sans).merge(tabular), maxLines = 1)
-    }
-}
-
-@Composable
-private fun ForbiddenDialog(row: ForbiddenRow, onDismiss: () -> Unit) {
-    val p = palette
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(24.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIcon(row.icon, p.accent, 26.dp)
-                Spacer(Modifier.width(10.dp))
-                Txt(row.label, style(19.sp, p.title, FontWeight.Bold))
-            }
-            Spacer(Modifier.height(16.dp))
-            Txt("${row.start} – ${row.end}", style(16.sp, p.title, family = AppFonts.sans).merge(tabular))
-            Spacer(Modifier.height(12.dp))
-            Txt("Avoid voluntary prayer during this interval.", style(14.sp, p.subtitle, family = AppFonts.sans, lineHeight = 1.35f))
-            Spacer(Modifier.height(20.dp))
-            Box(
-                Modifier.fillMaxWidth().height(40.dp).pressable(onDismiss).clip(RoundedCornerShape(12.dp)).border(1.dp, p.subtitle.copy(alpha = .5f), RoundedCornerShape(12.dp)),
-                contentAlignment = Alignment.Center,
-            ) { Txt(tr(R.string.cancel), style(14.sp, p.accent, FontWeight.Medium)) }
-        }
-    }
-}
-
-// ---------- Notifications ----------
-
-/** Asks for notification permission (Android 13+) when a reminder is turned on, as Flutter's toggleNotification. */
 @Composable
 private fun rememberNotificationToggle(): (NotifKey, Boolean) -> Unit {
     val context = LocalContext.current
@@ -318,9 +255,23 @@ private fun rememberLiveNotificationToggle(): (Boolean) -> Unit {
     }
 }
 
+/** Turns the ayah of the day's notification on or off, asking for notification permission (Android 13+) first. */
+@Composable
+private fun rememberAyahNotificationToggle(): (Boolean) -> Unit {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) DailyAyah.setNotify(context, true)
+    }
+    return { on ->
+        val needsPermission = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        if (needsPermission) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else DailyAyah.setNotify(context, on)
+    }
+}
+
 private fun soundTitle(language: AppLanguage) = if (language == AppLanguage.Urdu) "آواز" else "Sound"
-private fun timingTitle(language: AppLanguage) = if (language == AppLanguage.Urdu) "اطلاع کا وقت" else "Notification Time"
-private fun timingLabel(timing: NotificationTiming, language: AppLanguage): String {
+internal fun timingTitle(language: AppLanguage) = if (language == AppLanguage.Urdu) "اطلاع کا وقت" else "Notification Time"
+internal fun timingLabel(timing: NotificationTiming, language: AppLanguage): String {
     val urdu = language == AppLanguage.Urdu
     if (timing.minutesEarlier == 0) return if (urdu) "وقت پر" else "On time"
     return "${timing.minutesEarlier} ${if (urdu) "منٹ پہلے" else "minutes earlier"}"
@@ -331,18 +282,25 @@ fun NotificationSettingsScreen() {
     val nav = LocalNavigator.current
     val toggle = rememberNotificationToggle()
     val liveToggle = rememberLiveNotificationToggle()
+    val ayahToggle = rememberAyahNotificationToggle()
     val language = Settings.language
     val settings = Settings.notifications
     val all = NotifKey.entries.all(settings::isEnabled)
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().background(palette.background)) {
         AppBar(tr(R.string.notification), onBack = nav::pop)
         CenteredList(bottom = ScreenBottomPadding) {
             item(key = "all") {
-                SettingsCard(Glyph.NotificationsActive, tr(R.string.notificationEnabled), tr(R.string.notificationPermissionDescription), switch = all) {
-                    NotifKey.entries.forEach { if (settings.isEnabled(it) == all) toggle(it, !all) }
+                // Every reminder at once; turning them all off asks first.
+                SettingsCard(Glyph.NotificationsActive, tr(R.string.notifAll), tr(R.string.notifAllSubtitle), switch = all) {
+                    if (all) {
+                        showAllOffSheet { NotifKey.entries.forEach { if (Settings.notifications.isEnabled(it)) toggle(it, false) } }
+                    } else {
+                        NotifKey.entries.forEach { if (!settings.isEnabled(it)) toggle(it, true) }
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
-                SettingsCard(Glyph.Schedule, timingTitle(language), timingLabel(settings.timing, language)) { nav.push(Route.NotificationTiming) }
+                SettingsCard(Glyph.Schedule, timingTitle(language), timingLabel(settings.timing, language)) { showNotificationTimingSheet(scope) }
                 Spacer(Modifier.height(8.dp))
                 SettingsCard(
                     Glyph.AccessTime,
@@ -350,11 +308,18 @@ fun NotificationSettingsScreen() {
                     tr(R.string.livePrayerNotificationDescription),
                     switch = Settings.liveNotification,
                 ) { liveToggle(!Settings.liveNotification) }
+                Spacer(Modifier.height(8.dp))
+                SettingsCard(
+                    Glyph.QuranSolid,
+                    tr(R.string.dailyAyah),
+                    tr(R.string.dailyAyahNotificationSubtitle),
+                    switch = DailyAyah.notify,
+                ) { ayahToggle(!DailyAyah.notify) }
                 Spacer(Modifier.height(16.dp))
-                Txt(tr(R.string.prayerAndFastingReminders), style(15.sp, palette.title, FontWeight.SemiBold))
+                Txt(tr(R.string.notifTimesTitle), style(15.sp, palette.title, FontWeight.SemiBold))
                 Spacer(Modifier.height(8.dp))
             }
-            NotifKey.entries.forEach { key ->
+            NotifKey.dayOrder.forEach { key ->
                 item(key = key.stored) {
                     NotificationRow(tr(key.label), settings.isEnabled(key), { toggle(key, !settings.isEnabled(key)) }) {
                         nav.push(Route.NotificationEditor(key))
@@ -364,6 +329,20 @@ fun NotificationSettingsScreen() {
             }
         }
     }
+}
+
+/** Asks before every reminder goes off at once. */
+private fun showAllOffSheet(turnOff: () -> Unit) = Sheets.show {
+    val p = palette
+    SheetHeading(Glyph.NotificationsActive, tr(R.string.notifAllOffTitle))
+    Txt(tr(R.string.notifAllOffBody), style(15.sp, p.subtitle, lineHeight = if (Settings.language.rtl) 1.9f else 1.4f, align = TextAlign.Center), Modifier.fillMaxWidth())
+    Spacer(Modifier.height(20.dp))
+    Pill(tr(R.string.notifAllOffConfirm), filled = true) {
+        turnOff()
+        Sheets.close()
+    }
+    Spacer(Modifier.height(8.dp))
+    Pill(tr(R.string.cancel), filled = false) { Sheets.close() }
 }
 
 @Composable
@@ -386,6 +365,7 @@ fun NotificationEditorScreen(key: NotifKey) {
     val toggle = rememberNotificationToggle()
     val language = Settings.language
     val settings = Settings.notifications
+    val scope = rememberCoroutineScope()
     PushedScreen(tr(key.label)) {
         item(key = "enabled") {
             SettingsCard(Glyph.NotificationsActive, tr(R.string.notificationEnabled), tr(R.string.notificationPermissionDescription), switch = settings.isEnabled(key)) {
@@ -393,10 +373,17 @@ fun NotificationEditorScreen(key: NotifKey) {
             }
         }
         item(key = "sound") {
-            SettingsCard(Glyph.VolumeUp, soundTitle(language), tr(settings.sound(key).label)) { nav.push(Route.NotificationSound(key)) }
+            if (key.availableSounds.size > 1) {
+                SettingsCard(Glyph.VolumeUp, soundTitle(language), tr(settings.sound(key).label)) { nav.push(Route.NotificationSound(key)) }
+            } else {
+                // Sunrise, noon and sunset: the default sound, no choice.
+                SettingsCard(Glyph.VolumeUp, soundTitle(language), tr(settings.sound(key).label))
+                Spacer(Modifier.height(8.dp))
+                LockedNote(tr(R.string.notifSunTimeNote))
+            }
         }
         item(key = "timing") {
-            SettingsCard(Glyph.Schedule, timingTitle(language), timingLabel(settings.timing, language)) { nav.push(Route.NotificationTiming) }
+            SettingsCard(Glyph.Schedule, timingTitle(language), timingLabel(settings.timing, language)) { showNotificationTimingSheet(scope) }
         }
     }
 }
@@ -413,14 +400,3 @@ fun NotificationSoundScreen(key: NotifKey) {
     }
 }
 
-@Composable
-fun NotificationTimingScreen() {
-    val language = Settings.language
-    PushedScreen(timingTitle(language)) {
-        NotificationTiming.entries.forEach { timing ->
-            item(key = timing.stored) {
-                PickerTile(timingLabel(timing, language), selected = Settings.notifications.timing == timing) { Settings.setNotificationTiming(timing) }
-            }
-        }
-    }
-}

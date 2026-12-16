@@ -3,53 +3,64 @@ import SwiftUI
 
 /**
  * The expanded player under the ayah being recited: the reciter (photo and name; tap to
- * change), where the recitation is, and every control: sleep timer, previous, play or
- * pause, next and stop. It ends the flow here: nothing opens past it but the reciters.
+ * change), where the recitation is, and every control as iOS draws them: sleep timer,
+ * previous, play or pause, next and stop. It ends the flow here: nothing opens past it but
+ * the reciters.
  */
 struct ExpandedPlayer: View {
+    let chooseReciter: () -> Void
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
-    @Environment(\.appLanguage) private var language
     @State private var audio = QuranAudio.shared
     @State private var choosingSleep = false
 
     var body: some View {
         let state = audio.state
-        VStack(spacing: 14) {
-            ReciterRow(reciter: state.reciter) { nav.push(.chooseReciter) }
+        VStack(spacing: 16) {
+            ReciterRow(reciter: state.reciter, action: chooseReciter)
             VStack(spacing: 6) {
                 PlayerProgress(state: state)
                 HStack {
                     if !state.ayahs.isEmpty {
-                        Txt(tr("ayahOf", localNumber(state.currentIndex + 1), localNumber(state.ayahs.count)), 12, p.subtitle, lines: 1)
+                        Text(tr("ayahOf", localNumber(state.currentIndex + 1), localNumber(state.ayahs.count)))
+                            .settingsFont(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(p.subtitle)
+                            .contentTransition(.numericText())
+                            .animation(.smooth, value: state.currentIndex)
                     }
                     Spacer()
                     SleepLabel()
                 }
             }
             HStack(spacing: 0) {
-                RoundControl(icon: .nightlight, size: 22, tint: audio.sleep == nil ? p.subtitle : p.accent) { choosingSleep = true }
+                PlayerControl(title: tr("sleepTimer"), symbol: audio.sleep == nil ? "moon.zzz" : "moon.zzz.fill", size: 20,
+                              tint: audio.sleep == nil ? p.subtitle : p.accent) { choosingSleep = true }
                 Spacer()
-                RoundControl(icon: .skipPrevious, size: 30, tint: p.title, enabled: state.canGoPrevious || state.canPlayPreviousSelection) {
+                PlayerControl(title: tr("previous"), symbol: "backward.fill", size: 26, tint: p.title,
+                              enabled: state.canGoPrevious || state.canPlayPreviousSelection) {
                     audio.previousOrPreviousSelection()
                 }
                 Spacer()
                 BigPlayButton(state: state)
                 Spacer()
-                RoundControl(icon: .skipNext, size: 30, tint: p.title, enabled: state.canGoNext || state.canPlayNextSelection) {
+                PlayerControl(title: tr("next"), symbol: "forward.fill", size: 26, tint: p.title,
+                              enabled: state.canGoNext || state.canPlayNextSelection) {
                     audio.nextOrNextSelection()
                 }
                 Spacer()
-                RoundControl(icon: .close, size: 22, tint: p.subtitle) {
+                PlayerControl(title: tr("stop"), symbol: "xmark", size: 18, tint: p.subtitle) {
                     audio.stop()
                     nav.pop()
                 }
             }
         }
-        .padding(16)
+        .padding(18)
         .playerPanel(p.background)
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
+        // The sleep timer set (or changed): a success.
+        .haptic(trigger: audio.sleep) { _, new in new != nil ? .success : nil }
         .confirmationDialog(tr("sleepTimer"), isPresented: $choosingSleep, titleVisibility: .visible) {
             ForEach([15, 30], id: \.self) { m in
                 Button(tr("sleepTimerMinutes", localNumber(m))) { audio.setSleep(.minutes(m)) }
@@ -73,15 +84,22 @@ private struct ReciterRow: View {
     @Environment(\.appLanguage) private var language
 
     var body: some View {
-        HStack(spacing: 12) {
-            ReciterPhoto(reciter: reciter, size: 44)
-            Txt(language.rtl ? reciter.nativeName : reciter.englishName, 16, p.title, .semibold, lines: 1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Icon(.chevronRight, p.subtitle, 20)
-                .scaleEffect(x: language.rtl ? -1 : 1)
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ReciterPhoto(reciter: reciter, size: 44)
+                Text(language.rtl ? reciter.nativeName : reciter.englishName)
+                    .settingsFont(.body).fontWeight(.semibold)
+                    .foregroundStyle(p.title)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(p.subtitle)
+            }
+            .contentShape(.rect)
         }
-        .contentShape(Rectangle())
-        .pressable(scale: 0.98, action)
+        .buttonStyle(.plain)
+        .accessibilityHint(tr("changeReciter"))
     }
 }
 
@@ -117,13 +135,22 @@ private struct SleepLabel: View {
     var body: some View {
         switch audio.sleep {
         case .endOfSection:
-            Txt(tr("sleepStopsAtEnd"), 12, p.accent, .medium, lines: 1)
+            Label(tr("sleepStopsAtEnd"), systemImage: "moon.zzz.fill")
+                .settingsFont(.caption)
+                .fontWeight(.medium)
+                .foregroundStyle(p.accent)
+                .lineLimit(1)
         case .minutes:
             if let ends = audio.sleepEnds {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     let left = max(0, Int(ends.timeIntervalSince(context.date).rounded()))
                     let clock = "\(localNumber(left / 60)):\(left % 60 < 10 ? localNumber(0) : "")\(localNumber(left % 60))"
-                    Txt(tr("sleepStopsIn", clock), 12, p.accent, .medium, lines: 1, tabular: true)
+                    Label(tr("sleepStopsIn", clock), systemImage: "moon.zzz.fill")
+                        .settingsFont(.caption)
+                        .fontWeight(.medium)
+                        .monospacedDigit()
+                        .foregroundStyle(p.accent)
+                        .lineLimit(1)
                 }
             }
         case nil:
@@ -132,18 +159,30 @@ private struct SleepLabel: View {
     }
 }
 
-private struct RoundControl: View {
-    let icon: Glyph
+/// A control in the player as an SF Symbol; its name is read out.
+private struct PlayerControl: View {
+    let title: String
+    let symbol: String
     let size: CGFloat
     let tint: Color
     var enabled = true
     let action: () -> Void
+    @State private var taps = 0
 
     var body: some View {
-        Icon(icon, enabled ? tint : tint.opacity(0.3), size)
+        Button(title, systemImage: symbol) {
+            taps += 1
+            action()
+        }
+            .labelStyle(.iconOnly)
+            .font(.system(size: size, weight: .semibold))
+            .foregroundStyle(enabled ? tint : tint.opacity(0.3))
             .frame(width: 48, height: 48)
-            .contentShape(Rectangle())
-            .pressable(scale: 0.85) { if enabled { action() } }
+            .contentShape(.rect)
+            .buttonStyle(.borderless)
+            .disabled(!enabled)
+            .contentTransition(.symbolEffect(.replace))
+            .haptic(.impact(flexibility: .soft, intensity: 0.6), trigger: taps)
     }
 }
 
@@ -151,21 +190,42 @@ private struct RoundControl: View {
 private struct BigPlayButton: View {
     let state: AudioState
     @Environment(\.palette) private var p
+    @State private var taps = 0
 
     var body: some View {
-        let icon: Glyph? = state.isLoading || state.isBuffering ? nil : state.isPlaying ? .pause : .play
-        ZStack {
-            if let icon {
-                Icon(icon, p.background, 32).id(icon).transition(.scale(scale: 0.6).combined(with: .opacity))
-            } else {
-                Spinner(color: p.background, size: 24, stroke: 2).transition(.opacity)
+        let waiting = state.isLoading || state.isBuffering
+        Button {
+            taps += 1
+            QuranAudio.shared.togglePlayPause()
+        } label: {
+            ZStack {
+                if waiting {
+                    ProgressView().tint(p.background).transition(.opacity)
+                } else {
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 28, weight: .semibold))
+                        .foregroundStyle(p.background)
+                        .contentTransition(.symbolEffect(.replace))
+                        .transition(.opacity)
+                }
             }
+            .frame(width: 68, height: 68)
+            .background(p.accent, in: Circle())
+            .shadow(color: p.accent.opacity(0.35), radius: 12, y: 5)
+            .contentShape(Circle())
         }
-        .animation(.spring(response: 0.28, dampingFraction: 0.55), value: icon)
-        .frame(width: 66, height: 66)
-        .background(p.accent, in: Circle())
-        .shadow(color: p.accent.opacity(0.35), radius: 10, y: 4)
-        .pressable(scale: 0.9) { QuranAudio.shared.togglePlayPause() }
+        .buttonStyle(PressScale())
+        .accessibilityLabel(tr(state.isPlaying ? "pause" : "play"))
+        .animation(.smooth(duration: 0.25), value: waiting)
+    }
+}
+
+/// Gives a little under the finger.
+private struct PressScale: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 

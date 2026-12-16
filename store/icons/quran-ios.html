@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quran icon, iOS brief</title>
+<style>
+:root{
+  --paper:#F4F1EA; --ink:#141B2D; --muted:#5A6378; --dark:#0B0F1A;
+  --face:-apple-system,"SF Pro Text","Helvetica Neue",sans-serif;
+}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font-family:var(--face)}
+.solo svg{display:block;width:1024px;height:1024px}
+.board{padding:56px 64px;display:grid;gap:28px}
+.board h1{font-size:30px;margin:0 0 4px;font-weight:600}
+.board p.lede{margin:0 0 8px;color:var(--muted);font-size:17px}
+.row{display:grid;grid-template-columns:280px minmax(0,1fr) 360px;gap:36px;align-items:center;
+  padding:24px 28px;background:#fff;border-radius:22px}
+.big svg{width:256px;height:256px;border-radius:22.37%;display:block}
+.sizes{display:flex;gap:26px;align-items:flex-end}
+.sizes figure,.dark figure{margin:0;display:grid;justify-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.sizes svg,.dark svg{display:block;border-radius:22.37%}
+.dark{display:flex;gap:22px;align-items:flex-end;background:var(--dark);padding:22px 24px;border-radius:18px}
+.dark figure{color:#8A93A8}
+.name{font-size:20px;font-weight:600;margin:0 0 6px}
+.note{font-size:15px;color:var(--muted);margin:0;line-height:1.45}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const NAVY='#13296E';
+const defs=`<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A52BE"/><stop offset="1" stop-color="#0C1B52"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#4A78EA" stop-opacity=".5"/><stop offset="1" stop-color="#4A78EA" stop-opacity="0"/></radialGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7DC94"/><stop offset=".55" stop-color="#DEAA47"/><stop offset="1" stop-color="#B5812C"/></linearGradient>
+<linearGradient id="goldd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2D387"/><stop offset="1" stop-color="#B07C28"/></linearGradient>
+<linearGradient id="ivory" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFCF3"/><stop offset="1" stop-color="#EBDDB9"/></linearGradient>
+<filter id="sh" x="-25%" y="-25%" width="150%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#030923" flood-opacity=".55"/></filter>
+</defs>`;
+const ground=`<rect width="1024" height="1024" fill="url(#bg)"/><rect width="1024" height="1024" fill="url(#glow)"/>`;
+
+// An open book, drawn around (512,573), 752 wide.
+function openBook(lines=true){
+  let l='';
+  if(lines){
+    for(let i=0;i<6;i++){
+      const y=410+i*60;
+      l+=`<path d="M206,${y} C290,${y-16} 410,${y-6} 478,${y+30}" stroke="${NAVY}" stroke-opacity=".2" stroke-width="15" fill="none" stroke-linecap="round"/>`;
+      l+=`<path d="M818,${y} C734,${y-16} 614,${y-6} 546,${y+30}" stroke="${NAVY}" stroke-opacity=".2" stroke-width="15" fill="none" stroke-linecap="round"/>`;
+    }
+  }
+  return `
+  <path d="M512,404 C420,350 280,336 136,352 L136,792 C280,776 420,792 512,846 C604,792 744,776 888,792 L888,352 C744,336 604,350 512,404Z" fill="url(#gold)"/>
+  <path d="M512,396 C430,338 300,316 160,332 L160,778 C300,762 430,782 512,830 C594,782 724,762 864,778 L864,332 C724,316 594,338 512,396Z" fill="#DCCA9C"/>
+  <path d="M512,380 C430,322 300,300 168,316 L168,760 C300,744 430,764 512,812Z" fill="url(#ivory)"/>
+  <path d="M512,380 C594,322 724,300 856,316 L856,760 C724,744 594,764 512,812Z" fill="url(#ivory)"/>
+  <path d="M512,380 L512,812" stroke="#BFA875" stroke-width="6"/>
+  ${l}`;
+}
+function star(s,fill){
+  const h=s/2;
+  return `<rect x="${-h}" y="${-h}" width="${s}" height="${s}" fill="${fill}"/><rect x="${-h}" y="${-h}" width="${s}" height="${s}" fill="${fill}" transform="rotate(45)"/>`;
+}
+
+const icons=[
+{name:'1  Mushaf',note:'A closed gold Quran with the Hizb star on its cover. The plainest shape here: a tall gold block on blue, readable at any size.',
+svg:`${ground}<g filter="url(#sh)">
+  <rect x="286" y="206" width="480" height="636" rx="28" fill="url(#ivory)"/>
+  <rect x="258" y="182" width="480" height="636" rx="34" fill="url(#gold)"/>
+  <rect x="318" y="182" width="10" height="636" fill="#9E7020" opacity=".45"/>
+  <rect x="368" y="232" width="320" height="536" rx="16" fill="none" stroke="${NAVY}" stroke-width="10" opacity=".85"/>
+  <g transform="translate(528,500)">${star(220,NAVY)}<circle r="46" fill="url(#gold)"/></g>
+</g>`},
+{name:'2  Open Quran',note:'The open mushaf, ivory pages on a gold binding. The best known sign for the Quran, and the warmest of the five.',
+svg:`${ground}<g filter="url(#sh)" transform="translate(0,-62)">${openBook()}</g>`},
+{name:'3  Hizb star',note:'The Rub el Hizb, the star that marks sections in every mushaf, with the open Quran inside it. Most distinct from other Quran apps.',
+svg:`${ground}<g filter="url(#sh)"><g transform="translate(512,512)">${star(560,'url(#goldd)')}
+  <circle r="206" fill="${NAVY}"/><circle r="178" fill="none" stroke="url(#gold)" stroke-width="10"/></g>
+  <g transform="translate(512,520) scale(.4) translate(-512,-573)">${openBook(false)}</g></g>`},
+{name:'4  Mihrab',note:'The mihrab arch, the niche that faces the Qibla, holding the open Quran. One shape that says Quran, prayer and direction.',
+svg:`${ground}<g filter="url(#sh)">
+  <path d="M282,850 L282,500 C282,360 400,280 512,170 C624,280 742,360 742,500 L742,850Z" fill="url(#gold)"/>
+  <path d="M334,800 L334,505 C334,392 430,322 512,240 C594,322 690,392 690,505 L690,800Z" fill="${NAVY}"/>
+  <g transform="translate(512,640) scale(.43) translate(-512,-573)">${openBook(false)}</g></g>`},
+{name:'5  On the rehal',note:'The open Quran resting on its rehal stand. The X of the stand gives a bold outline that still reads at the smallest size.',
+svg:`${ground}<g filter="url(#sh)" transform="translate(0,-40)">
+  <line x1="226" y1="470" x2="722" y2="890" stroke="url(#goldd)" stroke-width="80"/>
+  <line x1="798" y1="470" x2="302" y2="890" stroke="url(#goldd)" stroke-width="80"/>
+  <g transform="translate(512,430) scale(.64) translate(-512,-573)">${openBook()}</g></g>`}
+];
+const svg=(i,s)=>`<svg viewBox="0 0 1024 1024" width="${s}" height="${s}" xmlns="http://www.w3.org/2000/svg">${defs}${i.svg}</svg>`;
+
+const h=location.hash.slice(1), app=document.getElementById('app');
+if(h==='board'){
+  document.body.className='';
+  app.className='board';
+  app.innerHTML=`<h1>Quran: Qibla &amp; Prayer Times, iOS icon</h1>
+  <p class="lede">One central shape, navy with gold and ivory, shown at its real home screen sizes.</p>`+
+  icons.map(i=>`<section class="row">
+    <div class="big">${svg(i,256)}</div>
+    <div><p class="name">${i.name}</p><p class="note">${i.note}</p>
+      <div class="sizes" style="margin-top:18px">${[180,120,87,57].map(s=>`<figure>${svg(i,s)}<figcaption>${s}</figcaption></figure>`).join('')}</div></div>
+    <div class="dark">${[87,60,57,40].map(s=>`<figure>${svg(i,s)}<figcaption>${s}</figcaption></figure>`).join('')}</div>
+  </section>`).join('');
+}else{
+  document.body.className='solo';
+  app.innerHTML=svg(icons[(+h||1)-1],1024);
+}
+</script>
+</body>
+</html>

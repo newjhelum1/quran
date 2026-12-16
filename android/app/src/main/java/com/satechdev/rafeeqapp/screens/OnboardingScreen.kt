@@ -1,5 +1,20 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.satechdev.rafeeqapp.ui.AppIcon
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.Animatable
@@ -91,7 +106,6 @@ import com.satechdev.rafeeqapp.data.prayer.formatTime
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
-import com.satechdev.rafeeqapp.ui.OnboardingArt
 import com.satechdev.rafeeqapp.ui.Spinner
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
@@ -115,8 +129,9 @@ fun OnboardingScreen() {
     val scope = rememberCoroutineScope()
     val p = palette
     val still = reducedMotion()
-    var step by remember { mutableStateOf(Step.Welcome) }
-    var forward by remember { mutableStateOf(true) }
+    // The steps side by side: swiped between, or moved on by Next.
+    val pager = rememberPagerState { Step.entries.size }
+    val step = Step.entries[pager.currentPage]
     var busy by remember { mutableStateOf(false) }
     var locationTouched by remember { mutableStateOf(Settings.location != null) }
     remember { LocationDraft.reset() }
@@ -125,8 +140,7 @@ fun OnboardingScreen() {
     LaunchedEffect(Unit) { if (Settings.themeMode != ThemeMode.System) Settings.setThemeMode(ThemeMode.System) }
 
     fun go(next: Step) {
-        forward = next.ordinal > step.ordinal
-        step = next
+        scope.launch { pager.animateScrollToPage(next.ordinal, animationSpec = tween(if (still) 0 else AppMotion.PAGE, easing = AppMotion.drawer)) }
     }
     fun next() {
         if (step == Step.Theme) {
@@ -216,96 +230,72 @@ fun OnboardingScreen() {
         }
     }
 
-    // The event's sky behind every step; its lantern and crescent hang over the welcome page only.
-    val statusTop = with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() }
-    val decorations by animateFloatAsState(if (step == Step.Welcome) 1f else 0f, tween(AppMotion.PAGE), label = "decorations")
-    Box(Modifier.fillMaxSize()) {
-    EventSky(top = statusTop, decorations = false)
-    EventSky(Modifier.graphicsLayer { alpha = decorations }, top = statusTop)
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            AnimatedContent(
-                step,
-                Modifier.widthIn(max = 680.dp),
-                transitionSpec = {
-                    val dur = if (still) 0 else AppMotion.PAGE
-                    val rtl = Settings.language.rtl
-                    val sign = (if (forward) 1 else -1) * (if (rtl) -1 else 1)
-                    (slideInHorizontally(tween(dur, easing = AppMotion.drawer)) { it * sign / 4 } + fadeIn(tween(dur))) togetherWith
-                        (slideOutHorizontally(tween(dur, easing = AppMotion.drawer)) { -it * sign / 4 } + fadeOut(tween(dur / 2)))
-                },
-                label = "onboarding",
-            ) { current ->
-                when (current) {
-                    Step.Welcome -> Page(
-                        title = null,
-                        welcome = true,
-                        subtitle = tr(R.string.onboardingWelcomeDescription),
-                        picture = R.drawable.onboarding_welcome,
-                        header = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Emblem(190.dp) } },
-                    )
-                    Step.Language -> Page(tr(R.string.selectLanguage), tr(R.string.onboardingLanguageDescription), R.drawable.onboarding_language) {
-                        AppLanguage.entries.forEach { language ->
-                            PickerTile(languageLabel(language), selected = Settings.language == language) { Settings.setLanguage(language) }
-                            if (language != AppLanguage.entries.last()) Spacer(Modifier.height(8.dp))
+    Column(Modifier.fillMaxSize().background(p.background).statusBarsPadding()) {
+        StepDots(step)
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), beyondViewportPageCount = 1, key = { it }) { page ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = 680.dp).fillMaxSize()) {
+                    when (Step.entries[page]) {
+                        Step.Welcome -> OnboardingWelcome(current = pager.settledPage == page)
+                        Step.Language -> Page(tr(R.string.selectLanguage), tr(R.string.onboardingLanguageDescription), R.drawable.onboarding_language) {
+                            AppLanguage.entries.forEach { language ->
+                                PickerTile(languageLabel(language), selected = Settings.language == language) { Settings.setLanguage(language) }
+                                if (language != AppLanguage.entries.last()) Spacer(Modifier.height(8.dp))
+                            }
                         }
-                    }
-                    Step.Notifications -> Page(tr(R.string.allowNotifications), tr(R.string.onboardingNotificationsDescription), R.drawable.onboarding_notifications) {
-                        Spacer(Modifier.height(16.dp))
-                        NotificationPreview()
-                    }
-                    Step.Location -> Page(tr(R.string.location), tr(R.string.onboardingLocationDescription), R.drawable.onboarding_location) {
-                        val location = Settings.location
-                        LocationOptionCard(
-                            icon = Glyph.MyLocation,
-                            title = tr(R.string.allowLocation),
-                            description = tr(R.string.allowLocationDescription),
-                            selected = location?.source == "automatic",
-                            loading = busy && !LocationDraft.manualExpanded,
-                            onClick = {
-                                if (!busy) {
+                        Step.Notifications -> Page(tr(R.string.allowNotifications), tr(R.string.onboardingNotificationsDescription), R.drawable.onboarding_notifications) {
+                            Spacer(Modifier.height(16.dp))
+                            NotificationPreview()
+                        }
+                        Step.Location -> Page(tr(R.string.location), tr(R.string.onboardingLocationDescription), R.drawable.onboarding_location) {
+                            val location = Settings.location
+                            LocationOptionCard(
+                                icon = Glyph.MyLocation,
+                                title = tr(R.string.allowLocation),
+                                description = tr(R.string.allowLocationDescription),
+                                selected = location?.source == "automatic",
+                                loading = busy && !LocationDraft.manualExpanded,
+                                onClick = {
+                                    if (!busy) {
+                                        locationTouched = true
+                                        requestLocation()
+                                    }
+                                },
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            val manual = location?.source == "manual"
+                            LocationOptionCard(
+                                icon = Glyph.LocationSlash,
+                                title = tr(R.string.manualLocation),
+                                description = tr(R.string.manualLocationDescription),
+                                selected = manual,
+                                onClick = {
                                     locationTouched = true
-                                    requestLocation()
-                                }
-                            },
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        val manual = location?.source == "manual"
-                        LocationOptionCard(
-                            icon = Glyph.LocationSlash,
-                            title = tr(R.string.manualLocation),
-                            description = tr(R.string.manualLocationDescription),
-                            selected = manual,
-                            onClick = {
-                                locationTouched = true
-                                LocationDraft.manualExpanded = !LocationDraft.manualExpanded
-                            },
-                        ) {
-                            AnimatedVisibility(
-                                LocationDraft.manualExpanded,
-                                enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.drawer)) + fadeIn(),
-                                exit = shrinkVertically(tween(AppMotion.FAST)) + fadeOut(tween(AppMotion.FAST)),
+                                    LocationDraft.manualExpanded = !LocationDraft.manualExpanded
+                                },
                             ) {
-                                Column {
-                                    Spacer(Modifier.height(16.dp))
-                                    Txt(tr(R.string.selectLocation), style(15.sp, if (manual) p.selectedTitle else p.title, FontWeight.SemiBold))
-                                    Spacer(Modifier.height(12.dp))
-                                    ManualLocationField(LocationDraft.country?.name, tr(R.string.selectCountry), manual) { nav.push(Route.CountryPicker) }
-                                    Spacer(Modifier.height(8.dp))
-                                    ManualLocationField(
-                                        LocationDraft.city, tr(R.string.selectCity), manual,
-                                        enabled = LocationDraft.country != null && !LocationDraft.updatingManual,
-                                        loading = LocationDraft.updatingManual,
-                                    ) { nav.push(Route.CityPicker) }
+                                AnimatedVisibility(
+                                    LocationDraft.manualExpanded,
+                                    enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.drawer)) + fadeIn(),
+                                    exit = shrinkVertically(tween(AppMotion.FAST)) + fadeOut(tween(AppMotion.FAST)),
+                                ) {
+                                    Column {
+                                        Spacer(Modifier.height(16.dp))
+                                        Txt(tr(R.string.selectLocation), style(15.sp, if (manual) p.selectedTitle else p.title, FontWeight.SemiBold))
+                                        Spacer(Modifier.height(12.dp))
+                                        ManualLocationField(LocationDraft.country?.name, tr(R.string.selectCountry), manual) { nav.push(Route.CountryPicker) }
+                                        Spacer(Modifier.height(8.dp))
+                                        ManualLocationField(
+                                            LocationDraft.city, tr(R.string.selectCity), manual,
+                                            enabled = LocationDraft.country != null && !LocationDraft.updatingManual,
+                                            loading = LocationDraft.updatingManual,
+                                        ) { nav.push(Route.CityPicker) }
+                                    }
                                 }
                             }
                         }
-                    }
-                    Step.Theme -> Page(tr(R.string.theme), tr(R.string.onboardingThemeDescription), R.drawable.onboarding_theme) {
-                        val switchTheme = LocalThemeReveal.current
-                        listOf(ThemeMode.System, ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
-                            PickerTile(themeLabel(mode), selected = Settings.themeMode == mode) { switchTheme(mode) }
-                            if (mode != ThemeMode.Dark) Spacer(Modifier.height(8.dp))
+                        Step.Theme -> Page(tr(R.string.theme), tr(R.string.onboardingThemeDescription), R.drawable.onboarding_theme) {
+                            ThemePhones()
                         }
                     }
                 }
@@ -313,6 +303,113 @@ fun OnboardingScreen() {
         }
         Actions(step, busy || LocationDraft.updatingManual, onBack = { go(Step.entries[step.ordinal - 1]) }, onNext = onNext)
     }
+}
+
+/** The steps as dots at the top end, the current one drawn out in the accent and those done a little stronger than those to come. */
+@Composable
+private fun StepDots(step: Step) {
+    val p = palette
+    Row(
+        Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 20.dp).semantics { contentDescription = "${step.ordinal + 1} / ${Step.entries.size}" },
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Step.entries.forEach { each ->
+            val width by animateDpAsState(if (each == step) 20.dp else 7.dp, spring(dampingRatio = .8f, stiffness = 500f), label = "dot")
+            val color by animateColorAsState(
+                when {
+                    each == step -> p.accent
+                    each.ordinal < step.ordinal -> p.title.copy(alpha = .35f)
+                    else -> p.title.copy(alpha = .16f)
+                },
+                tween(250), label = "dotColor",
+            )
+            Box(Modifier.padding(start = 6.dp).size(width, 7.dp).clip(CircleShape).background(color))
+        }
+    }
+}
+
+/**
+ * Automatic, Light and Dark side by side, each a little phone showing Home in that look, with
+ * a round tick under it; Automatic is light on the left half and dark on the right.
+ */
+@Composable
+private fun ThemePhones() {
+    val p = palette
+    val switchTheme = LocalThemeReveal.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        listOf(ThemeMode.System, ThemeMode.Light, ThemeMode.Dark).forEach { mode ->
+            val chosen = Settings.themeMode == mode
+            Column(
+                Modifier.weight(1f).pressable({ switchTheme(mode) }, scale = .95f)
+                    .semantics { selected = chosen; role = Role.RadioButton },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val shape = RoundedCornerShape(15.dp)
+                Box(Modifier.size(72.dp, 142.dp).shadow(3.dp, shape).clip(shape).border(2.5.dp, Color(0xFF1C1C1E), shape)) {
+                    MiniHome(mode == ThemeMode.Dark)
+                    if (mode == ThemeMode.System) {
+                        // Dark on exactly the right half.
+                        Box(Modifier.fillMaxSize()
+                            .drawWithContent { clipRect(left = size.width / 2) { this@drawWithContent.drawContent() } }) {
+                            MiniHome(dark = true)
+                        }
+                    }
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 5.dp).size(18.dp, 5.dp).clip(CircleShape).background(Color.Black))
+                }
+                Spacer(Modifier.height(10.dp))
+                Txt(themeLabel(mode), style(14.sp, p.title, if (chosen) FontWeight.SemiBold else FontWeight.Normal))
+                Spacer(Modifier.height(6.dp))
+                AppIcon(if (chosen) Glyph.CheckCircle else Glyph.RadioUnchecked, if (chosen) p.accent else p.subtitle.copy(alpha = .5f), 24.dp)
+            }
+        }
+    }
+}
+
+/** Home, very small, in the app's light or dark look: the title and date, today's prayers with the next one picked out, the ayah of the day and the bottom bar. */
+@Composable
+private fun MiniHome(dark: Boolean) {
+    val p = palette
+    val look = if (dark) com.satechdev.rafeeqapp.ui.Palette.Dark else com.satechdev.rafeeqapp.ui.Palette.Light
+    val ink = look.title.copy(alpha = .85f)
+    val faint = look.title.copy(alpha = if (dark) .25f else .14f)
+    val accent = look.accent
+    @Composable fun bar(w: Dp, h: Dp, c: Color) = Box(Modifier.size(w, h).clip(CircleShape).background(c))
+    Box(Modifier.fillMaxSize().background(look.background)) {
+        Column(Modifier.padding(start = 6.dp, top = 15.dp, end = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            bar(26.dp, 5.dp, ink)
+            bar(34.dp, 3.dp, faint)
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(look.card).padding(5.dp), verticalArrangement = Arrangement.spacedBy(3.5.dp)) {
+                bar(20.dp, 3.dp, accent)
+                bar(30.dp, 5.dp, ink)
+                repeat(4) { row ->
+                    val next = row == 1
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(2.dp)).background(if (next) accent.copy(alpha = .15f) else Color.Transparent).padding(horizontal = 2.dp, vertical = 1.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.size(3.5.dp).clip(CircleShape).background(if (next) accent else faint))
+                        Spacer(Modifier.width(3.dp))
+                        bar(14.dp, 2.5.dp, if (next) accent else faint)
+                        Spacer(Modifier.weight(1f))
+                        bar(9.dp, 2.5.dp, if (next) accent else faint)
+                    }
+                }
+            }
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(look.card).padding(5.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                bar(30.dp, 3.dp, ink.copy(alpha = .7f))
+                Box(Modifier.fillMaxWidth().height(2.5.dp).clip(CircleShape).background(faint))
+                bar(28.dp, 2.5.dp, faint)
+            }
+        }
+        // The bottom bar, Home chosen.
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).clip(CircleShape).background(look.card).padding(horizontal = 7.dp, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Box(Modifier.size(4.5.dp).clip(CircleShape).background(accent))
+            repeat(3) { Box(Modifier.size(4.5.dp).clip(CircleShape).background(faint)) }
+        }
     }
 }
 
@@ -322,11 +419,9 @@ fun OnboardingScreen() {
  */
 @Composable
 private fun Page(
-    title: String?,
+    title: String,
     subtitle: String,
     @DrawableRes picture: Int? = null,
-    welcome: Boolean = false,
-    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit = {},
 ) {
     val p = palette
@@ -336,26 +431,9 @@ private fun Page(
         val available = maxHeight
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 12.dp, top = 28.dp, end = 12.dp, bottom = 28.dp)) {
             Column(Modifier.onSizeChanged { contentHeight = it.height }) {
-                if (header != null) {
-                    header()
-                    Spacer(Modifier.height(28.dp))
-                }
-                if (welcome) {
-                    val name = tr(R.string.onboardingAppName)
-                    val rest = tr(R.string.onboardingTagline)
-                    BasicText(
-                        buildAnnotatedString {
-                            withStyle(SpanStyle(color = p.accent)) { append(name) }
-                            append(" - $rest")
-                        },
-                        style = style(32.sp, p.title, FontWeight.Bold, align = TextAlign.Center),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else if (title != null) {
-                    Txt(title, style(28.sp, p.title, FontWeight.Bold))
-                }
+                Txt(title, style(28.sp, p.title, FontWeight.Bold))
                 Spacer(Modifier.height(8.dp))
-                Txt(subtitle, style(16.sp, p.subtitle, lineHeight = 1.5f, align = if (welcome) TextAlign.Center else TextAlign.Start), Modifier.fillMaxWidth())
+                Txt(subtitle, style(16.sp, p.subtitle, lineHeight = 1.5f), Modifier.fillMaxWidth())
                 Spacer(Modifier.height(24.dp))
                 content()
             }

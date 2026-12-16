@@ -391,8 +391,8 @@ final class QuranAudio {
             artwork = (reciter, true, art)
             return art
         }
-        let logo = UIImage(named: Ramadan.on ? "RamadanLogo" : "RafeeqLogo")
-        let art = logo.map(Self.makeArtwork)
+        let logo = UIImage(named: Brand.quran ? "QuranLogo" : Ramadan.on ? "RamadanLogo" : "RafeeqLogo")
+        let art = logo.map { Self.makeArtwork($0, fill: false) }
         if let art { artwork = (reciter, false, art) }
         if reciter.photoURL != nil {
             Task {
@@ -405,8 +405,50 @@ final class QuranAudio {
     }
 
     /// Made outside the main actor: the system asks for the image on its own queue.
-    nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
-        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    nonisolated private static func makeArtwork(_ image: UIImage, fill: Bool = true) -> MPMediaItemArtwork {
+        let square = square(image, fill: fill)
+        return MPMediaItemArtwork(boundsSize: square.size) { _ in square }
+    }
+
+    /// [image] as an opaque 1:1 square, as the lock screen, Dynamic Island and Control Centre
+    /// want it: each rounds its corners to suit itself, so the square is left sharp. A photo
+    /// fills it, cut to the middle across and to the top down so a portrait keeps the face;
+    /// a logo sits whole on its own background colour.
+    nonisolated private static func square(_ image: UIImage, fill: Bool) -> UIImage {
+        let side: CGFloat = 600
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let size = image.size
+        guard size.width > 0, size.height > 0 else { return image }
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
+            if fill {
+                let scale = side / min(size.width, size.height)
+                let drawn = CGSize(width: size.width * scale, height: size.height * scale)
+                image.draw(in: CGRect(x: (side - drawn.width) / 2, y: 0, width: drawn.width, height: drawn.height))
+            } else {
+                // The logo's own corner colour behind it, so it reads as one tile.
+                corner(image).setFill()
+                context.fill(CGRect(x: 0, y: 0, width: side, height: side))
+                let scale = side / max(size.width, size.height)
+                let drawn = CGSize(width: size.width * scale, height: size.height * scale)
+                image.draw(in: CGRect(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2, width: drawn.width, height: drawn.height))
+            }
+        }
+    }
+
+    /// The colour at [image]'s top left corner, or white if it is see-through there.
+    nonisolated private static func corner(_ image: UIImage) -> UIColor {
+        guard let cg = image.cgImage else { return .white }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let drawn = pixel.withUnsafeMutableBytes { bytes -> Bool in
+            guard let context = CGContext(data: bytes.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(cg, in: CGRect(x: 0, y: 1 - CGFloat(cg.height), width: CGFloat(cg.width), height: CGFloat(cg.height)))
+            return true
+        }
+        guard drawn, pixel[3] > 200 else { return .white }
+        return UIColor(red: CGFloat(pixel[0]) / 255, green: CGFloat(pixel[1]) / 255, blue: CGFloat(pixel[2]) / 255, alpha: 1)
     }
 
     private func remoteCommands() {

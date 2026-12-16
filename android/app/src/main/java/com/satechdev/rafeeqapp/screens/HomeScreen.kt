@@ -1,5 +1,36 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.shareCounted
+
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.satechdev.rafeeqapp.data.prayer.DayTime
+import com.satechdev.rafeeqapp.data.prayer.formatDayTime
+import com.satechdev.rafeeqapp.data.prayer.isRamadan
+import com.satechdev.rafeeqapp.data.prayer.local
+import com.satechdev.rafeeqapp.data.prayer.times
+import com.satechdev.rafeeqapp.ui.Sheets
+import androidx.compose.animation.SizeTransform
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.shadow
+import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import com.satechdev.rafeeqapp.data.quran.DailyAyah
+import androidx.compose.animation.scaleIn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.core.Animatable
 import com.satechdev.rafeeqapp.data.Analytics
 import com.satechdev.rafeeqapp.data.HomeLayout
 import androidx.compose.foundation.Canvas
@@ -73,6 +104,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -80,6 +113,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.AppLanguage
@@ -95,12 +129,13 @@ import com.satechdev.rafeeqapp.hero
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.AppIcon
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.SceneArt
 import com.satechdev.rafeeqapp.ui.SceneArtwork
 import com.satechdev.rafeeqapp.ui.PrayerScene
-import com.satechdev.rafeeqapp.ui.PrayerSceneArt
 import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.hijriLong
 import com.satechdev.rafeeqapp.ui.localNumber
@@ -148,9 +183,11 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
 
     val scene = PrayerScene.at(now, day)
     val prayerTimes = { nav.push(Route.PrayerTimes) }
+    val scope = rememberCoroutineScope()
 
     // Ramadan and the Eids: the dates once a day, the time left every second.
-    val upcoming = rememberCountdown(now)
+    // Hidden altogether from Customize Home.
+    val upcoming = rememberCountdown(now).takeIf { HomeLayout.countdown }
     // The big banner, unless the person chose the slim bar under the title instead.
     val countdown = if (big) upcoming else null
     // Once: the big countdown can shrink to the slim bar (Settings › Customize Home).
@@ -159,7 +196,8 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
 
     // The banner folds away as the list scrolls up, and opens again at the top.
     // It folds down to the slim bar's height, and turns into that bar on the way.
-    val bannerPx = with(LocalDensity.current) { (CountdownHeight - CountdownStripHeight).toPx() }
+    val density = LocalDensity.current
+    val bannerPx = with(density) { (CountdownHeight - CountdownStripHeight).toPx() }
     val stripFadePx = with(LocalDensity.current) { 24.dp.toPx() }
     var folded by remember { mutableFloatStateOf(0f) }
     val fold = remember(bannerPx) {
@@ -199,21 +237,43 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
         }
     }
 
+    val statusTop = with(density) { WindowInsets.statusBars.getTop(this).toDp() }
+    val skyShown by animateFloatAsState(if (countdown != null) 1f else 0f, tween(AppMotion.FAST), label = "skyShown")
     Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize().background(p.background)) {
+      // The sky, one piece from the top of the screen down past the countdown, behind the bar and the banner.
+      Box {
+        if (skyShown > 0f) {
+            CountdownSky(statusTop + 56.dp, folded, Modifier.matchParentSize().graphicsLayer { alpha = skyShown * (night * 1.6f).coerceAtMost(1f) })
+        }
+      Column {
         AppBar(
             tr(R.string.appTitle),
             divider = countdown == null,
-            countdown = !big,
-            background = lerp(p.background, sky.top, night),
+            countdown = !big && HomeLayout.countdown,
+            countdownTap = !preview,
+            background = if (countdown != null) Color.Transparent else p.background,
             content = lerp(p.title, sky.ink, night),
+            // Clear of the lantern's string, back to the edge as the sky folds away.
+            lead = androidx.compose.ui.unit.lerp(12.dp, LanternLane, skyShown * (night * 1.6f).coerceAtMost(1f)),
         ) {
-            LocationPill(
+            // The place shows in the prayer card; until there is one (or the card is hidden), here.
+            if (location == null || !HomeLayout.prayerCard) LocationPill(
                 location?.city ?: location?.country ?: tr(R.string.locationNotSet),
                 ink = lerp(p.title, sky.ink, night),
-                fill = lerp(p.card.copy(alpha = .7f), if (p.dark) Color.White.copy(alpha = .12f) else sky.ink.copy(alpha = .08f), night),
-            ) { nav.push(Route.Location) }
-            Spacer(Modifier.width(12.dp))
+            ) { showLocationSheet(nav) }
+            if (!preview && HomeLayout.searchPlace == "appBar") SearchBarIcon(lerp(p.title, sky.ink, night))
+            // Insights: time in the app, listening and reading.
+            if (!preview) {
+                val insights = tr(R.string.insights)
+                Box(
+                    Modifier.size(44.dp).pressable({ nav.push(Route.Insights) }, scale = .9f)
+                        .semantics { contentDescription = insights },
+                    contentAlignment = Alignment.Center,
+                ) { AppIcon(Glyph.Insights, lerp(p.title, sky.ink, night), 23.dp) }
+            }
+            // Clear of the trailing lantern's string while the sky shows.
+            Spacer(Modifier.width(androidx.compose.ui.unit.lerp(12.dp, LanternLane, skyShown * (night * 1.6f).coerceAtMost(1f))))
         }
         AnimatedVisibility(countdown != null, enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.easeOut)) + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             val shown = remember { mutableStateOf(countdown) }
@@ -224,7 +284,10 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
                     CountdownBanner(
                         state,
                         now.second,
-                        Modifier
+                        hijriLong(hijri),
+                        gregorianLong(now, language),
+                        onDates = if (preview) null else ({ showHijriCorrectionSheet(scope) }),
+                        modifier = Modifier
                             .clipToBounds()
                             .layout { measurable, constraints ->
                                 val placeable = measurable.measure(constraints)
@@ -242,27 +305,55 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
                 }
             }
         }
-        CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier) {
-            item(key = "dates") { TodayDates(hijriLong(hijri), now, language) }
-            if (HomeLayout.prayerCard) item(key = "focus") {
+      }
+      }
+        // The ayah of the day's notification (or search) asks for it: the list glides down to it and the card glows for a moment.
+        val list = rememberLazyListState()
+        val glow = remember { Animatable(0f) }
+        var handled by rememberSaveable { mutableIntStateOf(0) }
+        LaunchedEffect(DailyAyah.requests) {
+            if (preview || DailyAyah.requests == handled || !HomeLayout.dailyAyah) return@LaunchedEffect
+            handled = DailyAyah.requests
+            delay(350)
+            val index = (if (HomeLayout.searchPlace == "field") 1 else 0) + (if (countdown == null) 1 else 0) + (if (HomeLayout.prayerCard && day != null) 1 else 0) + 1 + (if (HomeLayout.today) 1 else 0)
+            list.animateScrollToItem(index, -with(density) { 12.dp.roundToPx() })
+            glow.animateTo(1f, tween(250, easing = AppMotion.easeOut))
+            glow.animateTo(0f, tween(700, delayMillis = 700))
+        }
+        CenteredList(bottom = TabBottomPadding + if (QuranAudio.state.isVisible) MiniPlayerHeight else 0.dp, modifier = if (countdown != null) Modifier.nestedScroll(fold) else Modifier, state = list) {
+            // Search as a bar, when chosen in Settings, heads the list.
+            if (!preview && HomeLayout.searchPlace == "field") item(key = "search") { HomeSearchField(Modifier.padding(bottom = 12.dp)) }
+            // The day's dates head the list, unless the big countdown carries them.
+            if (countdown == null) item(key = "dates") { TodayDates(hijriLong(hijri), now, language) { if (!preview) showHijriCorrectionSheet(scope) } }
+            if (HomeLayout.prayerCard && day != null) item(key = "focus") {
                 Spacer(Modifier.height(16.dp))
-                val (previous, next) = day?.previousAndNext(now) ?: ((Prayer.None to null) to (Prayer.None to null))
-                val today = day?.today
-                val five = listOf(
-                    Triple(R.string.prayerFajr, today?.fajr?.local(), Prayer.Fajr),
-                    Triple(R.string.prayerDhuhr, today?.dhuhr?.local(), Prayer.Dhuhr),
-                    Triple(R.string.prayerAsr, today?.asr?.local(), Prayer.Asr),
-                    Triple(R.string.prayerMaghrib, today?.maghrib?.local(), Prayer.Maghrib),
-                    Triple(R.string.prayerIsha, today?.isha?.local(), Prayer.Isha),
-                )
+                // Fajr, sunrise and the other four, each in its place all day: the one in its time
+                // is lit until the next comes, Isha's until the next Fajr.
+                val six = listOf(DayTime.Fajr, DayTime.Sunrise, DayTime.Dhuhr, DayTime.Asr, DayTime.Maghrib, DayTime.Isha)
+                val all = day.times(ramadan = false)
+                val at = six.map { kind -> all.first { it.time == kind }.start }
+                val current = at.indexOfLast { !it.isAfter(now) }.takeIf { it >= 0 } ?: (six.size - 1)
+                val next = at.indexOfFirst { it.isAfter(now) }.takeIf { it >= 0 }
+                val nextAt = next?.let { at[it] } ?: day.tomorrow.fajr.local()
+                val nextKind = next?.let { six[it] } ?: DayTime.Fajr
+                val friday = date.dayOfWeek == java.time.DayOfWeek.FRIDAY
                 PrayerDayCard(
-                    nextPrayer = tr(prayerName(next.first, date)),
-                    countdown = formatCountdown(next.second?.let { Duration.between(now, it) }),
-                    prayers = five.map { (label, at, prayer) -> TimelineItem(tr(label), time(at), prayer == previous.first) },
-                    position = dayPosition(now, five.map { it.second }),
-                    progress = day?.progress(now) ?: 0f,
+                    nextPrayer = tr(nextKind.label(friday)),
+                    countdown = formatCountdown(Duration.between(now, nextAt)),
+                    prayers = six.indices.map { TimelineItem(tr(six[it].label(friday)), time(at[it]), it == current) },
+                    position = dayPosition(now, at),
                     scene = scene,
+                    intro = !preview,
+                    place = location?.city?.takeIf { it.isNotBlank() } ?: location?.country ?: tr(R.string.locationNotSet),
+                    onPlace = { if (!preview) showLocationSheet(nav) },
                     onClick = prayerTimes,
+                    // Edge to edge: out past the list's side margins.
+                    modifier = Modifier.layout { measurable, constraints ->
+                        val extra = 24.dp.roundToPx()
+                        val width = constraints.maxWidth + extra
+                        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                        layout(constraints.maxWidth, placeable.height) { placeable.place(-extra / 2, 0) }
+                    },
                 )
             }
             item(key = "explore") {
@@ -275,23 +366,18 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(tr(R.string.homeToday))
                 Spacer(Modifier.height(12.dp))
-                val today = day?.today
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TimeCard(Glyph.Twilight, tr(R.string.homeSuhurEnd), time(today?.fajr?.local()?.minusMinutes(1)), prayerTimes)
-                    TimeCard(Glyph.Sunny, tr(R.string.iftar), time(today?.maghrib?.local()), prayerTimes)
-                    TimeCard(Glyph.Nightlight, tr(R.string.homeTahajjud), time(day?.tahajjudStart), prayerTimes)
-                }
+                val friday = date.dayOfWeek == java.time.DayOfWeek.FRIDAY
+                val rows = day?.times(isRamadan(date))?.filter { HomeLayout.showsOnToday(it.time) }.orEmpty()
+                TodayTimes(
+                    rows.map { Triple(it.time.icon, tr(it.time.label(friday)), formatDayTime(it, Settings.timeFormat, language)) },
+                    prayerTimes,
+                ) { showTodayMenu(nav) }
             }
-            if (HomeLayout.forbidden) item(key = "forbidden") {
+            if (HomeLayout.dailyAyah) item(key = "ayah") {
                 Spacer(Modifier.height(24.dp))
-                SectionTitle(tr(R.string.homeForbiddenSalatTimes))
+                SectionTitle(tr(R.string.dailyAyah))
                 Spacer(Modifier.height(12.dp))
-                val today = day?.today
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ForbiddenCard(tr(R.string.prayerSunrise), time(today?.sunrise?.local()), time(today?.sunrise?.local()?.plusMinutes(15)), SceneArt.Sunrise, prayerTimes)
-                    ForbiddenCard(tr(R.string.homeNoon), time(today?.dhuhr?.local()?.minusMinutes(10)), time(today?.dhuhr?.local()), SceneArt.Noon, prayerTimes)
-                    ForbiddenCard(tr(R.string.homeSunset), time(today?.maghrib?.local()?.minusMinutes(15)), time(today?.maghrib?.local()), SceneArt.Sunset, prayerTimes)
-                }
+                DailyAyahCard(date, glow.value)
             }
             if (HomeLayout.share) item(key = "share") {
                 Spacer(Modifier.height(24.dp))
@@ -302,7 +388,7 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
         }
     }
     // Search everything: above the bottom bar (and the mini player when it shows).
-    if (!preview) SearchFab(
+    if (!preview && HomeLayout.searchPlace == "floating") SearchFab(
         Modifier
             .align(if (language.rtl) Alignment.BottomStart else Alignment.BottomEnd)
             .navigationBarsPadding()
@@ -311,16 +397,19 @@ fun HomeScreen(previewBigCountdown: Boolean? = null) {
     }
 }
 
-/** The location chip in the home and prayer times app bars. */
+/** The location in the home and prayer times app bars: a clear pill with a light outline. */
 @Composable
-internal fun LocationPill(label: String, ink: Color? = null, fill: Color? = null, onClick: () -> Unit) {
+internal fun LocationPill(label: String, ink: Color? = null, onClick: () -> Unit) {
     val p = palette
     val fg = ink ?: p.title
     Row(
         Modifier
-            .pressable(onClick)
+            .heightIn(min = 44.dp)
+            .pressable(onClick, scale = .95f)
+            // Its old size, with no fill: a light outline in the text's colour shows the pill on any sky.
+            .wrapContentHeight()
             .clip(RoundedCornerShape(32.dp))
-            .background(fill ?: p.card.copy(alpha = .7f))
+            .border(1.dp, fg.copy(alpha = .28f), RoundedCornerShape(32.dp))
             .padding(start = 10.dp, top = 6.dp, end = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -330,14 +419,22 @@ internal fun LocationPill(label: String, ink: Color? = null, fill: Color? = null
     }
 }
 
+/** "Friday, 11 December 2026", in the app's language. */
 @Composable
-private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage) {
+fun gregorianLong(now: LocalDateTime, language: AppLanguage): String {
+    val locale = Locale.forLanguageTag(language.code)
+    return "${now.format(DateTimeFormatter.ofPattern("EEEE", locale))}, ${localNumber(now.dayOfMonth)} ${now.format(DateTimeFormatter.ofPattern("LLLL", locale))} ${localNumber(now.year)}"
+}
+
+@Composable
+private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage, onHijri: () -> Unit) {
     val p = palette
     val locale = Locale.forLanguageTag(language.code)
     val gregorian = "${localNumber(now.dayOfMonth)} ${now.format(DateTimeFormatter.ofPattern("LLLL", locale))}, ${localNumber(now.year)}"
     val weekday = now.format(DateTimeFormatter.ofPattern("EEEE", locale))
     Column {
-        Txt(hijri, style(16.sp, p.title, FontWeight.SemiBold))
+        // A tap on the Hijri date: its correction.
+        Txt(hijri, style(16.sp, p.title, FontWeight.SemiBold), Modifier.pressable(onHijri, scale = .96f))
         Spacer(Modifier.height(2.dp))
         Txt(gregorian, style(14.sp, p.subtitle))
         Spacer(Modifier.height(2.dp))
@@ -345,25 +442,25 @@ private fun TodayDates(hijri: String, now: LocalDateTime, language: AppLanguage)
     }
 }
 
-/** Where [now] sits on the line of the five prayers: 0 at Fajr, 4 at Isha, in between by time. */
-private fun dayPosition(now: LocalDateTime, times: List<LocalDateTime?>): Float {
-    val at = times.filterNotNull()
-    if (at.size != 5) return 0f
-    if (now < at[0]) return 0f
-    for (i in 0 until 4) {
-        if (now < at[i + 1]) {
-            val span = Duration.between(at[i], at[i + 1]).toMillis().toFloat()
-            return i + if (span > 0) Duration.between(at[i], now).toMillis() / span else 0f
+/** Where [now] sits on the line of the day's times: 0 at the first, by time in between; outside them, at the last (Isha's until Fajr). */
+private fun dayPosition(now: LocalDateTime, times: List<LocalDateTime>): Float {
+    if (times.isEmpty()) return 0f
+    if (now < times.first() || now >= times.last()) return (times.size - 1).toFloat()
+    for (i in 0 until times.size - 1) {
+        if (now < times[i + 1]) {
+            val span = Duration.between(times[i], times[i + 1]).toMillis().toFloat()
+            return i + if (span > 0) Duration.between(times[i], now).toMillis() / span else 0f
         }
     }
-    return 4f
+    return (times.size - 1).toFloat()
 }
 
 /**
  * The day's prayers on a sky drawn for the time of day, no photo: the time left until the
- * next prayer at the top, then the sun's path across the day with the five prayers on it,
- * the sun (or the moon, below the horizon) where now is, and the five names and times with
- * the one in its time underlined and dots lighting up on the way to the next.
+ * next prayer at the top, its seconds rolling, then the sun's path across the day with Fajr,
+ * sunrise and the four other prayers on it, the sun (or the moon, below the horizon) where
+ * now is, and the six names and times, the one in its time clear and the rest softer.
+ * Edge to edge, square-cornered.
  */
 @Composable
 private fun PrayerDayCard(
@@ -371,94 +468,100 @@ private fun PrayerDayCard(
     countdown: String,
     prayers: List<TimelineItem>,
     position: Float,
-    progress: Float,
     scene: PrayerScene,
+    intro: Boolean,
+    place: String,
+    onPlace: () -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val p = palette
-    val sky = DaySky.of(scene)
+    val sky = DaySky.of(palette.dark)
+    // The first time Home shows after the app opens (not on coming back to the tab), the sun
+    // sets off from Fajr and travels the day to now.
+    val reveal = remember { Animatable(if (intro && !HomeIntro.played) 0f else 1f) }
+    val still = reducedMotion()
+    LaunchedEffect(Unit) {
+        if (reveal.value >= 1f) return@LaunchedEffect
+        HomeIntro.played = true
+        if (still) reveal.snapTo(1f) else { delay(150); reveal.animateTo(1f, tween(1700, easing = AppMotion.drawer)) }
+    }
     val fade = tween<Color>(1600, easing = AppMotion.easeOut)
     val top by animateColorAsState(sky.top, fade, label = "skyTop")
     val bottom by animateColorAsState(sky.bottom, fade, label = "skyBottom")
     val ink by animateColorAsState(sky.ink, fade, label = "ink")
-    val stars by animateFloatAsState(if (sky.stars) 1f else 0f, tween(1600), label = "stars")
     Box(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(196.dp)
+            .height(184.dp)
             .hero("prayer-focus")
-            .pressable(onClick)
-            .clip(RoundedCornerShape(16.dp))
+            .pressable(onClick, scale = .99f)
             .background(Brush.verticalGradient(listOf(top, bottom))),
     ) {
-        if (stars > 0f) Stars(Modifier.fillMaxSize().graphicsLayer { alpha = stars })
-        Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 6.dp)) {
-            Column(Modifier.padding(horizontal = 14.dp)) {
-                RollingLabel(nextPrayer) {
-                    Txt(tr(R.string.timeUntilPrayer, it), style(13.sp, ink.copy(alpha = .85f), FontWeight.Medium), maxLines = 1)
+        Column(Modifier.fillMaxSize().padding(top = 12.dp, bottom = 10.dp)) {
+            Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    RollingLabel(nextPrayer) {
+                        Txt(tr(R.string.timeUntilPrayer, it), style(13.sp, ink.copy(alpha = .85f), FontWeight.Medium), maxLines = 1)
+                    }
+                    // The seconds roll, as in the Ramadan countdown.
+                    RollingText(countdown, style(28.sp, ink, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), still)
                 }
-                Txt(countdown, style(28.sp, ink, FontWeight.SemiBold).merge(tabular).copy(letterSpacing = 1.sp), maxLines = 1)
+                // Where the times are for; a tap changes it.
+                val change = tr(R.string.location)
+                Row(
+                    Modifier.padding(start = 12.dp).widthIn(max = 150.dp).clip(RoundedCornerShape(50))
+                        .pressable(onPlace, scale = .94f)
+                        .semantics { contentDescription = "$change: $place" }
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    AppIcon(Glyph.Location, ink.copy(alpha = .8f), 14.dp)
+                    Spacer(Modifier.width(4.dp))
+                    Txt(place, style(12.sp, ink.copy(alpha = .8f), FontWeight.Medium), maxLines = 1)
+                }
             }
-            SunPath(prayers.size, position, ink, top, Modifier.weight(1f).fillMaxWidth())
-            Column(Modifier.padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Row(Modifier.fillMaxWidth()) {
-                    prayers.forEach { prayer ->
-                        val active = prayer.active
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Txt(prayer.label, style(12.sp, ink.copy(alpha = if (active) 1f else .75f), if (active) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
-                            Spacer(Modifier.height(2.dp))
-                            Txt(
-                                prayer.time,
-                                style(13.sp, ink.copy(alpha = if (active) 1f else .9f), if (active) FontWeight.Bold else FontWeight.SemiBold, align = TextAlign.Center).merge(tabular),
-                                maxLines = 1,
-                            )
-                        }
+            SunPath(prayers.size, position, reveal.value, ink, top, Modifier.weight(1f).fillMaxWidth())
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+                prayers.forEach { prayer ->
+                    val active = prayer.active
+                    val alpha by animateFloatAsState(if (active) 1f else .6f, tween(AppMotion.PAGE), label = "lit")
+                    Column(Modifier.weight(1f).graphicsLayer { this.alpha = alpha }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        Txt(prayer.label, style(11.sp, ink, if (active) FontWeight.Bold else FontWeight.Medium, align = TextAlign.Center), maxLines = 1, autoSize = true)
+                        Spacer(Modifier.height(2.dp))
+                        Txt(
+                            prayer.time,
+                            style(12.sp, ink, if (active) FontWeight.Bold else FontWeight.SemiBold, align = TextAlign.Center).merge(tabular),
+                            maxLines = 1,
+                            autoSize = true,
+                        )
                     }
                 }
-                val current = prayers.indexOfFirst { it.active }
-                if (current >= 0) PrayerTrack(prayers.size, current, progress, ink, p.accent)
             }
         }
     }
 }
 
-/** The sky for each part of the day, and the text colour that reads on it. */
-private class DaySky(val top: Color, val bottom: Color, val night: Boolean, val stars: Boolean) {
+/**
+ * The card's sky, by the app's theme rather than the time of day: the clear day sky in light,
+ * the night sky in dark, so it always sits with the screen around it. The sun and moon still
+ * move with the time.
+ */
+private class DaySky(val top: Color, val bottom: Color, val night: Boolean) {
     val ink: Color get() = if (night) Color.White else Color(0xFF0B0D0E)
 
     companion object {
-        fun of(scene: PrayerScene) = when (scene) {
-            PrayerScene.Isha -> DaySky(Color(0xFF0A1430), Color(0xFF1F2D57), night = true, stars = true)
-            PrayerScene.Fajr -> DaySky(Color(0xFF16224A), Color(0xFFC9827A), night = true, stars = true)
-            PrayerScene.Sunrise -> DaySky(Color(0xFFB3D8F2), Color(0xFFFBDDB9), night = false, stars = false)
-            PrayerScene.Dhuhr -> DaySky(Color(0xFFA6D6F5), Color(0xFFE8F6FD), night = false, stars = false)
-            PrayerScene.Asr -> DaySky(Color(0xFFBDDDF1), Color(0xFFF8E4BE), night = false, stars = false)
-            PrayerScene.Sunset -> DaySky(Color(0xFF3A3F7E), Color(0xFFEE8A5E), night = true, stars = false)
-            PrayerScene.Maghrib -> DaySky(Color(0xFF1E1C4C), Color(0xFF9A4F78), night = true, stars = true)
+        fun of(dark: Boolean) = when {
+            // The Quran app's royal blue.
+            BuildConfig.QURAN && dark -> DaySky(Color(0xFF0A1745), Color(0xFF1E3A8A), night = true)
+            BuildConfig.QURAN -> DaySky(Color(0xFFA9C2F3), Color(0xFFEAF0FD), night = false)
+            dark -> DaySky(Color(0xFF0A1430), Color(0xFF1F2D57), night = true)
+            else -> DaySky(Color(0xFFA6D6F5), Color(0xFFE8F6FD), night = false)
         }
     }
 }
 
-/** A scatter of small stars in the upper sky, the same every time. */
-@Composable
-private fun Stars(modifier: Modifier) {
-    Canvas(modifier) {
-        var seed = 0x9E3779B97F4A7C15uL
-        fun next(): Float {
-            seed = seed * 6364136223846793005uL + 1442695040888963407uL
-            return (seed shr 33).toFloat() / (1L shl 31).toFloat()
-        }
-        repeat(34) {
-            val x = next() * size.width
-            val y = next() * size.height * .62f
-            val r = (.5f + next() * 1.1f).dp.toPx()
-            drawCircle(Color.White.copy(alpha = .25f + next() * .55f), r, Offset(x, y))
-        }
-    }
-}
-
-/** Each prayer's height over the horizon, Fajr to Isha, as a share of the arc's height. */
-private val sunHeights = floatArrayOf(-.12f, 1f, .58f, 0f, -.3f)
+/** Each time's height over the horizon, Fajr, sunrise, then Dhuhr to Isha, as a share of the arc's height. */
+private val sunHeights = floatArrayOf(-.14f, 0f, 1f, .58f, 0f, -.3f)
 
 /**
  * The sun's path over the day: low at Fajr, highest at Dhuhr, down to the horizon at
@@ -467,9 +570,10 @@ private val sunHeights = floatArrayOf(-.12f, 1f, .58f, 0f, -.3f)
  * glowing where now is. Drawn left to right and mirrored by hand in Urdu.
  */
 @Composable
-private fun SunPath(count: Int, position: Float, ink: Color, sky: Color, modifier: Modifier) {
+private fun SunPath(count: Int, position: Float, reveal: Float, ink: Color, sky: Color, modifier: Modifier) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val reached by animateFloatAsState(position.coerceIn(0f, (count - 1).toFloat()), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "sun")
+    val moved by animateFloatAsState(position.coerceIn(0f, (count - 1).toFloat()), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "sun")
+    val reached = moved * reveal
     Canvas(modifier) {
         val inset = 6.dp.toPx()
         val column = (size.width - inset * 2) / count
@@ -504,7 +608,7 @@ private fun SunPath(count: Int, position: Float, ink: Color, sky: Color, modifie
         val sun = along(reached)
         val up = sun.y < horizon
         // The glow the sun or moon throws on the sky.
-        val glow = 60.dp.toPx()
+        val glow = 50.dp.toPx()
         drawCircle(
             Brush.radialGradient(listOf((if (up) Color(0xFFFFD27A) else Color.White).copy(alpha = if (up) .55f else .22f), Color.Transparent), sun, glow),
             glow,
@@ -520,65 +624,33 @@ private fun SunPath(count: Int, position: Float, ink: Color, sky: Color, modifie
         drawPath(
             curve(reached, (count - 1).toFloat()),
             ink.copy(alpha = .35f),
-            style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx()))),
+            style = Stroke(1.2.dp.toPx(), cap = StrokeCap.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 5.dp.toPx()))),
         )
-        drawPath(curve(0f, reached), ink.copy(alpha = .9f), style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
+        drawPath(curve(0f, reached), ink.copy(alpha = .9f), style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round))
         for (i in 0 until count) {
-            drawCircle(if (i <= reached + .001f) ink else ink.copy(alpha = .4f), 3.5.dp.toPx(), point(i))
+            // A dot fades as the sun or moon comes near it, and back as it moves on.
+            val near = (kotlin.math.abs(reached - i) / .35f).coerceAtMost(1f)
+            val base = if (i <= reached + .001f) 1f else .4f
+            drawCircle(ink.copy(alpha = base * (.2f + .8f * near)), 2.6.dp.toPx(), point(i))
         }
         if (up) {
             // The sun, warm and bright.
-            drawCircle(Color(0xFFFFB648).copy(alpha = .35f), 15.dp.toPx(), sun)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4C9), Color(0xFFFFB648)), sun, 10.dp.toPx()), 10.dp.toPx(), sun)
+            drawCircle(Color(0xFFFFB648).copy(alpha = .35f), 12.dp.toPx(), sun)
+            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFF4C9), Color(0xFFFFB648)), sun, 8.dp.toPx()), 8.dp.toPx(), sun)
         } else {
-            // A crescent: the sky's colour laid over most of a pale disc.
-            val r = 8.dp.toPx()
-            drawCircle(Color.White.copy(alpha = .25f), r + 5.dp.toPx(), sun)
-            clipPath(Path().apply { addOval(Rect(sun, r)) }) {
-                drawCircle(Color(0xFFF3F0E4), r, sun)
-                drawCircle(sky, r, sun + Offset(5.dp.toPx() * if (rtl) -1 else 1, -3.dp.toPx()))
+            // A crescent: pale and glowing on the night sky, slate on the day sky so it shows.
+            val night = ink == Color.White
+            val r = 6.5.dp.toPx()
+            if (night) drawCircle(Color.White.copy(alpha = .25f), r + 4.dp.toPx(), sun)
+            val crescent = Path().apply {
+                op(
+                    Path().apply { addOval(Rect(sun, r)) },
+                    Path().apply { addOval(Rect(sun + Offset(4.dp.toPx() * if (rtl) -1 else 1, -2.5.dp.toPx()), r)) },
+                    androidx.compose.ui.graphics.PathOperation.Difference,
+                )
             }
+            drawPath(crescent, if (night) Color(0xFFF3F0E4) else Color(0xFF4F5F80))
         }
-    }
-}
-
-/**
- * Under the prayers: the accent underline at the one in its time, and dots on to the next
- * that light up one by one as its time comes closer; when it comes the underline moves on.
- * From Isha the dots run off the end and come back in at the start, to tomorrow's Fajr.
- */
-@Composable
-private fun PrayerTrack(count: Int, current: Int, progress: Float, ink: Color, accent: Color) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val at by animateFloatAsState(current.toFloat(), tween(AppMotion.PAGE, easing = AppMotion.easeOut), label = "underline")
-    Canvas(Modifier.fillMaxWidth().height(4.dp)) {
-        val width = size.width
-        val column = width / count
-        fun center(i: Float) = column / 2 + column * i
-        val underline = 24.dp.toPx()
-        val gap = 7.dp.toPx()
-        val dot = 3.5.dp.toPx()
-        val clear = underline / 2 + gap
-        fun run(from: Float, to: Float): List<Float> {
-            if (to <= from) return emptyList()
-            val n = ((to - from) / gap).toInt() + 1
-            val step = if (n > 1) (to - from) / (n - 1) else 0f
-            return List(n) { from + step * it }
-        }
-        // The dots, left to right as if in English; mirrored for Urdu.
-        val spots = if (current < count - 1) {
-            run(center(current.toFloat()) + clear, center(current + 1f) - clear)
-        } else {
-            run(center(current.toFloat()) + clear, width - dot) + run(dot, center(0f) - clear)
-        }
-        val lit = if (spots.isEmpty()) 0 else minOf(spots.size, (progress * spots.size).toInt() + 1)
-        fun x(ltr: Float) = if (rtl) width - ltr else ltr
-        val y = size.height / 2
-        spots.forEachIndexed { i, spot ->
-            drawCircle(if (i < lit) ink else ink.copy(alpha = .28f), dot / 2, Offset(x(spot), y))
-        }
-        val cx = x(center(at))
-        drawLine(accent, Offset(cx - underline / 2, y), Offset(cx + underline / 2, y), 3.dp.toPx(), cap = StrokeCap.Round)
     }
 }
 
@@ -662,48 +734,64 @@ private fun ExploreCard(item: ExploreItem, modifier: Modifier) {
 
 private class TimelineItem(val label: String, val time: String, val active: Boolean)
 
+/**
+ * The day's times at a glance, one row each in one card, a hairline between them: a tap opens
+ * Prayer Times, a long press [onHold] (Customize Today). A span's time (07:15 – 07:30 AM)
+ * shrinks a little before it would wrap.
+ */
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TimeCard(icon: Glyph, label: String, time: String, onClick: () -> Unit) {
+private fun TodayTimes(rows: List<Triple<Glyph, String, String>>, onClick: () -> Unit, onHold: () -> Unit) {
     val p = palette
+    val haptic = LocalHapticFeedback.current
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val still = reducedMotion()
+    val scale by animateFloatAsState(if (pressed && !still) .98f else 1f, tween(if (pressed) AppMotion.PRESS else AppMotion.RELEASE, easing = AppMotion.easeOut), label = "press")
     Column(
         Modifier
-            .weight(1f)
-            .pressable(onClick)
+            .fillMaxWidth()
+            .graphicsLayer { scaleX = scale; scaleY = scale }
+            .combinedClickable(
+                interactionSource = source,
+                indication = null,
+                onLongClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    onHold()
+                },
+                onClick = onClick,
+            )
             .clip(RoundedCornerShape(12.dp))
-            .background(p.card)
-            .padding(10.dp),
+            .background(p.card),
     ) {
-        AppIcon(icon, p.accent, 25.dp)
-        Spacer(Modifier.height(16.dp))
-        Txt(label, style(13.sp, p.subtitle), maxLines = 1)
-        Spacer(Modifier.height(3.dp))
-        Txt(time, style(15.sp, p.title, FontWeight.SemiBold).merge(tabular), maxLines = 1)
-    }
-}
-
-@Composable
-private fun ForbiddenCard(label: String, start: String, end: String, scene: SceneArt, onClick: () -> Unit) {
-    val p = palette
-    Row(
-        Modifier.fillMaxWidth().pressable(onClick).clip(RoundedCornerShape(10.dp)).background(p.background),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.clip(RoundedCornerShape(topStart = 10.dp, bottomStart = 10.dp)).background(p.background)) {
-            SceneArtwork(scene, width = 80.dp, height = 64.dp)
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Txt(label, style(14.sp, p.subtitle, FontWeight.Medium))
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt(start, style(14.sp, p.title, FontWeight.SemiBold), maxLines = 1)
+        rows.forEachIndexed { i, (icon, label, at) ->
+            if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
+            Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                AppIcon(icon, p.accent, 20.dp)
+                Spacer(Modifier.width(12.dp))
+                Txt(label, style(15.sp, p.title, FontWeight.Medium), Modifier.weight(1f), maxLines = 1, autoSize = true)
                 Spacer(Modifier.width(8.dp))
-                Box(Modifier.weight(1f).height(1.dp).background(p.selectedCard))
-                Spacer(Modifier.width(8.dp))
-                Txt(end, style(14.sp, p.title, FontWeight.SemiBold), maxLines = 1)
+                Txt(at, style(15.sp, p.title, FontWeight.SemiBold).merge(tabular), maxLines = 1, autoSize = true)
             }
         }
     }
+}
+
+/** Today's long press: customize what it lists, open Prayer Times, or cancel. */
+private fun showTodayMenu(nav: com.satechdev.rafeeqapp.Navigator) = Sheets.show {
+    val p = palette
+    Txt(tr(R.string.homeToday), style(20.sp, p.title, FontWeight.Bold, align = TextAlign.Center), Modifier.fillMaxWidth())
+    Spacer(Modifier.height(18.dp))
+    Pill(tr(R.string.todayMenuEdit), filled = true, icon = Glyph.Tune) {
+        Sheets.close()
+        nav.push(Route.CustomizeToday)
+    }
+    Spacer(Modifier.height(8.dp))
+    Pill(tr(R.string.todayMenuOpen), filled = false, icon = Glyph.Mosque) {
+        Sheets.close()
+        nav.push(Route.PrayerTimes)
+    }
+    Spacer(Modifier.height(8.dp))
+    Pill(tr(R.string.cancel), filled = false) { Sheets.close() }
 }
 
 @Composable
@@ -719,19 +807,64 @@ private fun SharingCard() {
         Txt(hadith, style(16.sp, p.title, lineHeight = 1.55f))
         Spacer(Modifier.height(12.dp))
         Txt(source, style(12.sp, p.subtitle))
-        Spacer(Modifier.height(12.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .pressable({
-                    val text = "$hadith\n\n$source\n\n$shareLabel: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
-                    val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                    context.startActivity(Intent.createChooser(send, null))
-                })
-                .clip(RoundedCornerShape(12.dp))
-                .background(p.accent),
-            contentAlignment = Alignment.Center,
-        ) { Txt(tr(R.string.homeShareNow), style(15.sp, p.checkForeground, FontWeight.SemiBold)) }
+        Spacer(Modifier.height(14.dp))
+        ShareButton(tr(R.string.homeShareNow)) {
+            val text = "$hadith\n\n$source\n\n$shareLabel: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            context.shareCounted(send, com.satechdev.rafeeqapp.data.ShareKind.App)
+        }
+    }
+}
+
+/**
+ * The share button, the most inviting on Home: taller, with the share icon, a soft glow under it
+ * and a light shine sweeping across now and then; it springs back from a press.
+ */
+@Composable
+private fun ShareButton(label: String, onClick: () -> Unit) {
+    val p = palette
+    val still = reducedMotion()
+    val shine by rememberInfiniteTransition(label = "share").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(keyframes {
+            durationMillis = 4200
+            0f at 0
+            0f at 2600
+            1f at 3500 using AppMotion.easeOut
+            1f at 4200
+        }),
+        label = "shine",
+    )
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(50.dp)
+            .pressable(onClick, scale = .95f)
+            .shadow(10.dp, shape, ambientColor = p.accent, spotColor = p.accent)
+            .clip(shape)
+            .background(Brush.horizontalGradient(listOf(p.accent, lerp(p.accent, Color.White, .18f), p.accent)))
+            .drawWithContent {
+                drawContent()
+                if (!still) {
+                    // A slanted band of light crossing from one end to the other.
+                    val band = size.width * .35f
+                    val x = -band + (size.width + band * 2) * shine
+                    drawRect(
+                        Brush.linearGradient(
+                            listOf(Color.Transparent, Color.White.copy(alpha = .35f), Color.Transparent),
+                            start = Offset(x - band / 2, 0f),
+                            end = Offset(x + band / 2, size.height),
+                        ),
+                    )
+                }
+            },
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppIcon(Glyph.Share, p.checkForeground, 20.dp)
+        Spacer(Modifier.width(8.dp))
+        Txt(label, style(16.sp, p.checkForeground, FontWeight.Bold))
     }
 }

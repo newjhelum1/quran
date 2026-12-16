@@ -5,8 +5,6 @@ import SwiftUI
 struct RootView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var nav = Navigator.shared
-    @State private var splashing = true
-    @Namespace private var zoom
 
     var body: some View {
         let settings = RafeeqCore.Settings.shared
@@ -29,10 +27,13 @@ struct RootView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { route in
                     destination(route)
-                        .toolbar(.hidden, for: .navigationBar)
+                        .toolbar(systemBar(route) ? .visible : .hidden, for: .navigationBar)
                         .background(palette.background.ignoresSafeArea())
                 }
         }
+        // Built afresh in a new language: the lists and the tab bar are UIKit underneath and
+        // keep their old direction (right to left) otherwise.
+        .id(language.code)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // The player floats over pushed screens in glass, and their lists keep its room at
             // the end, as the tabs do; the tabs and the reader place it themselves.
@@ -41,12 +42,15 @@ struct RootView: View {
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
         .countdownSheetHost()
+        .locationSheetHost()
         .overlay { ToastHost() }
-        .overlay {
-            if splashing { Splash { splashing = false } }
+        // The ayah of the day's notification: back to Home, which scrolls to the ayah.
+        .onChange(of: DailyAyah.shared.requests) {
+            guard nav.onboarded else { return }
+            nav.path.removeAll()
+            nav.tab = .home
         }
         .environment(nav)
-        .environment(\.zoomSpace, zoom)
         .environment(\.palette, palette)
         .environment(\.appLanguage, language)
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
@@ -66,6 +70,27 @@ struct RootView: View {
         }
     }
 
+    /// Settings' own pages, the Qur'an reader and its pages, and the developer screens sit
+    /// under the system bar;
+    /// every other screen draws its own bar.
+    private func systemBar(_ route: Route) -> Bool {
+        switch route {
+        case .customizeHome, .customizeToday, .notificationSettings, .notificationEditor, .notificationSound,
+             .prayerAdvanced, .calculationMethod, .feedback, .licences, .licenceDetail, .version, .insights, .prayerTimes, .asmaList, .asmaDetail, .hijriCalendar, .namaz, .namazGuide, .wudu, .ayahPicture, .pictureSurahPicker, .pictureAyahPicker, .sixteenLine, .sixteenLineIndex,
+             .quranReader, .ayahFocus, .quranSettings, .translationPicker, .chooseReciter, .quranSectionPicker, .quranAyahPicker:
+            return true
+        default:
+            #if DEBUG
+            switch route {
+            case .developer, .developerStorage, .developerValue, .developerNotifications: return true
+            default: return false
+            }
+            #else
+            return false
+            #endif
+        }
+    }
+
     @ViewBuilder
     private func destination(_ route: Route) -> some View {
         switch route {
@@ -81,22 +106,23 @@ struct RootView: View {
         case .pictureAyahPicker: PictureAyahPickerScreen()
         case .sixteenLine: SixteenLineScreen()
         case .sixteenLineIndex(let page): SixteenLineIndexScreen(currentPage: page)
-        case .location: LocationScreen()
-        case .countryPicker: CountryPickerScreen()
-        case .cityPicker: CityPickerScreen()
         case .notificationEditor(let id):
             if let key = NotifKey.of(id) { NotificationEditorScreen(key: key) }
         case .notificationSound(let id):
             if let key = NotifKey.of(id) { NotificationSoundScreen(key: key) }
-        case .notificationTiming: NotificationTimingScreen()
-        case .search: AppSearchScreen().searchZoomDestination()
+        case .insights: InsightsScreen()
         case .calculationMethod: CalculationMethodScreen()
         case .notificationSettings: NotificationSettingsScreen()
         case .quranSettings: QuranSettingsScreen()
         case .licences: LicencesScreen()
         case .licenceDetail(let i): LicenceDetailScreen(index: i)
         case .version: VersionScreen()
-        case .developer: ComingSoon(title: "Developer")
+        #if DEBUG
+        case .developer: DeveloperScreen()
+        case .developerStorage: StoredDataScreen()
+        case .developerValue(let key): StoredValueScreen(key: key)
+        case .developerNotifications: PendingNotificationsScreen()
+        #endif
         case .chooseReciter: ChooseReciterScreen()
         case .translationPicker(let forPicture): TranslationPickerScreen(forPicture: forPicture)
         case .quranReader(let surah, let ayah, let juz): ReaderScreen(surah: surah, ayah: ayah, juz: juz)
@@ -106,24 +132,7 @@ struct RootView: View {
         case .prayerAdvanced: PrayerAdvancedScreen()
         case .feedback: FeedbackScreen()
         case .customizeHome: CustomizeHomeScreen()
+        case .customizeToday: CustomizeTodayScreen()
         }
-    }
-}
-
-/// A screen still to be ported from the Android app.
-struct ComingSoon: View {
-    let title: String
-    var tab = false
-    @Environment(Navigator.self) private var nav
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        VStack(spacing: 0) {
-            AppBar(title, onBack: tab ? { nav.tab = .home } : { nav.pop() })
-            Spacer()
-            Txt("Coming soon on iPhone", 15, p.subtitle, family: .sans)
-            Spacer()
-        }
-        .background(p.background)
     }
 }

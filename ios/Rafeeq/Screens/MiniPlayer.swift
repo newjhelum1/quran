@@ -77,9 +77,15 @@ private struct MiniPlayer: View {
         let state = audio.state
         let urdu = language.rtl
         HStack(spacing: 0) {
-            // The reciter, round; stopping lives in the expanded player.
-            ReciterPhoto(reciter: state.reciter, size: 36)
-                .padding(.horizontal, 6)
+            // The reciter, round; a tap on it changes the reciter. Stopping lives in the expanded player.
+            Button { nav.push(.chooseReciter) } label: {
+                ReciterPhoto(reciter: state.reciter, size: 36)
+                    .padding(.horizontal, 6)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(tr("chooseReciter"))
             VStack(alignment: .leading, spacing: 0) {
                 let unit = tr(state.scope == .juz ? "juz" : "surah")
                 let idle = switch place {
@@ -92,9 +98,15 @@ private struct MiniPlayer: View {
                 let subtitle = state.isComplete
                     ? "\(label) • \(localNumber((state.endRemaining + 999) / 1000))s"
                     : "\(idle) • \(localNumber(state.currentAyah?.numberInSurah ?? 1))"
-                Txt(title, 15, p.title, .bold, lines: 1)
+                Text(title)
+                    .settingsFont(.subheadline)
+                    .bold()
+                    .lineLimit(1)
                 // The ayah number rolls over as the recitation moves on.
-                Txt(subtitle, 13, p.subtitle, lines: 1)
+                Text(subtitle)
+                    .settingsFont(.footnote)
+                    .foregroundStyle(Color.secondary)
+                    .lineLimit(1)
                     .id(subtitle)
                     .transition(.opacity)
                     .animation(.easeOut(duration: 0.18), value: subtitle)
@@ -102,12 +114,12 @@ private struct MiniPlayer: View {
             .padding(.leading, 2)
             .frame(maxWidth: .infinity, alignment: .leading)
             if state.isComplete {
-                if state.canPlayPreviousSelection { SectionButton(icon: .skipPrevious, label: "Previous") { Task { await audio.playAdjacent(-1) } } }
-                if state.canPlayNextSelection { SectionButton(icon: .skipNext, label: "Next") { Task { await audio.playAdjacent(1) } } }
+                if state.canPlayPreviousSelection { SectionButton(symbol: "backward.end.fill", label: tr("previous")) { Task { await audio.playAdjacent(-1) } } }
+                if state.canPlayNextSelection { SectionButton(symbol: "forward.end.fill", label: tr("next")) { Task { await audio.playAdjacent(1) } } }
             } else {
-                ControlButton(icon: .skipPrevious, enabled: state.canGoPrevious || state.canPlayPreviousSelection) { audio.previousOrPreviousSelection() }
+                ControlButton(symbol: "backward.fill", label: tr("previous"), enabled: state.canGoPrevious || state.canPlayPreviousSelection) { audio.previousOrPreviousSelection() }
                 PlayPauseButton(state: state)
-                ControlButton(icon: .skipNext, enabled: state.canGoNext || state.canPlayNextSelection) { audio.nextOrNextSelection() }
+                ControlButton(symbol: "forward.fill", label: tr("next"), enabled: state.canGoNext || state.canPlayNextSelection) { audio.nextOrNextSelection() }
             }
         }
         .padding(.horizontal, 4)
@@ -173,56 +185,79 @@ private struct ProgressLine: View {
     }
 }
 
+/// Back or on an ayah: a system symbol button.
 private struct ControlButton: View {
-    let icon: Glyph
+    let symbol: String
+    let label: String
     let enabled: Bool
     let action: () -> Void
-    @Environment(\.palette) private var p
+    @State private var taps = 0
 
     var body: some View {
-        Icon(icon, enabled ? p.subtitle : p.subtitle.opacity(0.3), 24)
+        Button(label, systemImage: symbol) {
+            taps += 1
+            action()
+        }
+            .labelStyle(.iconOnly)
+            .font(.title3)
+            .foregroundStyle(Color.primary)
             .frame(width: 44, height: 44)
-            .pressable(scale: 0.85) { if enabled { action() } }
+            .contentShape(.rect)
+            .buttonStyle(.plain)
+            .disabled(!enabled)
+            .opacity(enabled ? 1 : 0.3)
+            .haptic(.impact(flexibility: .soft, intensity: 0.6), trigger: taps)
     }
 }
 
-/// The round play button; the icon turns between play, pause and a spinner.
+/// Play or pause; the system's spinner while the recitation loads.
 private struct PlayPauseButton: View {
     let state: AudioState
-    @Environment(\.palette) private var p
+    @State private var taps = 0
 
     var body: some View {
-        let icon: Glyph? = state.isLoading || state.isBuffering ? nil : state.isPlaying ? .pause : .play
-        ZStack {
-            if let icon {
-                Icon(icon, p.title, 22).id(icon).transition(.scale(scale: 0.6).combined(with: .opacity))
-            } else {
-                Spinner(color: p.accent, size: 16, stroke: 1.5).transition(.opacity)
+        let busy = state.isLoading || state.isBuffering
+        Button {
+            taps += 1
+            QuranAudio.shared.togglePlayPause()
+        } label: {
+            ZStack {
+                if busy {
+                    ProgressView().transition(.opacity)
+                } else {
+                    Image(systemName: state.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.title2)
+                        .contentTransition(.symbolEffect(.replace))
+                }
             }
+            .foregroundStyle(Color.primary)
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
         }
-        .animation(.spring(response: 0.28, dampingFraction: 0.5), value: icon)
-        .frame(width: 40, height: 40)
-        .background(p.background.opacity(0.82), in: Circle())
-        .overlay(Circle().strokeBorder(p.title.opacity(0.1), lineWidth: 1))
-        .padding(.horizontal, 2)
-        .pressable(scale: 0.88) { QuranAudio.shared.togglePlayPause() }
+        .buttonStyle(.plain)
+        .accessibilityLabel(tr(state.isPlaying ? "pause" : "play"))
+        .animation(.smooth(duration: 0.2), value: busy)
+        .haptic(.impact(flexibility: .soft, intensity: 0.8), trigger: taps)
     }
 }
 
 /// After a surah or juz ends: play the one before or after it.
 private struct SectionButton: View {
-    let icon: Glyph
+    let symbol: String
     let label: String
     let action: () -> Void
-    @Environment(\.palette) private var p
 
     var body: some View {
-        VStack(spacing: 0) {
-            Icon(icon, p.title, 18)
-            Txt(label, 10, p.title, .semibold, family: .sans, lines: 1)
+        Button(action: action) {
+            VStack(spacing: 2) {
+                Image(systemName: symbol).font(.body)
+                Text(label).settingsFont(.caption2).fontWeight(.semibold).lineLimit(1)
+            }
+            .foregroundStyle(Color.primary)
+            .frame(width: 62, height: 48)
+            .contentShape(.rect)
         }
-        .frame(width: 62, height: 48)
-        .pressable(scale: 0.9, action)
+        .buttonStyle(.plain)
     }
 }
 

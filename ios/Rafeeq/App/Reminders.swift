@@ -28,13 +28,18 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func start() {
         center.delegate = self
         RafeeqCore.Settings.shared.onRemindersChanged = { [weak self] in self?.scheduleSoon() }
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTask, using: nil) { task in
-            nonisolated(unsafe) let task = task
-            Task { @MainActor in
-                await Reminders.shared.schedule()
-                task.setTaskCompleted(success: true)
-            }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Self.refreshTask, using: nil, launchHandler: Self.refresh)
+    }
+
+    /// The background refresh. iOS calls it on a queue of its own, not the main one, so it must
+    /// not be the main actor's (a closure made in `start()` was, and crashed the app there).
+    nonisolated private static func refresh(_ task: BGTask) {
+        nonisolated(unsafe) let task = task
+        let work = Task { @MainActor in
+            await Reminders.shared.schedule()
+            task.setTaskCompleted(success: !Task.isCancelled)
         }
+        task.expirationHandler = { work.cancel() }
     }
 
     /// Settings often change a few at a time: schedule once they settle.
@@ -76,13 +81,22 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
     }
 
-    /// Replaces the waiting prayer reminders with the current plan.
+    /// Replaces the waiting prayer reminders (and the ayahs of the day) with the current plan.
     func schedule() async {
         await refreshPermission()
-        let waiting = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.prefix) }
+        let waiting = await center.pendingNotificationRequests().map(\.identifier)
+            .filter { $0.hasPrefix(Self.prefix) || $0.hasPrefix(Self.ayahPrefix) }
         center.removePendingNotificationRequests(withIdentifiers: waiting)
         let settings = RafeeqCore.Settings.shared
-        guard allowed == true, let location = settings.location else { return }
+        guard allowed == true else { return }
+        var room = Self.limit
+        if DailyAyah.shared.notify {
+            room -= await scheduleAyahs(settings.language)
+        }
+        guard let location = settings.location else {
+            submitRefresh()
+            return
+        }
         let plan = ReminderPlan.make(
             location: location,
             settings: settings.notifications,
@@ -91,11 +105,42 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             highLatitude: settings.highLatitude,
             hijriCorrection: settings.hijriCorrection,
             language: settings.language
-        ).prefix(Self.limit)
+        ).prefix(room)
         for reminder in plan {
             try? await center.add(request(reminder))
         }
         submitRefresh()
+    }
+
+    private static let ayahPrefix = "ayah-"
+    /// The days ahead the ayah of the day is scheduled for.
+    private static let ayahDays = 7
+
+    /// The ayah of the day at 9 AM for the coming days, its meaning in the app's language. Returns how many.
+    private func scheduleAyahs(_ language: AppLanguage) async -> Int {
+        let today = LocalDate.today()
+        let now = LocalDateTime.now()
+        var added = 0
+        for day in 0..<Self.ayahDays {
+            let date = today.plusDays(day)
+            let at = date.atTime(DailyAyah.hour, 0)
+            guard now < at else { continue }
+            let pick = DailyAyah.of(date)
+            guard let text = await DailyAyah.text(pick, language) else { continue }
+            let content = UNMutableNotificationContent()
+            content.title = (language == .urdu ? "آج کی آیت" : "Ayah of the Day") + " · " + DailyAyah.reference(pick, language)
+            content.body = text
+            content.threadIdentifier = "dailyAyah"
+            content.sound = .default
+            content.userInfo = ["open": "dailyAyah"]
+            let parts = DateComponents(calendar: Calendar(identifier: .gregorian), timeZone: .current,
+                                       year: date.year, month: date.month, day: date.day, hour: DailyAyah.hour, minute: 0)
+            let request = UNNotificationRequest(identifier: "\(Self.ayahPrefix)\(date)", content: content,
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: parts, repeats: false))
+            try? await center.add(request)
+            added += 1
+        }
+        return added
     }
 
     private func request(_ reminder: PlannedReminder) -> UNNotificationRequest {
@@ -108,7 +153,10 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         case .silent: content.sound = nil
         case .default: content.sound = .default
         // Notification sounds play for at most 30 seconds; the azan is 29.
-        case .azan: content.sound = UNNotificationSound(named: UNNotificationSoundName("azan1.caf"))
+        case .azan:
+            content.sound = UNNotificationSound(named: UNNotificationSoundName("azan1.caf"))
+            // Insights counts the azans that played.
+            content.userInfo["azan"] = true
         }
         let date = Date(timeIntervalSince1970: Double(reminder.at) / 1000)
         var calendar = Calendar(identifier: .gregorian)
@@ -136,7 +184,7 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
             key: .maghrib,
             at: Int(Date().addingTimeInterval(Double(seconds)).timeIntervalSince1970 * 1000),
             title: "Test · \(ReminderPlan.title(.maghrib, settings.language, friday: false))",
-            body: ReminderPlan.body(settings.language),
+            body: ReminderPlan.body(.maghrib, settings.language, city: settings.location?.city),
             sound: .azan
         )
         try? await center.add(request(reminder))
@@ -150,5 +198,13 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
         willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
+    }
+
+    /// The ayah of the day's notification opens the app at Home's ayah.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let open = response.notification.request.content.userInfo["open"] as? String
+        if open == "dailyAyah" {
+            await MainActor.run { DailyAyah.shared.request() }
+        }
     }
 }

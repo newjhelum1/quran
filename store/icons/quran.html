@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- The Quran brand's launcher icon (Quran: Qibla & Prayer Times), 1024px, "Star Tile": a white
+     eight-pointed star with a gold edge, holding "القرآن الكريم" in round thuluth, on royal blue with a
+     faint lattice of the same star. The calligraphy is the app's own outline
+     (android/app/src/quran/res/raw/calligraphy_path.txt, made by quran_calligraphy.py), as the splash.
+     Modes by hash: none = the full icon (Play, legacy, logos), #fg = the adaptive foreground (the star in
+     the safe zone, transparent), #bg = the adaptive background, #mono = the themed-icon silhouette (the
+     star with the words cut out), #day and #night = the iOS icon for the phone's light and dark mode.
+     The first icon (3D mihrab, compass and Quran) is quran-3d.html. Another design kept for an
+     icon-choice feature: quran-ivory.html.
+     Render: android/scripts/brand_icons.sh (Chrome headless, --allow-file-access-from-files). -->
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}
+html,body{width:1024px;height:1024px;overflow:hidden;background:transparent}
+svg{display:block}
+</style></head><body>
+<svg id="s" width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const mode = location.hash.slice(1) || 'full';
+// The calligraphy's box (Calligraphy.kt), drawn at height `size` centred on (512, 512).
+const W = 1000, H = 1022.2;
+const word = (d, size, attrs) => {
+  const k = size / H;
+  return `<g transform="translate(${512 - W * k / 2},${512 - H * k / 2}) scale(${k})"><path fill-rule="evenodd" d="${d}" ${attrs}/></g>`;
+};
+// An eight-pointed star (two squares) of radius r at (x, y).
+const star = (x, y, r) => {
+  let p = '';
+  for (let i = 0; i < 16; i++) {
+    const a = Math.PI / 8 * i - Math.PI / 2, rr = i % 2 ? r * .83 : r;
+    p += `${i ? 'L' : 'M'}${(x + rr * Math.cos(a)).toFixed(1)} ${(y + rr * Math.sin(a)).toFixed(1)}`;
+  }
+  return p + 'Z';
+};
+const night = mode === 'night';
+const background = () => {
+  let lattice = '';
+  for (let y = -64; y < 1100; y += 128) for (let x = -64; x < 1100; x += 128) lattice += `<path d="${star(x, y, 52)}"/>`;
+  const [top, bottom] = night ? ['#1A3A9A', '#081A55'] : ['#2D5BD0', '#142F86'];
+  return `<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <g fill="none" stroke="#FFFFFF" stroke-opacity="${night ? .07 : .10}" stroke-width="5">${lattice}</g>`;
+};
+const badge = (d) => `
+  <linearGradient id="gold" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#FFF0C2"/><stop offset=".4" stop-color="#E7C068"/><stop offset=".72" stop-color="#B98A33"/><stop offset="1" stop-color="#7E5A1F"/></linearGradient>
+  <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#06123F" flood-opacity=".55"/></filter>
+  <g filter="url(#lift)"><path d="${star(512, 512, 430)}" fill="${night ? '#E9EEF9' : '#FFFFFF'}"/></g>
+  <path d="${star(512, 512, 398)}" fill="none" stroke="url(#gold)" stroke-width="9"/>
+  ${word(d, 572, 'fill="#1A3A9E"')}`;
+
+fetch('../../android/app/src/quran/res/raw/calligraphy_path.txt').then(r => r.text()).then(d => {
+  const s = document.getElementById('s');
+  if (mode === 'bg') s.innerHTML = background();
+  // The adaptive foreground: the star inside the launcher's safe zone (the middle 61%: its points reach 59%).
+  else if (mode === 'fg') s.innerHTML = `<g transform="translate(512 512) scale(.70) translate(-512 -512)">${badge(d)}</g>`;
+  // The themed icon: one colour, the star with the words cut out of it.
+  else if (mode === 'mono') s.innerHTML = `
+    <mask id="cut"><rect width="1024" height="1024" fill="#fff"/>${word(d, 572, 'fill="#000"')}</mask>
+    <g transform="translate(512 512) scale(.70) translate(-512 -512)"><path d="${star(512, 512, 430)}" fill="#fff" mask="url(#cut)"/></g>`;
+  else s.innerHTML = background() + badge(d);
+  document.title = 'ready';
+});
+</script>
+</body></html>

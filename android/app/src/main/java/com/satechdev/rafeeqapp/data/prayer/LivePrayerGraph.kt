@@ -11,22 +11,23 @@ import android.graphics.PointF
 import android.graphics.Shader
 
 /**
- * The day drawn as the sun's path: low at Fajr, rising past sunrise to the
+ * The day drawn as the sun's path: low at Fajr, rising through sunrise to the
  * Dhuhr peak, then sinking through Asr and Maghrib to Isha.
  *
  * - elapsed part: a deepening accent line with a faint wash beneath it
- * - rest of the day: a thin neutral line with open (white) prayer points
+ * - rest of the day: a thin neutral line with open (white) points
+ * - the time in its hour (the one lit below): a glowing ring
  * - now: a crescent at night or a small sun by day, with a dashed run to the
- *   next prayer, which is a glowing ring
+ *   next time (after Isha, on to the end, toward tomorrow's Fajr)
  *
- * The five prayer points sit at the centre of the five label columns below
- * the image, so they line up with the names and times.
+ * The six points sit at the centre of the six label columns below the image,
+ * so they line up with the names and times. Each keeps its place all day.
  */
 object LivePrayerGraph {
-    // Heights as a fraction of the plot height (0 = bottom), by prayer
-    // (Fajr, Dhuhr, Asr, Maghrib, Isha).
-    private val H_PRAYER = floatArrayOf(0.20f, 0.76f, 0.60f, 0.225f, 0.11f)
-    private const val H_SUNRISE = 0.485f
+    private const val COLUMNS = 6
+
+    // Heights as a fraction of the plot height (0 = bottom): Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha.
+    private val H_POINT = floatArrayOf(0.20f, 0.485f, 0.76f, 0.60f, 0.225f, 0.11f)
     private const val H_HORIZON = 0.215f
 
     // Faint stars in the sky: (x fraction of width, y fraction from the top).
@@ -36,20 +37,16 @@ object LivePrayerGraph {
     )
 
     /**
-     * @param kinds the prayer (0 Fajr .. 4 Isha) shown in each of the five columns
-     * @param nextIndex column of the next prayer (0..4)
-     * @param progress 0..1 between the previous prayer and the next one
-     * @param sunriseFraction where sunrise falls between Fajr (0) and Dhuhr (1)
+     * @param current the column (0 Fajr .. 5 Isha) in its time
+     * @param progress 0..1 from it to the next
      * @param neutral colour (any alpha) for the not-yet-reached part of the day
      */
     fun draw(
         widthPx: Int,
         heightPx: Int,
         density: Float,
-        kinds: IntArray,
-        nextIndex: Int,
+        current: Int,
         progress: Float,
-        sunriseFraction: Float,
         accent: Int,
         neutral: Int,
     ): Bitmap {
@@ -60,25 +57,18 @@ object LivePrayerGraph {
         val plot = heightPx - padTop - padBottom
         fun y(f: Float) = padTop + plot * (1f - f)
 
-        val col = widthPx / 5f
+        val col = widthPx / COLUMNS.toFloat()
         fun colX(i: Int) = col * i + col / 2f
-        val fajrCol = kinds.indexOf(0)
-        val fajrX = colX(fajrCol)
-        val sunriseX = fajrX + col * sunriseFraction.coerceIn(0.15f, 0.85f)
 
-        // Points: lead-in, each column (sunrise right after Fajr), tail.
-        val pts = ArrayList<PointF>(8)
-        val prayerPoint = IntArray(5)
-        val firstH = H_PRAYER[kinds[0]]
-        val lastH = H_PRAYER[kinds[4]]
-        pts += PointF(col * 0.15f, y(maxOf(firstH - 0.075f, 0.08f)))
-        for (i in 0 until 5) {
-            prayerPoint[i] = pts.size
-            pts += PointF(colX(i), y(H_PRAYER[kinds[i]]))
-            if (kinds[i] == 0) pts += PointF(sunriseX, y(H_SUNRISE))
+        // Points: lead-in, each column, tail.
+        val pts = ArrayList<PointF>(COLUMNS + 2)
+        val point = IntArray(COLUMNS)
+        pts += PointF(col * 0.15f, y(maxOf(H_POINT[0] - 0.075f, 0.08f)))
+        for (i in 0 until COLUMNS) {
+            point[i] = pts.size
+            pts += PointF(colX(i), y(H_POINT[i]))
         }
-        pts += PointF(widthPx - col * 0.14f, y(maxOf(lastH - 0.08f, 0.08f)))
-        val sunIdx = prayerPoint[fajrCol] + 1
+        pts += PointF(widthPx - col * 0.14f, y(maxOf(H_POINT[COLUMNS - 1] - 0.08f, 0.08f)))
 
         // Smooth curve through the points (Catmull-Rom as cubic Beziers).
         val segs = Array(pts.size - 1) { i ->
@@ -98,13 +88,13 @@ object LivePrayerGraph {
             for (s in segs) cubicTo(s[1].x, s[1].y, s[2].x, s[2].y, s[3].x, s[3].y)
         }
 
-        // "Now" moves linearly in x from the previous prayer to the next one.
-        val nextPt = pts[prayerPoint[nextIndex]]
-        val prevX = if (nextIndex == 0) pts[0].x else pts[prayerPoint[nextIndex - 1]].x
-        val nowX = prevX + (nextPt.x - prevX) * progress.coerceIn(0f, 1f)
+        // "Now" moves linearly in x from the time in its hour to the next (after Isha, to the tail).
+        val currentPt = pts[point[current]]
+        val nextPt = if (current < COLUMNS - 1) pts[point[current + 1]] else pts.last()
+        val nowX = currentPt.x + (nextPt.x - currentPt.x) * progress.coerceIn(0f, 1f)
         val now = PointF(nowX, yOnCurve(segs, nowX))
-        val nextKind = kinds[nextIndex]
-        val night = nextKind == 0 || nextKind == 4 || (nextKind == 1 && nowX < sunriseX)
+        // Dark from Fajr to sunrise and from Maghrib on.
+        val night = current == 0 || current >= 4
 
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
 
@@ -134,13 +124,13 @@ object LivePrayerGraph {
             }
             val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 shader = LinearGradient(
-                    0f, y(H_PRAYER[1]), 0f, y(H_HORIZON),
+                    0f, y(H_POINT[2]), 0f, y(H_HORIZON),
                     withAlpha(accent, 0x2A), withAlpha(accent, 0x05), Shader.TileMode.CLAMP,
                 )
             }
             c.drawPath(wash, fill)
             val line = Paint(p).apply {
-                strokeWidth = 2.25f * density
+                strokeWidth = 1.75f * density
                 color = Color.BLACK
                 shader = LinearGradient(
                     pts[0].x, 0f, maxOf(now.x, pts[0].x + 1), 0f,
@@ -162,37 +152,34 @@ object LivePrayerGraph {
         c.drawPath(curve, dash)
         c.restore()
 
-        // Prayer points and sunrise.
+        // The points; the one in its time a glowing ring.
         p.style = Paint.Style.FILL
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-        for ((i, idx) in prayerPoint.withIndex()) {
+        for ((i, idx) in point.withIndex()) {
             val pt = pts[idx]
             when {
-                i == nextIndex -> {
+                i == current -> {
                     p.color = withAlpha(accent, 0x33)
-                    c.drawCircle(pt.x, pt.y, 7f * density, p)
+                    c.drawCircle(pt.x, pt.y, 6f * density, p)
                     p.color = Color.WHITE
-                    c.drawCircle(pt.x, pt.y, 3.5f * density, p)
-                    ring.strokeWidth = 1.75f * density
+                    c.drawCircle(pt.x, pt.y, 3f * density, p)
+                    ring.strokeWidth = 1.5f * density
                     ring.color = accent
-                    c.drawCircle(pt.x, pt.y, 3.5f * density, ring)
+                    c.drawCircle(pt.x, pt.y, 3f * density, ring)
                 }
-                pt.x < now.x -> {
+                i < current -> {
                     p.color = darken(accent, 0.25f)
-                    c.drawCircle(pt.x, pt.y, 2.25f * density, p)
+                    c.drawCircle(pt.x, pt.y, 2f * density, p)
                 }
                 else -> {
                     p.color = Color.WHITE
-                    c.drawCircle(pt.x, pt.y, 2.75f * density, p)
+                    c.drawCircle(pt.x, pt.y, 2.25f * density, p)
                     ring.strokeWidth = 1f * density
                     ring.color = withAlpha(neutral, 0x80)
-                    c.drawCircle(pt.x, pt.y, 2.75f * density, ring)
+                    c.drawCircle(pt.x, pt.y, 2.25f * density, ring)
                 }
             }
         }
-        val sun = pts[sunIdx]
-        p.color = if (sun.x < now.x) darken(accent, 0.25f) else withAlpha(neutral, 0x80)
-        c.drawCircle(sun.x, sun.y, 1.75f * density, p)
 
         // Now: crescent at night, small sun by day, with a soft glow.
         p.color = withAlpha(accent, 0x30)

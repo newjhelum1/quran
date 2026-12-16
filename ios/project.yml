@@ -42,6 +42,7 @@ targets:
         buildPhase: resources
       - path: ../android/app/src/main/assets/legal.json
         buildPhase: resources
+        buildPhase: resources
       - path: ../android/app/src/main/assets/releases.json
         buildPhase: resources
       - path: ../android/app/src/main/assets/logo.png
@@ -72,25 +73,7 @@ targets:
       - path: ../android/app/src/main/res/font/islamic_icons.ttf
         buildPhase: resources
       - path: ../android/app/src/main/res/raw/calligraphy_path.txt
-        buildPhase: resources
-      # The Home prayer card's photos.
-      - path: ../android/app/src/main/res/drawable-nodpi/logo.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/splash_calligraphy.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_fajr.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunrise.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_dhuhr.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_asr.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_sunset.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_maghrib.webp
-        buildPhase: resources
-      - path: ../android/app/src/main/res/drawable-nodpi/prayer_isha.webp
+      - path: ../android/app/src/main/res/raw/quran_mark_path.txt
         buildPhase: resources
       - path: ../android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf
         buildPhase: resources
@@ -130,14 +113,14 @@ targets:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
           - com.sazen.rafeeq.quran.prayertimes.qiblah.reminders
-        NSLocationWhenInUseUsageDescription: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
+        NSLocationWhenInUseUsageDescription: $(LOCATION_USAGE)
         UIAppFonts:
           - NotoNastaliqUrdu.ttf
           - PDMSSaleemQuran.ttf
           - SurahNameV2.ttf
           - AlQuranNeo5x3-Arabic.ttf
         UILaunchScreen:
-          UIColorName: LaunchBackground
+          UIColorName: $(LAUNCH_COLOR)
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
@@ -146,9 +129,10 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sazen.rafeeq.quran.prayertimes.qiblah
         APP_DISPLAY_NAME: Rafeeq
-        # Ramadan 2027: the Ramadan icon (light and dark). After Eid ul-Fitr, set this back to AppIcon
-        # together with Ramadan.on in Rafeeq/Screens/Splash.swift.
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconRamadan
+        LAUNCH_COLOR: LaunchBackground
+        LOCATION_USAGE: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
+        # The Star Tile icon (store/icons/rafeeq-star.html, rendered by scripts/rafeeq_icon.sh), light and dark.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
       configs:
         Debug:
@@ -177,11 +161,161 @@ targets:
             "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
           fi
 
+  Quran:
+    type: application
+    platform: iOS
+    sources:
+      - path: Rafeeq
+        excludes:
+          - Release
+          # Its own Info.plist and strings are below.
+          - Info.plist
+          - Strings
+      - path: Brands/Quran/Strings
+        buildPhase: resources
+      - path: Brands/Quran/Assets.xcassets
+      # The Quran text, search index, fonts and sounds are shared with the Android app.
+      - path: ../android/app/src/main/assets/quran.json
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/quran_16_line.json
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/legal.json
+        buildPhase: resources
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/releases.json
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/logo.png
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/calligraphy.svg
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/search
+        type: folder
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/sounds
+        type: folder
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/asma_ul_husna.json
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/asma_un_nabi.json
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/namaz_prayers.json
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/wudu_steps.json
+        buildPhase: resources
+      - path: ../android/app/src/main/res/raw/licenses.json
+        buildPhase: resources
+      # The icon fonts are read for their outlines (UI/Glyph.swift), not registered.
+      - path: ../android/app/src/main/res/font/material_icons.otf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font/cupertino_icons.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/res/font/islamic_icons.ttf
+        buildPhase: resources
+      - path: ../android/app/src/quran/res/raw/calligraphy_path.txt
+      - path: ../android/app/src/main/res/raw/quran_mark_path.txt
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/fonts/NotoNastaliqUrdu.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf
+        buildPhase: resources
+      - path: ../android/app/src/main/assets/fonts/SurahNameV2.ttf
+        buildPhase: resources
+      # Not in git, like on Android (see CONTRIBUTING.md).
+      - path: ../android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
+        buildPhase: resources
+    dependencies:
+      - package: RafeeqCore
+      - package: Firebase
+        product: FirebaseAnalytics
+      - package: Firebase
+        product: FirebaseCrashlytics
+      - package: Firebase
+        product: FirebaseRemoteConfig
+    entitlements:
+      path: Rafeeq/Rafeeq.entitlements
+      properties:
+        com.apple.developer.usernotifications.time-sensitive: true
+    info:
+      path: Brands/Quran/Info.plist
+      properties:
+        CFBundleDisplayName: $(APP_DISPLAY_NAME)
+        LSApplicationQueriesSchemes: [googlegmail]
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations:
+          - en
+          - ur
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UIBackgroundModes:
+          - audio
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.sazen.rafeeq.quran.prayertimes.qiblah.reminders
+        NSLocationWhenInUseUsageDescription: $(LOCATION_USAGE)
+        UIAppFonts:
+          - NotoNastaliqUrdu.ttf
+          - PDMSSaleemQuran.ttf
+          - SurahNameV2.ttf
+          - AlQuranNeo5x3-Arabic.ttf
+        UILaunchScreen:
+          UIColorName: $(LAUNCH_COLOR)
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz
+        APP_DISPLAY_NAME: Quran
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconQuran
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) QURAN
+        LAUNCH_COLOR: QuranLaunchBackground
+        LOCATION_USAGE: Quran uses your location to work out prayer times and the Qibla direction on your phone.
+        GENERATE_INFOPLIST_FILE: NO
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz.debug
+          APP_DISPLAY_NAME: Q-Debug
+    postBuildScripts:
+      # Firebase is on in Release builds only, as on Android: its config is not in git
+      # (a copy is in the release keystore folder), and Debug builds go without it.
+      - name: Firebase config (Release)
+        basedOnDependencyAnalysis: false
+        script: |
+          plist="$SRCROOT/Brands/Quran/Release/GoogleService-Info.plist"
+          if [ "$CONFIGURATION" = "Release" ] && [ -f "$plist" ]; then
+            cp "$plist" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist"
+          fi
+      - name: Crashlytics symbols (Release)
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+        script: |
+          if [ "$CONFIGURATION" = "Release" ] && [ -f "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/GoogleService-Info.plist" ]; then
+            "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
+          fi
+
 schemes:
   Rafeeq:
     build:
       targets:
         Rafeeq: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  # "Quran: Qibla & Prayer Times", the app made from Rafeeq for another account (Rafeeq/App/Brand.swift).
+  Quran:
+    build:
+      targets:
+        Quran: all
     run:
       config: Debug
     archive:

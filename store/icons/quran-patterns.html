@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Three background patterns for the Quran app's splash and icon, faint behind the art.
+     Open it to try them: pick a pattern and move the strength slider. #board renders the comparison. -->
+<html><head><meta charset="utf-8"><style>
+:root{--face:"Google Sans",-apple-system,sans-serif;--ink:#141B2D;--muted:#5A6378;--paper:#ECEEF3}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--paper);font-family:var(--face);color:var(--ink);padding:36px 40px}
+h1{font-size:24px;margin:0 0 6px;font-weight:600}
+p.lede{margin:0 0 20px;color:var(--muted);font-size:15px}
+.controls{display:flex;gap:22px;align-items:center;margin:0 0 24px;font-size:15px}
+.controls label{display:flex;gap:8px;align-items:center}
+.controls input:focus-visible,.controls select:focus-visible{outline:2px solid #2F5BD8;outline-offset:2px}
+.row{display:flex;gap:28px;align-items:center;margin-bottom:28px}
+.name{width:170px;font-size:17px;font-weight:600}
+.name small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:4px;line-height:1.4}
+.ph{position:relative;width:300px;height:650px;border-radius:36px;overflow:hidden;flex:none}
+.icon{position:relative;width:220px;height:220px;border-radius:22.37%;overflow:hidden;flex:none}
+.night{background:linear-gradient(#2A52BE,#142B72 50%,#0A1745)}
+.day{background:linear-gradient(#F8FAFF,#E6EDFC 50%,#D3DFF8)}
+.icon.night{background:linear-gradient(#2D57C6,#0B1A4F)}
+.pat{position:absolute;inset:0;background-repeat:repeat;opacity:var(--o)}
+.ph .pat{-webkit-mask-image:radial-gradient(150% 75% at 50% 40%,#000 25%,rgba(0,0,0,.35) 75%,transparent 100%)}
+.icon .pat{-webkit-mask-image:radial-gradient(75% 75% at 50% 45%,rgba(0,0,0,.35),#000 90%)}
+.art{position:absolute;width:1024px;height:1024px;transform-origin:0 0}
+.ph .art{left:50%;top:calc(40% - 111px);transform:translateX(-111px) scale(.2168)}
+.icon .art{left:0;top:0;transform:scale(.2148)}
+.art img{position:absolute}
+.glow{position:absolute;left:182px;top:67px;width:660px;height:660px;border-radius:50%}
+.night .glow{background:radial-gradient(rgba(108,147,255,.45),rgba(108,147,255,0) 70%)}
+.day .glow{background:radial-gradient(rgba(255,255,255,.9),rgba(255,255,255,0) 70%)}
+.night .art img{filter:drop-shadow(0 18px 16px rgba(3,9,35,.55))}
+.day .art img{filter:drop-shadow(0 18px 16px rgba(20,43,114,.3))}
+.words{position:absolute;left:0;right:0;top:calc(40% - 111px + 205px);text-align:center}
+.t{font-size:25px;font-weight:500;letter-spacing:.5px}
+.s{font-size:12px;margin-top:8px}
+.v{position:absolute;bottom:30px;left:0;right:0;text-align:center;font-size:10px}
+.night{color:#F5F7FF}.night .s{color:#B7C4EC}.night .v{color:#8394C8}
+.day{color:#142B72}.day .s{color:#4A5A8A}.day .v{color:#7A86A8}
+</style></head><body>
+<h1>Background patterns</h1>
+<p class="lede">Each pattern sits faintly behind the art: strongest round the middle, fading at the edges.</p>
+<div class="controls" id="controls">
+  <label>Strength <input type="range" id="o" min="0" max="30" value="9"> <span id="ov">9%</span></label>
+</div>
+<div id="rows"></div>
+<script>
+const enc=s=>`url('data:image/svg+xml,${encodeURIComponent(s).replace(/'/g,'%27')}')`;
+// Each pattern as an SVG tile, drawn in a given colour.
+const PATTERNS=[
+  {name:'1  Eight-point stars',note:'The Rub el Hizb star in a diagonal lattice, as in mosque tiles.',tile:c=>{
+    const star=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-17" y="-17" width="34" height="34"/><rect x="-17" y="-17" width="34" height="34" transform="rotate(45)"/></g>`;
+    const d=24/Math.SQRT2, e=(70.71-24)/Math.SQRT2;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="2.2">
+      ${star(50,50)}${star(0,0)}${star(100,0)}${star(0,100)}${star(100,100)}
+      <path d="M${50-d},${50-d} L${e},${e} M${50+d},${50-d} L${100-e},${e} M${50-d},${50+d} L${e},${100-e} M${50+d},${50+d} L${100-e},${100-e}"/></g></svg>`;}},
+  {name:'2  Woven circles',note:'Circles laid over each other into petals, an old arabesque ground.',tile:c=>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 100 100"><g fill="none" stroke="${c}" stroke-width="1.8">
+      ${[[0,0],[100,0],[0,100],[100,100],[50,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="50"/>`).join('')}
+      ${[[50,0],[0,50],[100,50],[50,100]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14"/>`).join('')}</g></svg>`},
+  {name:'3  Mihrab arches',note:'Rows of the icon\'s own arch, like a carved screen.',tile:c=>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="66" viewBox="0 0 70 100"><g fill="none" stroke="${c}" stroke-width="2.2">
+      <path d="M8,100 L8,58 C8,44 18,36 26,30 C31,26 34,20 35,10 C36,20 39,26 44,30 C52,36 62,44 62,58 L62,100"/>
+      <path d="M0,0 L70,0" stroke-opacity=".6"/></g></svg>`},
+];
+const PARTS=[['mihrab',202,84,620],['compass',347,232,330],['kaaba',442,318,140],['needle',487,210,50],['rehal',232,648,560],['book',192,488,640]];
+const art=`<div class="art"><div class="glow"></div>${PARTS.map(([p,x,y,w])=>`<img src="quran-3d/${p}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px">`).join('')}</div>`;
+const pat=(p,c)=>`<div class="pat" style="background-image:${enc(p.tile(c))}"></div>`;
+const GOLD='#E8BE6A', NAVY='#142B72';
+const phone=(p,m)=>`<div class="ph ${m}">${pat(p,m==='night'?GOLD:NAVY)}${art}
+  <div class="words"><div class="t">Quran</div><div class="s">Qibla &amp; Prayer Times</div></div><div class="v">Version 1.0.0+1</div></div>`;
+document.getElementById('rows').innerHTML=PATTERNS.map(p=>`<section class="row">
+  <div class="name">${p.name}<small>${p.note}</small></div>${phone(p,'day')}${phone(p,'night')}
+  <div class="icon night">${pat(p,GOLD)}${art}</div></section>`).join('');
+const o=document.getElementById('o'), ov=document.getElementById('ov');
+const set=()=>{document.body.style.setProperty('--o',o.value/100);ov.textContent=o.value+'%'};
+o.oninput=set;
+const h=location.hash.match(/o=(\d+)/); if(h) o.value=h[1];
+set();
+if(location.hash.includes('board')) document.getElementById('controls').style.display='none';
+</script>
+</body></html>

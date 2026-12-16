@@ -66,6 +66,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -82,6 +84,7 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalStrings
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.Toast
@@ -131,10 +134,16 @@ internal sealed interface Turn {
     data class Right(val degrees: Int) : Turn
 
     companion object {
-        fun of(qiblah: Double): Turn {
+        /**
+         * Facing only on the Qibla itself, to lay a prayer mat by: within half a degree (it reads
+         * 0°). Once facing, [holding] lets it stay so to a degree, so the sensor's shake doesn't
+         * make it flicker.
+         */
+        fun of(qiblah: Double, holding: Boolean = false): Turn {
             val a = normalize(qiblah)
+            val within = if (holding) 1.0 else 0.5
             return when {
-                a <= 5 || a >= 355 -> Facing
+                a <= within || a >= 360 - within -> Facing
                 a <= 180 -> Left(a.roundToInt())
                 else -> Right((360 - a).roundToInt())
             }
@@ -153,10 +162,21 @@ fun QiblaScreen(onBack: () -> Unit) {
     }
     val location = Settings.location
     Column(Modifier.fillMaxSize().background(p.background)) {
-        AppBar(tr(R.string.qibla), onBack = onBack)
+        AppBar(tr(R.string.qibla), onBack = onBack) {
+            // The compass's look, and how to use it.
+            val styleLabel = tr(R.string.qiblaStyle)
+            val guideLabel = tr(R.string.qiblaGuide)
+            Box(Modifier.size(48.dp).pressable(::showQiblaStyleSheet, scale = .85f).semantics { contentDescription = styleLabel }, contentAlignment = Alignment.Center) {
+                AppIcon(QiblaStyle.current.glyph, p.title, 23.dp)
+            }
+            Box(Modifier.size(48.dp).pressable(::showQiblaGuide, scale = .85f).semantics { contentDescription = guideLabel }, contentAlignment = Alignment.Center) {
+                AppIcon(Glyph.Info, p.title, 23.dp)
+            }
+            Spacer(Modifier.width(4.dp))
+        }
         Column(Modifier.fillMaxSize().widthIn(max = 620.dp).align(Alignment.CenterHorizontally)) {
             Row(
-                Modifier.fillMaxWidth().pressable({ nav.push(Route.Location) }).padding(12.dp),
+                Modifier.fillMaxWidth().pressable({ showLocationSheet(nav) }).padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 AppIcon(Glyph.Location, p.title, 24.dp)
@@ -219,7 +239,7 @@ private fun NeedsLocation() {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val diameter = min((maxWidth - 48.dp).coerceIn(180.dp, 280.dp), (maxHeight - 150.dp).coerceIn(160.dp, 280.dp))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Dial(diameter, heading = 0f, bearing = null, modifier = Modifier.alpha(.35f))
+            CompassScale(0f, p.title, compassGreenColor(), Modifier.size(diameter).alpha(.35f), fade = true)
             Spacer(Modifier.height(20.dp))
             Txt(tr(R.string.locationRequiredDescription), style(14.sp, p.subtitle, lineHeight = 1.35f, align = TextAlign.Center), Modifier.padding(horizontal = 28.dp))
             Spacer(Modifier.height(12.dp))
@@ -310,6 +330,7 @@ private class DialHaptics(private val view: View) {
     private var lastTick = 0L
 
     fun tick() {
+        if (!com.satechdev.rafeeqapp.data.Haptics.on) return
         val now = SystemClock.uptimeMillis()
         if (now - lastTick < 45) return
         lastTick = now
@@ -317,6 +338,7 @@ private class DialHaptics(private val view: View) {
     }
 
     fun lock() {
+        if (!com.satechdev.rafeeqapp.data.Haptics.on) return
         val v = vibrator
         if (v == null || !v.hasVibrator()) {
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
@@ -335,9 +357,6 @@ private class DialHaptics(private val view: View) {
     }
 }
 
-/** Degrees between the top of the phone and the Qibla, -180 to 180; negative means turn left. */
-private fun gap(heading: Float, bearing: Float) = ((bearing - heading) % 360 + 540) % 360 - 180
-
 @Composable
 private fun LiveCompass(location: UserLocation) {
     val p = palette
@@ -349,8 +368,10 @@ private fun LiveCompass(location: UserLocation) {
         return
     }
     val bearing = remember(location) { qiblaBearing(location.latitude, location.longitude).toFloat() }
-    val turn = Turn.of((heading - bearing).toDouble())
+    var holding by remember { mutableStateOf(false) }
+    val turn = Turn.of((heading - bearing).toDouble(), holding)
     val facing = turn == Turn.Facing
+    LaunchedEffect(facing) { holding = facing }
 
     // A detent every 3 degrees while turning; a firm click on reaching the Qibla.
     var detent by remember { mutableStateOf((heading / 3).toInt()) }
@@ -365,13 +386,17 @@ private fun LiveCompass(location: UserLocation) {
         wasFacing = facing
     }
 
-    val green = compassGreen()
+    val green = compassGreenColor()
     val text by animateColorAsState(if (facing) green else p.title, tween(220), label = "instruction")
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val diameter = min((maxWidth - 40.dp).coerceIn(200.dp, 360.dp), (maxHeight - 120.dp).coerceIn(180.dp, 360.dp))
         val narrow = maxWidth < 360.dp
+        val tape = maxWidth - 24.dp
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Dial(diameter, heading, bearing, facing = facing)
+            when (QiblaStyle.current) {
+                QiblaStyle.Halo -> HaloDial(diameter, heading, bearing, facing)
+                QiblaStyle.Horizon -> HorizonDial(tape, heading, bearing, facing)
+            }
             Spacer(Modifier.height(20.dp))
             Txt(
                 when (turn) {
@@ -383,127 +408,6 @@ private fun LiveCompass(location: UserLocation) {
             )
             Spacer(Modifier.height(4.dp))
             Txt(tr(R.string.qiblaBearingFromNorth, localNumber(bearing.roundToInt())), style(14.sp, p.subtitle, align = TextAlign.Center))
-        }
-    }
-}
-
-@Composable
-private fun compassGreen() = if (palette.dark) Color(0xFF43807A) else Color(0xFF07524E)
-
-/**
- * A compass rose that turns with the phone under a fixed mark at the top.
- * The Kaaba sits on the rim at its bearing, and an arc from the mark to it
- * shows how far there is to turn; it closes as the phone comes round. On
- * the Qibla the ring turns green, a soft glow breathes behind it and the
- * Kaaba takes the middle.
- */
-@Composable
-private fun Dial(size: Dp, heading: Float, bearing: Float?, modifier: Modifier = Modifier, facing: Boolean = false) {
-    val p = palette
-    val still = reducedMotion()
-    val green = compassGreen()
-    val tick = if (p.dark) p.title.copy(alpha = .55f) else Color(0xFFD9BF7E)
-    val ringColor by animateColorAsState(if (facing) green else p.card, tween(260), label = "ring")
-    val lock by animateFloatAsState(if (facing) 1f else 0f, if (still) tween(0) else spring(dampingRatio = .5f, stiffness = 320f), label = "lock")
-    val breathe = rememberInfiniteTransition(label = "glow")
-    val glow by breathe.animateFloat(.55f, 1f, infiniteRepeatable(tween(1400), RepeatMode.Reverse), label = "breathe")
-    val gapDeg = bearing?.let { gap(heading, it) } ?: 0f
-
-    Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        // The glow on the Qibla.
-        Canvas(Modifier.fillMaxSize()) {
-            if (lock > 0f) {
-                drawCircle(
-                    Brush.radialGradient(listOf(green.copy(alpha = .28f * lock * glow), Color.Transparent), center, this.size.minDimension / 2),
-                    this.size.minDimension / 2,
-                )
-            }
-        }
-        // The ring and the arc still to turn, fixed to the phone.
-        Canvas(Modifier.fillMaxSize().padding(size * .06f)) {
-            val stroke = 10.dp.toPx()
-            val inset = stroke / 2
-            val box = Size(this.size.width - stroke, this.size.height - stroke)
-            drawArc(ringColor, 0f, 360f, false, Offset(inset, inset), box, style = Stroke(stroke))
-            if (bearing != null && !facing) {
-                drawArc(green.copy(alpha = .55f), -90f, gapDeg, false, Offset(inset, inset), box, style = Stroke(stroke, cap = StrokeCap.Round))
-            }
-        }
-        // The rose: ticks and directions turn with the phone.
-        Box(Modifier.fillMaxSize().padding(size * .06f + 14.dp).graphicsLayer { rotationZ = -heading }, contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val outer = this.size.minDimension / 2
-                for (i in 0 until 120) {
-                    val a = i * 3 * PI / 180
-                    val major = i % 10 == 0
-                    val length = (if (major) 12 else 6).dp.toPx()
-                    val dir = Offset(sin(a).toFloat(), -cos(a).toFloat())
-                    drawLine(if (i == 0) green else tick, center + dir * (outer - length), center + dir * outer, (if (major) 2.4f else 1.4f).dp.toPx(), StrokeCap.Round)
-                }
-            }
-            val r = (size * (1 - .12f) - 28.dp) / 2 - 26.dp
-            for ((label, b) in listOf("N" to 0f, "E" to 90f, "S" to 180f, "W" to 270f)) {
-                val a = b * PI / 180
-                Box(
-                    Modifier.offset(r * sin(a).toFloat(), -r * cos(a).toFloat()).size(32.dp).graphicsLayer { rotationZ = heading },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Txt(label, style((size.value * .055f).sp, if (b == 0f) green else p.title, if (b == 0f) FontWeight.Bold else FontWeight.Medium))
-                }
-            }
-        }
-        // The fixed mark at the top of the ring.
-        Canvas(Modifier.fillMaxSize()) {
-            val w = 9.dp.toPx()
-            val top = size.toPx() * .06f - 6.dp.toPx()
-            drawPath(
-                Path().apply {
-                    moveTo(center.x - w, top)
-                    lineTo(center.x + w, top)
-                    lineTo(center.x, top + w * 1.4f)
-                    close()
-                },
-                if (facing) green else p.title,
-            )
-        }
-        // The Kaaba on the rim, upright, at its bearing on the turning rose.
-        if (bearing != null) {
-            val a = (bearing - heading) * PI / 180
-            val rr = size / 2 - size * .06f - 5.dp
-            val badge = size * .15f
-            Box(
-                Modifier.offset(rr * sin(a).toFloat(), -rr * cos(a).toFloat()).size(badge)
-                    .graphicsLayer { val s = 1f + .15f * lock * (1 - lock) * 4; scaleX = s; scaleY = s }
-                    .clip(CircleShape).background(green),
-                contentAlignment = Alignment.Center,
-            ) {
-                AppIcon(Glyph.KaabaSolid, Color(0xFFF1DCA7), badge * .5f)
-            }
-        }
-        // The middle: degrees left to turn, or the Kaaba once facing it.
-        Box(
-            Modifier.size(size * .36f).clip(CircleShape).background(if (facing) green else p.card),
-            contentAlignment = Alignment.Center,
-        ) {
-            AnimatedContent(
-                facing,
-                transitionSpec = {
-                    (scaleIn(if (still) tween(0) else spring(dampingRatio = .55f, stiffness = 420f), .6f) + fadeIn(tween(160))) togetherWith
-                        (scaleOut(tween(120), .6f) + fadeOut(tween(120)))
-                },
-                label = "middle",
-            ) { on ->
-                if (on) {
-                    AppIcon(Glyph.KaabaSolid, Color(0xFFF1DCA7), size * .17f)
-                } else if (bearing != null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Txt("${localNumber(abs(gapDeg).roundToInt())}°", style((size.value * .1f).sp, p.title, FontWeight.Bold))
-                        Txt(if (gapDeg < 0) "←" else "→", style((size.value * .06f).sp, p.subtitle))
-                    }
-                } else {
-                    AppIcon(Glyph.KaabaSolid, p.subtitle, size * .14f)
-                }
-            }
         }
     }
 }

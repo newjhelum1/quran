@@ -26,10 +26,11 @@ private struct FirstLaunchNote: ViewModifier {
             }
             .sheet(isPresented: $visible) {
                 NoteContent(onHeight: { height = $0 }, begin: close)
-                .presentationDetents([.height(height)])
-                .presentationBackground(p.background)
-                .interactiveDismissDisabled()
-                .blursBehind()
+                    .presentationDetents([.height(height)])
+                    .presentationDragIndicator(.hidden)
+                    .interactiveDismissDisabled()
+                    .tint(p.accent)
+                    .blursBehind()
             }
     }
 
@@ -40,6 +41,7 @@ private struct FirstLaunchNote: ViewModifier {
     }
 }
 
+/// The note as an iOS sheet: a symbol, the title, the message, the dua on a soft card, and Begin.
 private struct NoteContent: View {
     let onHeight: (CGFloat) -> Void
     let begin: () -> Void
@@ -50,67 +52,61 @@ private struct NoteContent: View {
         let urdu = language.rtl
         ScrollView {
             VStack(spacing: 0) {
-            // The sky runs to the sheet's edges and fades into it at the bottom.
-            Emblem(width: 200, card: true)
-            VStack(spacing: 0) {
-                Txt(tr("firstNoteTitle"), 22, p.title, .bold, align: .center, leading: urdu ? 8 : 22 * 0.05)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 2)
-                    .reveal(0.16)
-                Txt(tr("firstNoteMessage"), 16, p.subtitle, align: .center, leading: urdu ? 6 : 16 * 0.25)
-                    .frame(maxWidth: .infinity)
+                Image(systemName: "heart.text.square.fill")
+                    .font(.system(size: 54))
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(p.accent)
+                    .padding(.top, 32)
+                    .reveal(0.05)
+                    .accessibilityHidden(true)
+                Text(tr("firstNoteTitle"))
+                    .settingsFont(.title2)
+                    .bold()
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 14)
+                    .reveal(0.12)
+                Text(tr("firstNoteMessage"))
+                    .settingsFont(.body)
+                    .foregroundStyle(Color.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 10)
-                    .reveal(0.24)
-                VStack(spacing: 4) {
-                    Txt(tr("firstNoteDua"), 20, p.title, family: .urdu, align: .center)
+                    .reveal(0.2)
+                VStack(spacing: 6) {
+                    Txt(tr("firstNoteDua"), 19, p.title, family: .urdu, align: .center)
                         .frame(maxWidth: .infinity)
                         .environment(\.layoutDirection, .rightToLeft)
                     if !urdu {
                         Text(tr("firstNoteDuaEnglish"))
-                            .font(AppFont.sans(13))
+                            .settingsFont(.footnote)
                             .italic()
-                            .foregroundStyle(p.subtitle)
+                            .foregroundStyle(Color.secondary)
                             .multilineTextAlignment(.center)
-                            .lineSpacing(13 * 0.2)
                     }
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 14)
+                .padding(16)
                 .frame(maxWidth: .infinity)
-                .background(p.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 16))
-                .padding(.top, 16)
-                .reveal(0.32)
-                Pill(label: tr("firstNoteBegin"), filled: true, action: begin).padding(.top, 24).reveal(0.4)
+                .background(Color(uiColor: .tertiarySystemFill), in: .rect(cornerRadius: 18, style: .continuous))
+                .padding(.top, 18)
+                .reveal(0.28)
+                Button(action: begin) {
+                    Text(tr("firstNoteBegin"))
+                        .settingsFont(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 34)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
+                .padding(.top, 22)
+                .reveal(0.36)
             }
             .padding(.horizontal, 24)
+            .padding(.bottom, 12)
             .frame(maxWidth: 560)
-            }
-            .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
-            // The sheet takes the note's height, so nothing empty sits under the buttons.
+            // The sheet takes the note's height, so nothing empty sits under the button.
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeight($0) }
         }
         .scrollBounceBehavior(.basedOnSize)
-    }
-}
-
-struct Pill: View {
-    let label: String
-    let filled: Bool
-    var icon: Glyph?
-    let action: () -> Void
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        let fg = filled ? p.checkForeground : p.accent
-        HStack(spacing: 8) {
-            if let icon { Icon(icon, fg, 22) }
-            Txt(label, 16, fg, .semibold, lines: 1)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: 52)
-        .background(filled ? p.accent : p.accent.opacity(0.1), in: Capsule())
-        .pressable(scale: 0.97, action)
     }
 }
 

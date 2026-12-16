@@ -17,6 +17,7 @@ import com.satechdev.rafeeqapp.MainActivity
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.quran.DailyAyah
 import org.json.JSONObject
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -24,6 +25,7 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.math.asin
 import kotlin.math.cos
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -48,6 +50,17 @@ object Reminders {
     private const val EXTRA_BODY = "body"
     private const val EXTRA_CHANNEL = "channel"
     private const val EXTRA_ID = "id"
+    private const val EXTRA_OPEN = "open"
+
+    /** The ayah of the day's place among each day's ten IDs (the Flutter app's nine reminders take 0 to 8). */
+    private const val AYAH_SLOT = 9
+
+    /** Noon, sunset and Tahajjud, newer than the Flutter app's nine: their own IDs from here, day × 10 + 0 to 2. */
+    private const val NEWER_IDS = 2_000
+
+    private fun reminderId(day: Int, key: NotifKey) =
+        if (key.ordinal < AYAH_SLOT) day * 10 + key.ordinal else NEWER_IDS + day * 10 + key.ordinal - AYAH_SLOT
+    private const val AYAH_CHANNEL = "daily_ayah"
 
     /**
      * Reschedules when anything that changes the times has changed since last
@@ -64,34 +77,66 @@ object Reminders {
 
     private fun scheduleReminders(app: Context, force: Boolean) {
         clearFlutterAlarms(app)
-        val location = Settings.location ?: return
+        val location = Settings.location
         val prefs = prefs(app)
         val signature = signature(app, location)
         if (!force && prefs.getString(SIGNATURE, null) == signature) return
 
         cancelAll(app)
         val settings = Settings.notifications
-        if (NotifKey.entries.none(settings::isEnabled) || !NotificationManagerCompat.from(app).areNotificationsEnabled()) {
+        val permitted = NotificationManagerCompat.from(app).areNotificationsEnabled()
+        val ayahs = permitted && DailyAyah.notifyOn(app)
+        val prayers = permitted && location != null && NotifKey.entries.any(settings::isEnabled)
+        if (!ayahs && !prayers) {
             prefs.edit().putString(SIGNATURE, signature).apply()
             return
         }
         createChannels(app)
+        val today = LocalDate.now()
+        if (ayahs) scheduleAyahs(app, today)
+        if (prayers) schedulePrayers(app, location!!, today)
+        // Top the ten days up tomorrow shortly after midnight, even if the app stays closed.
+        val refresh = today.plusDays(1).atTime(0, 5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        setAlarm(app, refresh, refreshIntent(app))
+        prefs.edit().putString(SIGNATURE, signature).apply()
+    }
+
+    /** The ayah of the day at 9 AM for the next ten days, its meaning in the app's language. */
+    private fun scheduleAyahs(app: Context, today: LocalDate) {
+        val now = System.currentTimeMillis()
+        val language = Settings.language
+        for (day in 0 until DAYS) {
+            val date = today.plusDays(day.toLong())
+            val at = date.atTime(DailyAyah.HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            if (at < now) continue
+            val pick = DailyAyah.of(date)
+            val text = DailyAyah.textNow(app, pick, language) ?: continue
+            val urdu = language == AppLanguage.Urdu
+            val reference = if (urdu) "قرآن ${urduDigits(pick.surah)}:${urduDigits(pick.ayah)}" else "Quran ${pick.surah}:${pick.ayah}"
+            val title = (if (urdu) "آج کی آیت" else "Ayah of the Day") + " · " + reference
+            alarm(app, day * 10 + AYAH_SLOT, at, title, text, AYAH_CHANNEL, open = DailyAyah.OPEN_VALUE)
+        }
+    }
+
+    private fun urduDigits(n: Int) = n.toString().map { '۰' + (it - '0') }.joinToString("")
+
+    private fun schedulePrayers(app: Context, location: UserLocation, today: LocalDate) {
+        val settings = Settings.notifications
         // The day muted from the live notification ("Mute Today") gets no azans.
         val muted = LivePrayer.mutedDate(app)
         val now = System.currentTimeMillis()
-        val today = LocalDate.now()
         for (day in 0 until DAYS) {
             val date = today.plusDays(day.toLong())
             val times = prayerTimes(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
+            val next = prayerTimes(location, date.plusDays(1), Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
             val hijri = Settings.hijriCorrection.hijri(date)
             val ramadan = hijri.month == 9
             fun add(key: NotifKey, at: Long) {
                 val time = at - settings.timing.minutesEarlier * 60_000L
                 if (time < now || !settings.isEnabled(key)) return
                 if (key.isDailyPrayer && time.local().toLocalDate() == muted) return
-                val id = day * 10 + key.ordinal
                 val local = time.local()
-                alarm(app, id, time, title(key, Settings.language, local), body(Settings.language), channelFor(settings.sound(key), settings.volume(key)))
+                alarm(app, reminderId(day, key), time, title(key, Settings.language, local), body(key, Settings.language, location.city, local), channelFor(settings.sound(key), settings.volume(key)))
             }
             if (ramadan) {
                 add(NotifKey.Suhoor, times.fajr)
@@ -99,18 +144,19 @@ object Reminders {
             }
             add(NotifKey.Fajr, times.fajr)
             add(NotifKey.Sunrise, times.sunrise)
+            // Noon as its 10 minutes before Dhuhr begin, sunset as its 15 before Maghrib.
+            add(NotifKey.Noon, times.dhuhr - 10 * 60_000L)
             add(NotifKey.Dhuhr, times.dhuhr)
             add(NotifKey.Asr, times.asr)
+            add(NotifKey.Sunset, times.maghrib - 15 * 60_000L)
             add(NotifKey.Maghrib, times.maghrib)
             add(NotifKey.Isha, times.isha)
+            // Two thirds of the way from Maghrib to the next Fajr, as PrayerDay.tahajjudStart.
+            add(NotifKey.Tahajjud, times.maghrib + ((next.fajr - times.maghrib) * 2 / 3.0).roundToLong())
             if ((ramadan && hijri.day >= 29) || (hijri.month == 10 && hijri.day == 1)) {
                 add(NotifKey.Eid, times.sunrise + 30 * 60_000L)
             }
         }
-        // Top the ten days up tomorrow shortly after midnight, even if the app stays closed.
-        val refresh = today.plusDays(1).atTime(0, 5).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        setAlarm(app, refresh, refreshIntent(app))
-        prefs.edit().putString(SIGNATURE, signature).apply()
     }
 
     /** Reschedules when the location moved 5 km or more, as Flutter's _handleLocationChange. */
@@ -127,7 +173,7 @@ object Reminders {
     fun scheduleTest(context: Context, seconds: Int) {
         createChannels(context)
         val at = System.currentTimeMillis() + seconds * 1000L
-        alarm(context, DAYS * 10 - 1, at, "Test · ${title(NotifKey.Maghrib, Settings.language, at.local())}", body(Settings.language), channelFor(NotificationSound.Azan, VolumeType.Alarm))
+        alarm(context, DAYS * 10 - 2, at, "Test · ${title(NotifKey.Maghrib, Settings.language, at.local())}", body(NotifKey.Maghrib, Settings.language, Settings.location?.city, at.local()), channelFor(NotificationSound.Azan, VolumeType.Alarm))
     }
 
     fun canScheduleExact(context: Context): Boolean =
@@ -147,10 +193,36 @@ object Reminders {
             NotifKey.Maghrib -> if (urdu) "مغرب" else "Maghrib"
             NotifKey.Isha -> if (urdu) "عشاء" else "Isha"
             NotifKey.Eid -> if (urdu) "عید کی نماز" else "Eid Prayer"
+            NotifKey.Noon -> if (urdu) "نصف النہار" else "Noon"
+            NotifKey.Sunset -> if (urdu) "غروب آفتاب" else "Sunset"
+            NotifKey.Tahajjud -> if (urdu) "تہجد" else "Tahajjud"
         }
     }
 
-    fun body(language: AppLanguage) = if (language == AppLanguage.Urdu) "نماز کا وقت ہے۔" else "It is prayer time."
+    /** "It's time for Asr in Islamabad.", or what the sun is doing there; without "in …" when the city is unknown. */
+    fun body(key: NotifKey, language: AppLanguage, city: String?, time: LocalDateTime): String {
+        val place = city?.trim()?.takeIf(String::isNotEmpty)
+        val name = title(key, language, time)
+        if (language == AppLanguage.Urdu) {
+            val at = place?.let { "$it میں " } ?: ""
+            return when (key) {
+                NotifKey.Sunrise -> "${at}سورج طلوع ہو رہا ہے۔"
+                NotifKey.Noon -> "${at}سورج نصف النہار پر ہے۔"
+                NotifKey.Sunset -> "${at}سورج غروب ہو رہا ہے۔"
+                NotifKey.Suhoor -> "${at}سحری کا وقت ختم ہو گیا ہے۔"
+                else -> "$at$name کا وقت ہو گیا ہے۔"
+            }
+        }
+        val at = place?.let { " in $it" } ?: ""
+        return when (key) {
+            NotifKey.Sunrise -> "The sun is rising$at."
+            NotifKey.Noon -> "The sun is at its height$at."
+            NotifKey.Sunset -> "The sun is setting$at."
+            NotifKey.Suhoor -> "Suhoor time has ended$at."
+            NotifKey.Eid -> "It's time for the Eid prayer$at."
+            else -> "It's time for $name$at."
+        }
+    }
 
     // ---------- Channels (notification_service.dart) ----------
 
@@ -189,19 +261,23 @@ object Reminders {
                 channel("prayer_default", "Prayer Times - Default", null, null, silent = false),
                 channel("prayer_azan_alarm", "Prayer Times - Custom (Alarm Volume)", azan, AudioAttributes.USAGE_ALARM, silent = false),
                 channel("prayer_azan_notification", "Prayer Times - Custom (Notification Volume)", azan, AudioAttributes.USAGE_NOTIFICATION, silent = false),
+                NotificationChannel(AYAH_CHANNEL, "Ayah of the Day", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                    description = "The ayah of the day, every morning"
+                },
             ),
         )
     }
 
     // ---------- Alarms ----------
 
-    private fun alarm(context: Context, id: Int, at: Long, title: String, body: String, channel: String) {
+    private fun alarm(context: Context, id: Int, at: Long, title: String, body: String, channel: String, open: String? = null) {
         val intent = Intent(context, ReminderReceiver::class.java)
             .setAction("com.satechdev.rafeeqapp.REMINDER")
             .putExtra(EXTRA_ID, id)
             .putExtra(EXTRA_TITLE, title)
             .putExtra(EXTRA_BODY, body)
             .putExtra(EXTRA_CHANNEL, channel)
+            .putExtra(EXTRA_OPEN, open)
         setAlarm(context, at, PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
     }
 
@@ -224,7 +300,7 @@ object Reminders {
     private fun cancelAll(context: Context) {
         val manager = context.getSystemService(AlarmManager::class.java)
         manager.cancel(refreshIntent(context))
-        for (id in 0 until DAYS * 10) {
+        for (id in (0 until DAYS * 10) + (NEWER_IDS until NEWER_IDS + DAYS * 10)) {
             val intent = Intent(context, ReminderReceiver::class.java).setAction("com.satechdev.rafeeqapp.REMINDER")
             PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.let {
                 manager.cancel(it)
@@ -260,23 +336,25 @@ object Reminders {
         val body = intent.getStringExtra(EXTRA_BODY).orEmpty()
         val channel = intent.getStringExtra(EXTRA_CHANNEL) ?: "prayer_default"
         createChannels(context)
-        val open = PendingIntent.getActivity(
-            context, id,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
+        // The ayah of the day opens the app at Home's ayah.
+        val target = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        intent.getStringExtra(EXTRA_OPEN)?.let { target.putExtra(DailyAyah.OPEN_EXTRA, it) }
+        val open = PendingIntent.getActivity(context, id, target, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val ayah = channel == AYAH_CHANNEL
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.mipmap.ic_launcher_monochrome)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(if (ayah) NotificationCompat.PRIORITY_DEFAULT else NotificationCompat.PRIORITY_HIGH)
+            .setCategory(if (ayah) NotificationCompat.CATEGORY_RECOMMENDATION else NotificationCompat.CATEGORY_REMINDER)
             .setContentIntent(open)
             .setAutoCancel(true)
             .build()
         if (NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             runCatching { NotificationManagerCompat.from(context).notify(id, notification) }
+            // Insights counts the azans that played.
+            if (channel.startsWith("prayer_azan")) com.satechdev.rafeeqapp.data.Insights.countAzan(context)
         }
     }
 
@@ -285,15 +363,16 @@ object Reminders {
     private fun prefs(context: Context) = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
 
     /** Location, method, timing, language, today's times and the date: anything that changes what is scheduled. */
-    private fun signature(app: Context, location: UserLocation): String {
+    private fun signature(app: Context, location: UserLocation?): String {
         val today = LocalDate.now()
-        val times = prayerTimes(location, today, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
+        val times = location?.let { prayerTimes(it, today, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude) }
         val n = Settings.notifications
         return listOf(
-            location.latitude, location.longitude, Settings.calcMethod.stored, Settings.asrMethod.stored,
+            location?.latitude, location?.longitude, Settings.calcMethod.stored, Settings.asrMethod.stored,
             Settings.highLatitude.stored, n.timing.stored, Settings.language.code, Settings.hijriCorrection.stored,
             n.enabled.toString(), n.sounds.toString(), n.volumes.toString(), LivePrayer.mutedDate(app),
-            times.fajr, times.sunrise, times.dhuhr, times.asr, times.maghrib, times.isha, today,
+            times?.fajr, times?.sunrise, times?.dhuhr, times?.asr, times?.maghrib, times?.isha, today,
+            DailyAyah.notifyOn(app),
         ).joinToString("|")
     }
 

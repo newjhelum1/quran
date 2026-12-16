@@ -33,6 +33,8 @@ import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import com.satechdev.rafeeqapp.data.quran.DailyAyah
+import com.satechdev.rafeeqapp.screens.HomeIntro
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
@@ -44,7 +46,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.satechdev.rafeeqapp.screens.Splash
 import com.satechdev.rafeeqapp.screens.SearchOverlay
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -79,7 +80,6 @@ import com.satechdev.rafeeqapp.screens.AppShell
 import com.satechdev.rafeeqapp.screens.NotificationEditorScreen
 import com.satechdev.rafeeqapp.screens.NotificationSettingsScreen
 import com.satechdev.rafeeqapp.screens.NotificationSoundScreen
-import com.satechdev.rafeeqapp.screens.NotificationTimingScreen
 import com.satechdev.rafeeqapp.screens.PrayerTimesScreen
 import com.satechdev.rafeeqapp.screens.QuranAyahPickerScreen
 import com.satechdev.rafeeqapp.screens.QuranSettingsScreen
@@ -116,7 +116,6 @@ import com.satechdev.rafeeqapp.screens.FirstLaunchNote
 import com.satechdev.rafeeqapp.screens.CalculationMethodScreen
 import com.satechdev.rafeeqapp.screens.CityPickerScreen
 import com.satechdev.rafeeqapp.screens.CountryPickerScreen
-import com.satechdev.rafeeqapp.screens.LocationScreen
 import com.satechdev.rafeeqapp.ui.AppFonts
 import com.satechdev.rafeeqapp.ui.SheetHost
 import com.satechdev.rafeeqapp.ui.SheetBlur.sheetBlur
@@ -144,7 +143,6 @@ sealed interface Route {
     data object Shell : Route { override val key = "shell" }
     data object Onboarding : Route { override val key = "onboarding" }
     data object CalculationMethod : Route { override val key = "calculation-method" }
-    data object Location : Route { override val key = "location" }
     data object CountryPicker : Route { override val key = "country-picker" }
     data object CityPicker : Route { override val key = "city-picker" }
 
@@ -168,7 +166,9 @@ sealed interface Route {
     data object Version : Route { override val key = "version" }
     data object PrayerAdvanced : Route { override val key = "prayer-advanced" }
     data object CustomizeHome : Route { override val key = "customize-home" }
+    data object CustomizeToday : Route { override val key = "customize-today" }
     data object Feedback : Route { override val key = "feedback" }
+    data object Insights : Route { override val key = "insights" }
     data object NamazGuide : Route { override val key = "namaz-guide" }
     data object Wudu : Route { override val key = "wudu" }
     /** [refs] are AsmaName.ref, the list to swipe through; [hero] the tab it was opened from. */
@@ -183,7 +183,6 @@ sealed interface Route {
     data class SixteenLineIndex(val page: Int) : Route { override val key = "sixteen-line-index" }
     data object PrayerTimes : Route { override val key = "prayer-times" }
     data object NotificationSettings : Route { override val key = "notification-settings" }
-    data object NotificationTiming : Route { override val key = "notification-timing" }
     data class NotificationEditor(val notifKey: NotifKey) : Route { override val key = "notification-${notifKey.stored}" }
     data class NotificationSound(val notifKey: NotifKey) : Route { override val key = "notification-sound-${notifKey.stored}" }
 
@@ -268,8 +267,6 @@ object StatusBar {
     /** True while Home's countdown sky is behind the status bar, night or dawn. */
     var sky by mutableStateOf(false)
 
-    /** True while the launch splash's green is behind the bars. */
-    var splash by mutableStateOf(false)
 }
 
 object Toast {
@@ -284,12 +281,11 @@ object Toast {
 private fun SystemBarIcons(dark: Boolean) {
     val view = LocalView.current
     val night = StatusBar.night
-    val splash = StatusBar.splash
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !dark && !night && !splash
-            isAppearanceLightNavigationBars = !dark && !splash
+            isAppearanceLightStatusBars = !dark && !night
+            isAppearanceLightNavigationBars = !dark
         }
     }
 }
@@ -345,6 +341,9 @@ fun AppRoot() {
         LocalUiFont provides if (language == AppLanguage.Urdu) AppFonts.urdu else AppFonts.sans,
         LocalLayoutDirection provides if (language.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
         LocalThemeReveal provides switchTheme,
+        // Haptics are off on Android unless turned on in Settings.
+        androidx.compose.ui.platform.LocalHapticFeedback provides
+            if (com.satechdev.rafeeqapp.data.Haptics.on) androidx.compose.ui.platform.LocalHapticFeedback.current else com.satechdev.rafeeqapp.data.Haptics.Silent,
         LocalTextSelectionColors provides TextSelectionColors(p.accent, p.accent.copy(alpha = .3f)),
     ) {
         Box(
@@ -399,7 +398,6 @@ fun AppRoot() {
                                         Route.Shell -> AppShell()
                                         Route.Onboarding -> OnboardingScreen()
                                         Route.CalculationMethod -> CalculationMethodScreen()
-                                        Route.Location -> LocationScreen()
                                         Route.CountryPicker -> CountryPickerScreen()
                                         Route.CityPicker -> CityPickerScreen()
                                         is Route.QuranReader -> ReaderScreen(route)
@@ -417,7 +415,9 @@ fun AppRoot() {
                                         Route.Version -> VersionScreen()
                                         Route.PrayerAdvanced -> PrayerAdvancedScreen()
                                         Route.CustomizeHome -> CustomizeHomeScreen()
+                                        Route.CustomizeToday -> com.satechdev.rafeeqapp.screens.CustomizeTodayScreen()
                                         Route.Feedback -> FeedbackScreen()
+                                        Route.Insights -> com.satechdev.rafeeqapp.screens.InsightsScreen()
                                         Route.NamazGuide -> NamazGuideScreen()
                                         Route.Wudu -> WuduScreen()
                                         is Route.AsmaDetail -> AsmaDetailScreen(route)
@@ -430,7 +430,6 @@ fun AppRoot() {
                                         is Route.SixteenLineIndex -> SixteenLineIndexScreen(route.page)
                                         Route.PrayerTimes -> PrayerTimesScreen()
                                         Route.NotificationSettings -> NotificationSettingsScreen()
-                                        Route.NotificationTiming -> NotificationTimingScreen()
                                         is Route.NotificationEditor -> NotificationEditorScreen(route.notifKey)
                                         is Route.NotificationSound -> NotificationSoundScreen(route.notifKey)
                                     }
@@ -470,9 +469,13 @@ fun AppRoot() {
             SearchOverlay()
             SheetHost()
 
-            // The launch splash, once per start of the app (not on rotation).
-            var splashing by rememberSaveable { mutableStateOf(true) }
-            if (splashing) Splash(toHome = top == Route.Shell) { splashing = false }
+            // The ayah of the day's notification: back to Home, which scrolls to the ayah.
+            LaunchedEffect(DailyAyah.requests) {
+                if (DailyAyah.requests > 0 && nav.stack.first() == Route.Shell) {
+                    nav.reset(Route.Shell)
+                    nav.tab = 0
+                }
+            }
 
             UpdateReadyDialog()
             ToastHost(Modifier.align(Alignment.BottomCenter))

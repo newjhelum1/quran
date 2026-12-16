@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- The Quran brand's FIRST launcher icon (Dec 2026, replaced by quran.html, kept for reference), 1024px: a gold mihrab over the Qibla compass
+     and the Kaaba, with the open Quran on its rehal, on royal blue. The parts are 3D renders made with Codex
+     (quran-3d/, prompt in quran-3d/codex-prompt.txt), cut from their magenta ground. The splash
+     (screens/QuranSplash.kt) lays out the same parts at the same places: keep PARTS in step with it.
+     Modes by hash: none = the full icon (App Store, Play, legacy), #fg = the adaptive foreground (art in the
+     safe zone, transparent), #bg = the adaptive background, #mono = the themed-icon silhouette,
+     #day and #night = the iOS icon for the phone's light and dark mode (pale sky, midnight blue), as Rafeeq's.
+     Render: Chrome headless --window-size=1024,1024 --screenshot (android/scripts/brand_icons.sh does it all). -->
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1024px;height:1024px;overflow:hidden;background:transparent}
+.bg{position:absolute;inset:0;background:radial-gradient(520px 420px at 512px 400px,rgba(108,147,255,.42),rgba(108,147,255,0) 70%),linear-gradient(#2D57C6,#0B1A4F)}
+#art{position:absolute;left:0;top:0;width:1024px;height:1024px}
+#art img{position:absolute;filter:drop-shadow(0 16px 18px rgba(3,9,35,.5))}
+body.fg #art,body.mono #art{transform:scale(.64)}
+body.fg .bg,body.mono .bg{display:none}
+body.bg #art{display:none}
+body.mono #art img{filter:brightness(0) invert(1)}
+body.day .bg{background:radial-gradient(560px 460px at 512px 400px,rgba(255,255,255,.9),rgba(255,255,255,0) 70%),linear-gradient(#EAF0FF,#A9C0F0)}
+body.day #art img{filter:drop-shadow(0 16px 18px rgba(20,43,114,.3))}
+body.night .bg{background:radial-gradient(520px 420px at 512px 400px,rgba(92,128,240,.34),rgba(92,128,240,0) 70%),linear-gradient(#152C78,#040A24)}
+body.night #art img{filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))}
+</style></head><body>
+<div class="bg"></div>
+<div id="art"></div>
+<script>
+// [part, left, top, width] in the 1024 box, back to front. Heights follow each picture's own shape.
+const PARTS=[
+  ['mihrab',202,84,620],
+  ['compass',347,232,330],
+  ['kaaba',442,318,140],
+  ['needle',487,210,50],
+  ['rehal',232,648,560],
+  ['book',192,488,640],
+];
+document.body.className=location.hash.slice(1);
+document.getElementById('art').innerHTML=PARTS.map(([p,x,y,w])=>`<img src="quran-3d/${p}.png" style="left:${x}px;top:${y}px;width:${w}px">`).join('');
+</script>
+</body></html>

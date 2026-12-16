@@ -8,19 +8,28 @@ plugins {
     id("com.google.firebase.crashlytics")
 }
 
-// The Firebase config lives in src/release (kept out of git, as the Flutter
-// app's android/app/google-services.json). It names only the release app, so
-// debug builds go without Firebase, as Flutter's do.
+// Each brand's Firebase config lives in src/rafeeqRelease or src/quranRelease
+// (kept out of git). It names only the release app, so debug builds go without
+// Firebase, as Flutter's do.
 googleServices {
     missingGoogleServicesStrategy = com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy.IGNORE
 }
 
 // The Play upload key, shared with the Flutter app (android/app/build.gradle).
 // Without it, release builds fall back to the debug key.
-val keystoreProperties = Properties().apply {
-    val file = File(System.getProperty("user.home"), "Muzamil/Keystores/rafeeq.txt")
+fun keystore(name: String) = Properties().apply {
+    val file = File(System.getProperty("user.home"), "Muzamil/Keystores/$name.txt")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+val keystoreProperties = keystore("rafeeq")
+// The Quran app's upload key (brands/quran), on its owner's Play account.
+val quranKeystoreProperties = keystore("quran")
+
+// The Quran app: Rafeeq under another name, icon and colours, released from
+// the newjhelum1/quran fork. Its version is its own; the release workflow reads
+// Rafeeq's from the first "versionCode = <number>" below, so keep these named.
+val quranVersionCode = 1
+val quranVersionName = "1.0.0"
 
 android {
     namespace = "com.satechdev.rafeeqapp"
@@ -40,13 +49,34 @@ android {
     }
 
     signingConfigs {
-        if (keystoreProperties.isNotEmpty()) {
-            create("release") {
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
+        for ((name, props) in listOf("release" to keystoreProperties, "quran" to quranKeystoreProperties)) {
+            if (props.isEmpty()) continue
+            create(name) {
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+                storeFile = file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
             }
+        }
+    }
+
+    // Each brand is the same app; brand/Brand.kt reads BuildConfig.QURAN, and
+    // src/quran holds the Quran app's icon, colours and words.
+    flavorDimensions += "brand"
+    productFlavors {
+        create("rafeeq") {
+            dimension = "brand"
+            buildConfigField("boolean", "QURAN", "false")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_ramadan"
+        }
+        create("quran") {
+            dimension = "brand"
+            applicationId = "com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz"
+            versionCode = quranVersionCode
+            versionName = quranVersionName
+            buildConfigField("boolean", "QURAN", "true")
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
+            manifestPlaceholders["appName"] = "Quran"
         }
     }
 
@@ -55,11 +85,8 @@ android {
             // Same ID as the Flutter debug build: installs over it and must
             // keep its settings, which is how migration is tested.
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appName"] = "R-Debug"
         }
         release {
-            signingConfig = signingConfigs.findByName("release")
-                ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -95,6 +122,20 @@ android {
         localeFilters += listOf("en", "ur")
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:<dir>sounds:logo.png:calligraphy.svg:GoogleSans-Regular.ttf:<dir>other_apps"
     }
+}
+
+// Per brand and build type: the name under the icon, and the release key.
+androidComponents {
+    onVariants { variant ->
+        val quran = variant.flavorName == "quran"
+        if (variant.buildType == "debug") {
+            variant.manifestPlaceholders.put("appName", if (quran) "Q-Debug" else "R-Debug")
+        }
+    }
+}
+android.productFlavors.all {
+    val key = if (name == "quran") "quran" else "release"
+    signingConfig = android.signingConfigs.findByName(key) ?: android.signingConfigs.getByName("debug")
 }
 
 kotlin {

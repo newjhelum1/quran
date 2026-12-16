@@ -5,6 +5,28 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.satechdev.rafeeqapp.ui.AppMotion
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -16,7 +38,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,10 +72,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Route
 import com.satechdev.rafeeqapp.data.Settings
+import com.satechdev.rafeeqapp.data.ShareKind
+import com.satechdev.rafeeqapp.data.shareCounted
 import com.satechdev.rafeeqapp.data.quran.Ayah
 import com.satechdev.rafeeqapp.data.quran.Edition
 import com.satechdev.rafeeqapp.data.quran.Editions
@@ -89,12 +113,15 @@ object PicturePick {
     var current by mutableStateOf(Triple(1, 1, ""))
 }
 
-private const val SHARE_TEXT = "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\n" +
+private val SHARE_TEXT = if (BuildConfig.QURAN) "Shared From Quran: Qibla & Prayer Times.\n\nYou Can Also Install The App: ${Links.PLAY_STORE}"
+else "Shared From Rafeeq - Muslim Companion, Islamic App For Muslims.\n\n" +
     "You Can Also Install The App: https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
 
 /**
- * Makes a square picture of an ayah, or of one of the 99 names, to share
- * (lib/ui/ayah_share/ayah_picture_maker_screen.dart).
+ * Makes a picture of an ayah, or of one of the names, to share: the picture held in the top
+ * part, so every change shows as it is made, and under it, scrolling on their own, its style,
+ * shape, what it shows and which ayah and translation. Share is in the app bar. The picture is
+ * laid out the way its translation reads (right to left for Urdu and the like).
  */
 @Composable
 fun AyahPictureScreen(route: Route.AyahPicture) {
@@ -107,9 +134,10 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     var ayahNumber by rememberSaveable { mutableStateOf(route.ayah ?: 1) }
     var showArabic by rememberSaveable { mutableStateOf(true) }
     var showTranslation by rememberSaveable { mutableStateOf(true) }
-    var useUrdu by rememberSaveable { mutableStateOf(Settings.language.rtl) }
     var editionId by rememberSaveable { mutableStateOf<String?>(null) }
     var sharing by remember { mutableStateOf(false) }
+    var style by remember { mutableStateOf(PictureStyle.of(Settings.string(PICTURE_STYLE))) }
+    var ratio by remember { mutableStateOf(PictureRatio.of(Settings.string(PICTURE_RATIO))) }
 
     // Picks made while away.
     LaunchedEffect(PicturePick.surah, PicturePick.ayah, PicturePick.edition) {
@@ -130,9 +158,6 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
             editions = runCatching { Editions.list() }.getOrNull()
         }
     }
-    // Each language mode starts from its first translation, as Flutter does.
-    fun firstEdition(urdu: Boolean) = editions?.firstOrNull { it.language.lowercase() == if (urdu) "ur" else "en" }?.identifier
-    LaunchedEffect(editions) { if (editionId == null) editionId = firstEdition(useUrdu) }
     val edition = editionId ?: Settings.quranView.translationEditionId
 
     val asma = asmaNumber?.let { n -> names?.firstOrNull { it.number == n } }
@@ -172,47 +197,75 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
             return@Column
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val side = minOf(maxWidth, 760.dp, maxHeight * .65f)
+            val (w, h) = ratio.fit((maxWidth.value - 48).coerceIn(120f, 520f), (maxHeight.value * .46f).coerceAtLeast(120f))
+            val width by animateDpAsState(w.dp, tween(AppMotion.PAGE), label = "width")
+            val height by animateDpAsState(h.dp, tween(AppMotion.PAGE), label = "height")
             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                // A torn sheet is drawn on nothing, with its own shadow; the rest are cards.
+                val shape = RoundedCornerShape(if (style.transparent) 0.dp else 20.dp)
                 Box(
-                    Modifier.size(side).drawWithContent {
-                        layer.record { this@drawWithContent.drawContent() }
-                        drawLayer(layer)
-                    },
+                    Modifier.padding(top = 8.dp, bottom = 14.dp).size(width, height)
+                        .shadow(if (style.transparent) 0.dp else 10.dp, shape, clip = false)
+                        .clip(shape),
                 ) {
-                    if (asma != null) {
-                        val urduText = asma.description(useUrdu)
-                        PictureCard(
-                            arabic = asma.name,
-                            translation = listOf(asma.meaning(useUrdu), urduText).filter { it.isNotBlank() }.joinToString("\n\n"),
-                            translationRtl = useUrdu,
-                            reference = if (useUrdu) "${if (asma.nabi) "اسماء النبی ﷺ" else "اسماء الحسنیٰ"} ${localDigits(asma.number.toString(), com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "${if (asma.nabi) "Asma un Nabi ﷺ" else "Asma'ul Husna"} ${asma.number}",
-                            showArabic = showArabic,
-                            showTranslation = showTranslation,
-                            loading = false,
-                            urduMode = useUrdu,
-                            key = asma.ref,
-                        )
-                    } else if (ayah != null) {
-                        val ref = "${ayah.surahNumber}:${ayah.numberInSurah}"
-                        PictureCard(
-                            arabic = quranText(ayah),
-                            translation = translation?.get(ayah.number),
-                            translationRtl = edition.substringBefore('.').lowercase() in rtlLanguages,
-                            reference = if (useUrdu) "القرآن ${localDigits(ref, com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "Qur'an $ref",
-                            showArabic = showArabic,
-                            showTranslation = showTranslation,
-                            loading = showTranslation && loadingTranslation,
-                            urduMode = useUrdu,
-                            key = "ayah-${ayah.number}-$edition",
-                        )
+                    Box(
+                        Modifier.fillMaxSize().drawWithContent {
+                            layer.record { this@drawWithContent.drawContent() }
+                            drawLayer(layer)
+                        },
+                    ) {
+                        if (asma != null) {
+                            // A name's meaning is in the app's language.
+                            val urdu = Settings.language.rtl
+                            PictureCard(
+                                arabic = asma.name,
+                                translation = listOf(asma.meaning(urdu), asma.description(urdu)).filter { it.isNotBlank() }.joinToString("\n\n"),
+                                translationRtl = urdu,
+                                reference = if (urdu) "${if (asma.nabi) "اسماء النبی ﷺ" else "اسماء الحسنیٰ"} ${localDigits(asma.number.toString(), com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "${if (asma.nabi) "Asma un Nabi ﷺ" else "Asma'ul Husna"} ${asma.number}",
+                                showArabic = showArabic,
+                                showTranslation = showTranslation,
+                                loading = false,
+                                style = style,
+                                key = asma.ref,
+                            )
+                        } else if (ayah != null) {
+                            val ref = "${ayah.surahNumber}:${ayah.numberInSurah}"
+                            // An ayah's picture is laid out the way its translation reads.
+                            val rtl = edition.substringBefore('.').lowercase() in rtlLanguages
+                            PictureCard(
+                                arabic = quranText(ayah),
+                                translation = translation?.get(ayah.number),
+                                translationRtl = rtl,
+                                reference = if (rtl) "القرآن ${localDigits(ref, com.satechdev.rafeeqapp.data.AppLanguage.Urdu)}" else "Qur'an $ref",
+                                showArabic = showArabic,
+                                showTranslation = showTranslation,
+                                loading = showTranslation && loadingTranslation,
+                                style = style,
+                                key = "ayah-${ayah.number}-$edition",
+                            )
+                        }
                     }
                 }
+                // The options run under a soft edge rather than a hard cut below the picture.
                 LazyColumn(
-                    Modifier.widthIn(max = 760.dp).fillMaxWidth().weight(1f),
-                    contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = playerAwareBottom),
+                    Modifier.widthIn(max = 760.dp).fillMaxWidth().weight(1f)
+                        .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = 14.dp.toPx()), blendMode = BlendMode.DstIn)
+                        },
+                    contentPadding = PaddingValues(start = 12.dp, top = 4.dp, end = 12.dp, bottom = playerAwareBottom),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    item(key = "styleTitle") { PictureSectionTitle(tr(R.string.pictureStyle)) }
+                    item(key = "styles") {
+                        PictureStylePicker(style) { style = it; Settings.setString(PICTURE_STYLE, it.name) }
+                    }
+                    item(key = "sizeTitle") { PictureSectionTitle(tr(R.string.pictureSize)) }
+                    item(key = "sizes") {
+                        PictureRatioPicker(ratio) { ratio = it; Settings.setString(PICTURE_RATIO, it.name) }
+                    }
+                    item(key = "showTitle") { PictureSectionTitle(tr(R.string.pictureShow)) }
                     // One of Arabic and translation always stays on.
                     item(key = "arabic") {
                         SettingsCard(Glyph.TextFields, tr(R.string.showArabic), tr(if (asma != null) R.string.includeArabicName else R.string.includeArabicAyah), switch = showArabic) {
@@ -227,17 +280,8 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
                             switch = showTranslation,
                         ) { if (!showTranslation || showArabic) showTranslation = !showTranslation }
                     }
-                    item(key = "urdu") {
-                        val sub = when {
-                            asma != null -> if (useUrdu) R.string.showingMeaningInUrdu else R.string.showMeaningInUrdu
-                            else -> if (useUrdu) R.string.usingUrduPictureLayout else R.string.useUrduPictureLayout
-                        }
-                        SettingsCard(Glyph.Translate, tr(R.string.urduMode), tr(sub), switch = useUrdu) {
-                            useUrdu = !useUrdu
-                            if (asma == null) firstEdition(useUrdu)?.let { editionId = it }
-                        }
-                    }
-                    if (asma == null && ayah != null) {
+                    if (asma == null && ayah != null && (showArabic || showTranslation)) {
+                        item(key = "ayahTitle") { PictureSectionTitle(tr(R.string.pictureAyahSection)) }
                         if (showArabic) {
                             item(key = "surah") {
                                 val title = if (Settings.language.rtl) "${localNumber(surah)} - ${SurahNames.urdu[surah]}" else "$surah - ${text.surah(surah).englishName}"
@@ -261,10 +305,67 @@ fun AyahPictureScreen(route: Route.AyahPicture) {
     }
 }
 
+private const val PICTURE_STYLE = "pictureStyle"
+private const val PICTURE_RATIO = "pictureRatio"
+
+@Composable
+private fun PictureSectionTitle(text: String) {
+    Box(Modifier.padding(start = 4.dp, top = 8.dp)) { SectionTitle(text) }
+}
+
+/** The styles as small tiles of themselves in a row that scrolls sideways, the chosen one ringed and ticked. */
+@Composable
+private fun PictureStylePicker(selected: PictureStyle, onPick: (PictureStyle) -> Unit) {
+    val p = palette
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(PictureStyle.entries.size) { i ->
+            val option = PictureStyle.entries[i]
+            val chosen = option == selected
+            val ring by animateColorAsState(if (chosen) p.accent else Color.Transparent, tween(AppMotion.FAST), label = "ring")
+            Column(
+                Modifier.width(64.dp).pressable({ onPick(option) }, scale = .94f)
+                    .semantics { this.selected = chosen; role = Role.RadioButton },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(52.dp).border(2.dp, ring, RoundedCornerShape(14.dp)).padding(3.dp)) {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(11.dp)).background(p.card), contentAlignment = Alignment.Center) {
+                        PictureBackdrop(option)
+                        androidx.compose.animation.AnimatedVisibility(chosen, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+                            AppIcon(Glyph.CheckMark, option.ink, 16.dp)
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Txt(tr(option.title), style(12.sp, if (chosen) p.accent else p.subtitle, if (chosen) FontWeight.SemiBold else FontWeight.Normal), maxLines = 1)
+            }
+        }
+    }
+}
+
+/** The shapes, side by side in one rounded bar; the chosen one filled. */
+@Composable
+private fun PictureRatioPicker(selected: PictureRatio, onPick: (PictureRatio) -> Unit) {
+    val p = palette
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.card).padding(4.dp)) {
+        PictureRatio.entries.forEach { option ->
+            val chosen = option == selected
+            val fill by animateColorAsState(if (chosen) p.selectedCard else Color.Transparent, tween(AppMotion.FAST), label = "fill")
+            Box(
+                Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(9.dp)).background(fill)
+                    .pressable({ onPick(option) }, scale = .96f)
+                    .semantics { this.selected = chosen; role = Role.RadioButton },
+                contentAlignment = Alignment.Center,
+            ) {
+                Txt(option.label, style(14.sp, if (chosen) p.selectedTitle else p.title, if (chosen) FontWeight.SemiBold else FontWeight.Medium))
+            }
+        }
+    }
+}
+
 /**
- * The square card (ayah_picture_card.dart): Arabic and translation sized to
- * fit, the reference in a top corner and the Rafeeq mark in the opposite
- * bottom one. A new ayah or name crossfades in.
+ * The card, in its style: Arabic and translation sized to fit, the reference in a top corner
+ * and the mark in the opposite bottom one, set the way the translation reads. A new ayah or
+ * name crossfades in.
  */
 @Composable
 private fun PictureCard(
@@ -275,27 +376,28 @@ private fun PictureCard(
     showArabic: Boolean,
     showTranslation: Boolean,
     loading: Boolean,
-    urduMode: Boolean,
+    style: PictureStyle,
     key: String,
 ) {
-    val p = palette
     val hasArabic = showArabic && arabic.isNotBlank()
     val hasTranslation = showTranslation && !translation.isNullOrBlank()
-    // The picture is laid out the same way in either app language.
     androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        BoxWithConstraints(Modifier.fillMaxSize().aspectRatio(1f).background(p.card)) {
-            val inner = maxHeight - 80.dp
-            val arabicMax = (inner.value * .13f).coerceIn(22f, 42f)
-            val translationMax = (inner.value * .065f).coerceIn(12f, 20f)
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Sized by the card's area, so a tall or wide one reads as well as a square.
+            val inner = kotlin.math.sqrt(maxWidth.value * maxHeight.value) - 80
+            val edge = style.inset(minOf(maxWidth.value, maxHeight.value)).dp
+            val arabicMax = (inner * .13f).coerceIn(22f, 42f)
+            val translationMax = (inner * .065f).coerceIn(12f, 20f) + if (translationRtl) 3 else 0
+            PictureBackdrop(style)
             AnimatedContent(
                 Triple(key, hasArabic to hasTranslation, loading),
                 transitionSpec = { fadeIn(tween(260)) togetherWith fadeOut(tween(160)) },
                 label = "picture",
-                modifier = Modifier.fillMaxSize().padding(start = 12.dp, top = 32.dp, end = 12.dp, bottom = 48.dp),
+                modifier = Modifier.fillMaxSize().padding(edge).padding(start = 12.dp, top = 32.dp, end = 12.dp, bottom = 48.dp),
             ) { (_, shown, isLoading) ->
                 val (a, t) = shown
                 if (isLoading) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 24.dp, 2.dp) }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(style.ink, 24.dp, 2.dp) }
                     return@AnimatedContent
                 }
                 // Space shared by how much each has to say.
@@ -307,7 +409,7 @@ private fun PictureCard(
                         BasicText(
                             arabic,
                             Modifier.fillMaxWidth().weight(arabicFlex.toFloat(), fill = false),
-                            quranArabicStyle(arabicMax.sp, p.title, TextAlign.Center).copy(lineHeight = 1.9.em),
+                            quranArabicStyle(arabicMax.sp, style.ink, TextAlign.Center).copy(lineHeight = 1.9.em),
                             autoSize = TextAutoSize.StepBased(minFontSize = 4.sp, maxFontSize = arabicMax.sp, stepSize = .5.sp),
                         )
                     }
@@ -317,21 +419,21 @@ private fun PictureCard(
                             translation!!,
                             Modifier.fillMaxWidth().weight((if (a) 10 - arabicFlex else 1).toFloat(), fill = false),
                             style(
-                                (if (translationRtl) translationMax + 3 else translationMax).sp, p.subtitle,
+                                translationMax.sp, style.sub,
                                 family = if (translationRtl) AppFonts.urdu else AppFonts.sans,
                                 lineHeight = 1.45f, align = TextAlign.Center,
                             ).copy(textDirection = if (translationRtl) TextDirection.Rtl else TextDirection.Ltr),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 4.sp, maxFontSize = (if (translationRtl) translationMax + 3 else translationMax).sp, stepSize = .5.sp),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 4.sp, maxFontSize = translationMax.sp, stepSize = .5.sp),
                         )
                     }
                 }
             }
             Txt(
                 reference,
-                style(if (urduMode) 15.sp else 12.sp, p.subtitle, FontWeight.SemiBold, family = if (urduMode) AppFonts.urdu else AppFonts.sans),
-                Modifier.align(if (urduMode) Alignment.TopEnd else Alignment.TopStart).padding(12.dp),
+                style(if (translationRtl) 15.sp else 12.sp, style.sub, FontWeight.SemiBold, family = if (translationRtl) AppFonts.urdu else AppFonts.sans),
+                Modifier.align(if (translationRtl) Alignment.TopEnd else Alignment.TopStart).padding(edge).padding(12.dp),
             )
-            CalligraphyMark(p.title, Modifier.align(if (urduMode) Alignment.BottomStart else Alignment.BottomEnd).padding(12.dp).size(24.dp))
+            CalligraphyMark(style.ink, Modifier.align(if (translationRtl) Alignment.BottomStart else Alignment.BottomEnd).padding(edge).padding(12.dp).size(24.dp))
         }
     }
 }
@@ -351,7 +453,7 @@ private suspend fun sharePicture(context: Context, bitmap: Bitmap) {
         clipData = ClipData.newRawUri(null, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    context.startActivity(Intent.createChooser(send, null))
+    context.shareCounted(send, ShareKind.Picture)
 }
 
 /** The surah for the picture. */

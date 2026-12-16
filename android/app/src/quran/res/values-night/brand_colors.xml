@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash">#0D1117</color>
+    <!-- The live prayer notification's grey, a blue grey here (Rafeeq's leans teal). -->
+    <color name="live_prayer_neutral">#FFB8C0D4</color>
+</resources>

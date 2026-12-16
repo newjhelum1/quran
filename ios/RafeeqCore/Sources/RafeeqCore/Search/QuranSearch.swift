@@ -61,10 +61,18 @@ public enum QuranSearch {
                 }
                 return total == 0 ? nil : Found(field: field, ayahs: hits, total: total)
             }
-            // The phrase as typed; failing that, ayahs holding every word.
+            // The phrase as typed; failing that, ayahs holding every word (in transliteration too).
             if let found = scan({ $0.has(key) }) { return found }
+            if field == .transliteration {
+                // Its words anywhere in the ayah, each written as loosely as the phrase.
+                let parts = query.split(whereSeparator: \.isWhitespace)
+                    .map { SearchText.translitUnits(Units(String($0)), map: nil) }
+                    .filter { $0.count >= 3 }
+                if parts.count < 2 { return nil }
+                return scan { line in parts.allSatisfy { line.has($0) } }
+            }
             let words = q.split(separator: 0x20).map(Array.init).filter { $0.count >= (arabic ? 2 : 3) }
-            if field == .transliteration || words.count < 2 { return nil }
+            if words.count < 2 { return nil }
             return scan { line in words.allSatisfy { line.has($0) } }
         }
     }

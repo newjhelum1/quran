@@ -76,7 +76,7 @@ fun FirstLaunchNote(onHome: Boolean) {
         seen = true
         visible = false
     }
-    AppSheet(visible, onDismiss = ::close, dismissible = false, bleed = true) {
+    AppSheet(visible, onDismiss = ::close, dismissible = false) {
         NoteContent(onBegin = { Analytics.event("first_note_begin"); close() })
     }
 }
@@ -85,10 +85,15 @@ fun FirstLaunchNote(onHome: Boolean) {
 private fun NoteContent(onBegin: () -> Unit) {
     val p = palette
     val urdu = Settings.language.rtl
-    // The sky runs to the sheet's edges and fades into it at the bottom.
-    Emblem(200.dp, card = true)
-    Column(Modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-    Spacer(Modifier.height(2.dp))
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Spacer(Modifier.height(8.dp))
+    // A heart on the accent: the note is written with care.
+    Reveal(80) {
+        Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(p.accent), contentAlignment = Alignment.Center) {
+            AppIcon(Glyph.Favorite, p.checkForeground, 34.dp)
+        }
+    }
+    Spacer(Modifier.height(18.dp))
     Reveal(160) {
         Txt(tr(R.string.firstNoteTitle), style(22.sp, p.title, FontWeight.Bold, lineHeight = if (urdu) 1.6f else 1.25f, align = TextAlign.Center), Modifier.fillMaxWidth())
     }

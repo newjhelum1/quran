@@ -113,7 +113,7 @@ fun FeedbackScreen() {
     val language = languageLabel(Settings.language)
 
     fun send(app: MailApp?) {
-        val subject = "Rafeeq: ${kind.subject}"
+        val subject = "${if (BuildConfig.QURAN) "Quran" else "Rafeeq"}: ${kind.subject}"
         val body = "${message.trim()}\n\n\n— ${DeviceInfo.block(if (Settings.language.rtl) "Urdu" else "English")}\n"
         val uri = Uri.parse("mailto:${Links.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
         val intent = Intent(Intent.ACTION_SENDTO, uri)

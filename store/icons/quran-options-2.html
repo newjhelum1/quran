@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- Icon options for the Quran app, round 2: each says "Quran" at a glance, with the word
+     القرآن in the app's own Quran font, a mushaf cover, or the Quran's text on open pages.
+     #1 … #5 renders one option at 1024px; #board lays them out to compare. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Saleem;src:url(../../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:transparent;font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif}
+#one{width:1024px;height:1024px}
+#board{display:none;width:1500px;padding:56px;background:#F2F3F7}
+#board h1{font-size:30px;color:#141B2D;margin-bottom:6px;font-weight:700}
+#board p.sub{font-size:17px;color:#5A6378;margin-bottom:36px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:44px 40px}
+.tile{display:flex;flex-direction:column;align-items:center}
+.big{width:300px;height:300px;border-radius:66px;overflow:hidden;box-shadow:0 10px 30px rgba(20,27,45,.16)}
+svg{display:block;width:100%;height:100%}
+.row{display:flex;gap:16px;margin-top:18px;align-items:center}
+.small{width:60px;height:60px;border-radius:14px;overflow:hidden}
+.circle{width:60px;height:60px;border-radius:50%;overflow:hidden}
+.dark{background:#111;padding:8px;border-radius:12px}
+.name{margin-top:14px;font-size:20px;font-weight:700;color:#141B2D}
+.note{font-size:15px;color:#5A6378;margin-top:4px;text-align:center;max-width:330px}
+text.ar{font-family:Saleem}
+</style></head><body>
+<div id="one"></div>
+<div id="board"><h1>Quran: Qibla &amp; Prayer Times · icon options, round 2</h1>
+<p class="sub">Each reads as the Quran at a glance. Shown at store size, then on a phone: rounded, round mask, dark wallpaper.</p>
+<div class="grid" id="grid"></div></div>
+<script>
+const NAVY='#0F1E4A', ROYAL='#1E3A8A', ROYAL2='#2A4FC4', DEEP='#142B72', GOLD='#E2B857', GOLD2='#B8862E', CREAM='#FBF6EA', PAGE2='#EFE7D3';
+const defs=`<defs>
+ <linearGradient id="royal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ROYAL2}"/><stop offset="1" stop-color="${DEEP}"/></linearGradient>
+ <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2C66"/><stop offset="1" stop-color="${NAVY}"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D58A"/><stop offset="1" stop-color="#D4A140"/></linearGradient>
+ <linearGradient id="cover" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2346A8"/><stop offset="1" stop-color="#162F7A"/></linearGradient>
+ <clipPath id="pageL"><rect x="196" y="300" width="290" height="330"/></clipPath>
+ <clipPath id="pageR"><rect x="538" y="300" width="290" height="330"/></clipPath>
+</defs>`;
+function star8(cx,cy,r,attrs){
+  const sq=(a)=>{let p=[];for(let i=0;i<4;i++){const t=a+i*Math.PI/2;p.push(`${cx+r*Math.cos(t)},${cy+r*Math.sin(t)}`)}return p.join(' ')};
+  return `<polygon points="${sq(Math.PI/4)}" ${attrs}/><polygon points="${sq(0)}" ${attrs}/>`;
+}
+const ar=(x,y,size,fill,t,extra='')=>`<text class="ar" x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" direction="rtl" ${extra}>${t}</text>`;
+// Al-Fatiha, as the text on the open pages.
+const fatihaR=['بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ','ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','مَٰلِكِ يَوْمِ ٱلدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ'];
+const fatihaL=['ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ','صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ','غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ','وَلَا ٱلضَّآلِّينَ','ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ فِيهِ'];
+// An open mushaf: two cream pages with gold frames and the Quran's text.
+function mushaf(){
+  const L='M512 296 C440 262 300 258 176 282 L176 654 C300 634 440 640 512 676 Z';
+  const R='M512 296 C584 262 724 258 848 282 L848 654 C724 634 584 640 512 676 Z';
+  let t='';
+  fatihaR.forEach((s,i)=>t+=ar(680,368+i*56,28,ROYAL,s));
+  fatihaL.forEach((s,i)=>t+=ar(344,368+i*56,28,ROYAL,s));
+  return `<path d="${L}" fill="${CREAM}"/><path d="${R}" fill="${PAGE2}"/>
+   <rect x="208" y="306" width="272" height="312" rx="6" fill="none" stroke="${GOLD2}" stroke-width="6"/>
+   <rect x="544" y="306" width="272" height="312" rx="6" fill="none" stroke="${GOLD2}" stroke-width="6"/>
+   <g clip-path="url(#pageR)">${t.split('</text>').slice(0,5).join('</text>')}</text></g>
+   <g clip-path="url(#pageL)">${t.split('</text>').slice(5,10).join('</text>')}</text></g>`;
+}
+const options=[
+ {name:'1 · Mushaf cover', note:'The Quran as everyone knows it: a bound mushaf, gold frame, القرآن in the medallion.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  <rect x="300" y="204" width="482" height="640" rx="26" fill="${CREAM}"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<line x1="772" y1="${240+i*74}" x2="772" y2="${270+i*74}" stroke="${PAGE2}" stroke-width="4"/>`).join('')}
+  <rect x="242" y="184" width="514" height="656" rx="28" fill="${NAVY}"/>
+  <rect x="270" y="184" width="486" height="656" rx="26" fill="url(#cover)"/>
+  <rect x="308" y="224" width="410" height="576" rx="10" fill="none" stroke="url(#gold)" stroke-width="10"/>
+  <rect x="330" y="246" width="366" height="532" rx="6" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  ${[[330,246],[696,246],[330,778],[696,778]].map(([x,y])=>star8(x,y,20,'fill="url(#gold)"')).join('')}
+  ${star8(513,512,196,'fill="url(#gold)"')}
+  <circle cx="513" cy="512" r="152" fill="${DEEP}"/>
+  ${ar(513,556,128,'url(#gold)','القرآن')}`},
+ {name:'2 · Open mushaf', note:'The open pages of the Quran on a rehal, with Al-Fatiha written on them.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  <path d="M360 640 L680 880" stroke="url(#gold)" stroke-width="52" stroke-linecap="round"/>
+  <path d="M664 640 L344 880" stroke="url(#gold)" stroke-width="52" stroke-linecap="round"/>
+  ${mushaf()}`},
+ {name:'3 · Calligraphy', note:'The word القرآن itself, in gold, inside a medallion of the Quran\'s star.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#night)"/>
+  ${star8(512,512,360,`fill="none" stroke="url(#gold)" stroke-width="10" stroke-linejoin="round"`)}
+  <circle cx="512" cy="512" r="290" fill="${DEEP}" stroke="url(#gold)" stroke-width="6"/>
+  <circle cx="512" cy="512" r="268" fill="none" stroke="url(#gold)" stroke-width="2"/>
+  ${ar(512,560,200,'url(#gold)','القرآن')}
+  ${ar(512,670,70,CREAM,'الكريم','opacity=".9"')}`},
+ {name:'4 · Word and book', note:'القرآن in gold over the open book: the name and the thing, together.', svg:()=>`
+  <rect width="1024" height="1024" fill="url(#royal)"/>
+  ${ar(512,400,190,'url(#gold)','القرآن')}
+  <path d="M512 540 C450 508 340 500 240 522 L240 760 C340 740 450 746 512 782 Z" fill="${CREAM}"/>
+  <path d="M512 540 C574 508 684 500 784 522 L784 760 C684 740 574 746 512 782 Z" fill="${PAGE2}"/>
+  ${[0,1,2].map(i=>`<path d="M${280} ${582+i*48} C340 ${570+i*48} 420 ${572+i*48} 482 ${594+i*48}" stroke="#9AA7C7" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M${744} ${582+i*48} C684 ${570+i*48} 604 ${572+i*48} 542 ${594+i*48}" stroke="#9AA7C7" stroke-width="9" stroke-linecap="round" fill="none"/>`).join('')}`},
+ {name:'5 · Calligraphy, light', note:'The same medallion on cream: bright among dark icons on a phone.', svg:()=>`
+  <rect width="1024" height="1024" fill="${CREAM}"/>
+  ${star8(512,512,360,`fill="url(#gold)"`)}
+  <circle cx="512" cy="512" r="290" fill="${ROYAL}"/>
+  <circle cx="512" cy="512" r="268" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  ${ar(512,560,200,'url(#gold)','القرآن')}
+  ${ar(512,670,70,CREAM,'الكريم','opacity=".9"')}`},
+];
+function svg(i){return `<svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">${defs}${options[i].svg()}</svg>`}
+const h=location.hash.slice(1);
+document.fonts.load('40px Saleem','القرآن').then(()=>{
+ if(h==='board'){
+  document.getElementById('one').style.display='none';
+  document.getElementById('board').style.display='block';
+  document.getElementById('grid').innerHTML=options.map((o,i)=>`<div class="tile"><div class="big">${svg(i)}</div>
+   <div class="row"><div class="small">${svg(i)}</div><div class="circle">${svg(i)}</div><div class="dark"><div class="small">${svg(i)}</div></div></div>
+   <div class="name">${o.name}</div><div class="note">${o.note}</div></div>`).join('');
+ } else document.getElementById('one').innerHTML=svg((parseInt(h)||1)-1);
+});
+</script></body></html>

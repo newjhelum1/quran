@@ -1,4 +1,5 @@
 import FirebaseCore
+import RafeeqCore
 import SwiftUI
 
 @main
@@ -10,8 +11,10 @@ struct RafeeqApp: App {
         }
         Features.shared.start()
         Reminders.shared.start()
+        Insights.shared.start()
         // Lists stop where their content ends, with no rubber-band bounce past it.
         UIScrollView.appearance().bounces = false
+        AppDirection.apply(RafeeqCore.Settings.shared.language)
     }
 
     @Environment(\.scenePhase) private var phase
@@ -23,7 +26,11 @@ struct RafeeqApp: App {
         }
         // Top the prayer reminders up whenever the app comes forward.
         .onChange(of: phase, initial: true) {
-            if phase == .active { Reminders.shared.scheduleSoon() }
+            Insights.shared.setActive(phase == .active)
+            if phase == .active {
+                Reminders.shared.scheduleSoon()
+                Task { await Insights.shared.countAzans() }
+            }
         }
     }
 }

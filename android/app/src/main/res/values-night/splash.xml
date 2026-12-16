@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The splash's dark sky; see values/themes.xml. -->
-    <color name="splash">#122247</color>
+    <!-- The app's dark background; see values/themes.xml. -->
+    <color name="splash">#111212</color>
 </resources>
