@@ -1,30 +1,5 @@
 import SwiftUI
 
-/// A turning arc whose length breathes, as the Android app's Spinner.
-struct Spinner: View {
-    let color: Color
-    var size: CGFloat = 20
-    var stroke: CGFloat = 2
-
-    var body: some View {
-        TimelineView(.animation) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            let angle = (t.truncatingRemainder(dividingBy: 1)) * 360
-            // 30° to 270° and back every 1.4 s, eased.
-            let phase = (t / 0.7).truncatingRemainder(dividingBy: 2)
-            let x = phase < 1 ? phase : 2 - phase
-            let eased = 1 - pow(1 - x, 3)
-            let sweep = 30 + 240 * eased
-            Circle()
-                .trim(from: 0, to: sweep / 360)
-                .stroke(color, style: StrokeStyle(lineWidth: stroke, lineCap: .round))
-                .rotationEffect(.degrees(angle))
-                .padding(stroke / 2)
-        }
-        .frame(width: size, height: size)
-    }
-}
-
 /// A short message shown over the bottom of the app.
 @MainActor @Observable
 final class Toast {

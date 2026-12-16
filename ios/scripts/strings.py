@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Makes the iOS app's English and Urdu strings from the Android app's, by the same keys.
+The Quran app (ios/Brands/Quran/Strings) gets the same, with its brand's strings over them
+(android/app/src/quran/res/values*/brand_strings.xml), as its Android flavor does.
 
-Run from the repository root after changing android/app/src/main/res/values*/: python3 ios/scripts/strings.py
+Run from the repository root after changing android/app/src/main/res/values*/ or a brand's strings:
+python3 ios/scripts/strings.py
 """
 import re
 import xml.etree.ElementTree as ET
@@ -10,6 +13,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "android/app/src/main/res"
 OUT = ROOT / "ios/Rafeeq/Strings"
+BRAND_RES = ROOT / "android/app/src/quran/res"
+BRAND_OUT = ROOT / "ios/Brands/Quran/Strings"
 
 
 def text(node):
@@ -33,9 +38,6 @@ def escape(s):
 IOS_ONLY = {
     "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times",
            "reportMistakeSubtitle": "Something wrong in the Quran, a translation or the times? Email us",
-           "sleepEndOfSurah": "End of this surah",
-           "sleepEndOfJuz": "End of this juz",
-           "sleepTimerOff": "Turn off",
            "timeUntilPrayer": "Time until %@",
            "advancedOptions": "Advanced Options",
            "advancedOptionsSubtitle": "Calculation method, juristic method and high latitude rule",
@@ -83,20 +85,14 @@ IOS_ONLY = {
            "homeLayoutCards": "Cards",
            "homePrayerCard": "Prayer card",
            "homePrayerCardSubtitle": "Time until the next prayer, with today's five prayers",
-           "homeTodaySubtitle": "Suhoor, Iftar and Tahajjud",
            "homeForbiddenSubtitle": "Sunrise, noon and sunset",
            "homeShareSubtitle": "A card to share Rafeeq with others",
            "homeExploreMin": "Keep at least 3 in Explore",
            "versionEarlier": "Earlier versions",
            "openInStore": "Open in the App Store",
-           "sleepStopsIn": "Stops in %@",
-           "sleepStopsAtEnd": "Stops at the end",
            "ayahOf": "Ayah %@ of %@"},
     "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
            "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں",
-           "sleepEndOfSurah": "اس سورت کے آخر پر",
-           "sleepEndOfJuz": "اس پارے کے آخر پر",
-           "sleepTimerOff": "بند کریں",
            "timeUntilPrayer": "%@ تک باقی وقت",
            "advancedOptions": "ایڈوانس آپشنز",
            "advancedOptionsSubtitle": "حساب کا طریقہ، فقہی طریقہ اور اعلی عرض البلد کا قاعدہ",
@@ -144,31 +140,38 @@ IOS_ONLY = {
            "homeLayoutCards": "کارڈز",
            "homePrayerCard": "نماز کارڈ",
            "homePrayerCardSubtitle": "اگلی نماز تک وقت، آج کی پانچوں نمازوں کے ساتھ",
-           "homeTodaySubtitle": "سحری، افطار اور تہجد",
            "homeForbiddenSubtitle": "طلوع، زوال اور غروب",
            "homeShareSubtitle": "رفیق دوسروں سے شیئر کرنے کا کارڈ",
            "homeExploreMin": "دریافت میں کم از کم 3 رکھیں",
            "versionEarlier": "پچھلے ورژن",
            "openInStore": "ایپ اسٹور میں کھولیں",
-           "sleepStopsIn": "%@ میں رک جائے گی",
-           "sleepStopsAtEnd": "آخر پر رک جائے گی",
            "ayahOf": "آیت %@ از %@"},
 }
 
-for folder, lang in (("values", "en"), ("values-ur", "ur")):
-    strings = {}
-    for name in ("strings.xml", "native_strings.xml"):
-        root = ET.parse(RES / folder / name).getroot()
-        for node in root.iter("string"):
-            strings[node.get("name")] = swift_format(text(node))
-        # Plurals become one key per quantity: name_one, name_other.
-        for node in root.iter("plurals"):
-            for item in node.iter("item"):
-                strings[f"{node.get('name')}_{item.get('quantity')}"] = swift_format(text(item))
-    strings.update(IOS_ONLY[lang])
-    target = OUT / f"{lang}.lproj"
+def read(path, strings):
+    root = ET.parse(path).getroot()
+    for node in root.iter("string"):
+        strings[node.get("name")] = swift_format(text(node))
+    # Plurals become one key per quantity: name_one, name_other.
+    for node in root.iter("plurals"):
+        for item in node.iter("item"):
+            strings[f"{node.get('name')}_{item.get('quantity')}"] = swift_format(text(item))
+
+
+def write(folder, lang, strings):
+    target = folder / f"{lang}.lproj"
     target.mkdir(parents=True, exist_ok=True)
     lines = ["/* Made by ios/scripts/strings.py from the Android app's strings; do not edit by hand. */", ""]
     lines += [f'"{k}" = "{escape(v)}";' for k, v in sorted(strings.items())]
     (target / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+for folder, lang in (("values", "en"), ("values-ur", "ur")):
+    strings = {}
+    for name in ("strings.xml", "native_strings.xml"):
+        read(RES / folder / name, strings)
+    strings.update(IOS_ONLY[lang])
+    write(OUT, lang, strings)
+    read(BRAND_RES / folder / "brand_strings.xml", strings)
+    write(BRAND_OUT, lang, strings)
     print(lang, len(strings))

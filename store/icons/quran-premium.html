@@ -1,0 +1,151 @@
+<!doctype html>
+<!-- Premium icon directions for the Quran app: material and light, not flat shapes.
+     #1 … #5 renders one at 1024px; #board compares them at store and home-screen sizes.
+     Render with Chrome headless: --allow-file-access-from-files --virtual-time-budget=3000 -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Saleem;src:url(../../android/app/src/main/assets/fonts/PDMSSaleemQuran.ttf)}
+:root{
+  --navy:#0B1640; --navy-2:#0F2163; --royal:#1E3A8A; --royal-2:#2A50C8; --royal-3:#3058D6;
+  --cream:#FBF6EA; --cream-2:#EDE4CC; --ink:#1A2A66;
+  --gold-hi:#FFF1C1; --gold:#E2B857; --gold-mid:#D9A441; --gold-lo:#9C6B1E; --gold-deep:#7A4E12;
+  --metal:linear-gradient(135deg,#8A5A14 0%,#E9C46A 20%,#FFF1C1 34%,#D9A441 50%,#9C6B1E 68%,#F2D489 86%,#B07D28 100%);
+  --ui:-apple-system,"SF Pro Text",Helvetica,sans-serif; --ar:Saleem;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:clip;background:transparent;font-family:var(--ui)}
+.icon{position:relative;width:1024px;height:1024px;overflow:hidden}
+.abs{position:absolute}
+.ar{font-family:var(--ar);direction:rtl;white-space:nowrap}
+.goldtext{background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* 1 · Gilded mushaf */
+.i1{background:radial-gradient(900px 800px at 40% 18%,var(--royal-3),var(--royal) 45%,var(--navy) 100%)}
+.i1 .shadow{left:262px;top:214px;width:520px;height:660px;border-radius:30px;box-shadow:0 70px 90px rgba(2,6,26,.6),0 24px 34px rgba(2,6,26,.45)}
+.i1 .edges{left:300px;top:206px;width:494px;height:664px;border-radius:22px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.28) 0 2px,transparent 2px 7px),var(--metal)}
+.i1 .cover{left:246px;top:180px;width:510px;height:668px;border-radius:26px;
+  background:linear-gradient(158deg,#2C55D2 0%,#1B3790 42%,#0E1F5E 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -6px 18px rgba(0,0,0,.35),inset -10px 0 22px rgba(0,0,0,.28)}
+.i1 .spine{left:246px;top:180px;width:54px;height:668px;border-radius:26px 0 0 26px;background:linear-gradient(90deg,rgba(0,0,0,.38),rgba(0,0,0,.12) 70%,rgba(255,255,255,.14) 92%,rgba(0,0,0,.2))}
+.i1 .sheen{left:246px;top:180px;width:510px;height:668px;border-radius:26px;background:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.13) 44%,transparent 58%)}
+
+/* 2 · Liquid glass */
+.i2{background:radial-gradient(1200px 900px at 50% 0%,#14286E,var(--navy) 70%)}
+.blob{border-radius:50%}
+.i2 .b1{left:-120px;top:-160px;width:760px;height:760px;background:#2F5BD8;filter:blur(120px);opacity:.95}
+.i2 .b2{left:330px;top:520px;width:560px;height:560px;background:var(--gold);filter:blur(150px);opacity:.6}
+.i2 .b3{left:560px;top:-40px;width:420px;height:420px;background:#5B7CFF;filter:blur(110px);opacity:.7}
+.i2 .book{left:0;top:0;width:1024px;height:1024px;perspective:1500px}
+.i2 .page{top:290px;width:310px;height:440px;
+  background:linear-gradient(160deg,rgba(255,255,255,.42),rgba(255,255,255,.10) 70%);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);
+  border:2px solid rgba(255,255,255,.55);
+  box-shadow:0 40px 70px rgba(2,6,30,.45),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -2px 0 rgba(255,255,255,.18);
+  display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 34px}
+.i2 .left{left:206px;border-radius:40px 10px 10px 40px;transform-origin:right center;transform:rotateY(24deg)}
+.i2 .right{left:508px;border-radius:10px 40px 40px 10px;transform-origin:left center;transform:rotateY(-24deg)}
+.i2 .line{font-size:30px;color:rgba(255,255,255,.78);text-align:center;text-shadow:0 1px 0 rgba(0,0,0,.12)}
+.i2 .spine{left:505px;top:300px;width:14px;height:420px;border-radius:7px;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 50%,var(--gold-hi));box-shadow:0 0 30px 8px rgba(243,213,138,.75),0 0 90px 30px rgba(243,213,138,.35)}
+
+/* 3 · Nur */
+.i3{background:linear-gradient(180deg,#040A22 0%,#0A1748 50%,#18317F 100%)}
+.i3 .glow{left:112px;top:110px;width:800px;height:700px;background:radial-gradient(closest-side,rgba(255,222,150,.75),rgba(255,196,96,.28) 45%,transparent 100%);filter:blur(10px)}
+.i3 .ray{left:504px;top:120px;width:16px;height:560px;transform-origin:50% 100%;border-radius:8px;background:linear-gradient(0deg,rgba(255,226,160,.55),transparent);filter:blur(7px)}
+.i3 .stage{left:0;top:0;width:1024px;height:1024px;perspective:1100px}
+.i3 .plane{left:162px;top:470px;width:700px;height:400px;transform:rotateX(58deg);transform-style:preserve-3d}
+.i3 .pg{top:0;width:350px;height:400px;background:linear-gradient(180deg,#FFFDF6,#F1E8D2);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 30px;box-shadow:inset 0 0 40px rgba(201,154,58,.25)}
+.i3 .pl{left:0;border-radius:26px 4px 4px 26px}
+.i3 .pr{left:350px;border-radius:4px 26px 26px 4px}
+.i3 .pg .ar{font-size:30px;color:var(--ink);text-align:center;opacity:.8}
+.i3 .thick{left:170px;top:752px;width:684px;height:26px;border-radius:0 0 30px 30px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.3) 0 2px,transparent 2px 5px),var(--metal);box-shadow:0 30px 50px rgba(0,0,0,.55)}
+.i3 .star{width:4px;height:4px;border-radius:50%;background:#fff}
+
+/* 4 · Sixteen lines */
+.i4{background:radial-gradient(1000px 900px at 25% 10%,var(--royal-3),var(--royal) 50%,var(--navy) 100%)}
+.i4 .under{left:232px;top:150px;width:560px;height:730px;border-radius:18px;background:var(--cream-2);transform:rotate(7deg);box-shadow:0 30px 60px rgba(2,6,30,.45)}
+.i4 .page{left:232px;top:146px;width:560px;height:730px;border-radius:18px;background:linear-gradient(170deg,#FFFDF7,var(--cream) 60%,#F3EAD3);transform:rotate(-4deg);box-shadow:0 50px 80px rgba(2,6,30,.55),0 10px 20px rgba(2,6,30,.25);padding:34px}
+.i4 .frame{position:relative;width:100%;height:100%;border:7px solid var(--gold-mid);border-radius:8px;padding:14px;box-shadow:inset 0 0 0 3px var(--cream),inset 0 0 0 5px var(--gold-mid)}
+.i4 .head{height:74px;border-radius:37px;background:linear-gradient(180deg,#2448B8,#142B72);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+.i4 .head .ar{font-size:44px}
+.i4 .lines{margin-top:12px;display:flex;flex-direction:column}
+.i4 .lines .ar{font-size:24px;line-height:31.5px;color:var(--ink);text-align:center;overflow:hidden}
+</style></head><body>
+<div id="one"></div>
+<div id="board" style="display:none"></div>
+<script>
+const fatiha=['بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ','ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ','ٱلرَّحْمَٰنِ ٱلرَّحِيمِ مَٰلِكِ يَوْمِ ٱلدِّينِ','إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ','صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ','غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ'];
+const baqarah=['الٓمٓ ذَٰلِكَ ٱلْكِتَٰبُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ','ٱلَّذِينَ يُؤْمِنُونَ بِٱلْغَيْبِ وَيُقِيمُونَ ٱلصَّلَوٰةَ','وَمِمَّا رَزَقْنَٰهُمْ يُنفِقُونَ وَٱلَّذِينَ يُؤْمِنُونَ','بِمَآ أُنزِلَ إِلَيْكَ وَمَآ أُنزِلَ مِن قَبْلِكَ','وَبِٱلْءَاخِرَةِ هُمْ يُوقِنُونَ أُو۟لَٰٓئِكَ عَلَىٰ هُدًى','مِّن رَّبِّهِمْ وَأُو۟لَٰٓئِكَ هُمُ ٱلْمُفْلِحُونَ','إِنَّ ٱلَّذِينَ كَفَرُوا۟ سَوَآءٌ عَلَيْهِمْ ءَأَنذَرْتَهُمْ','أَمْ لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ خَتَمَ ٱللَّهُ'];
+const star=(cx,cy,r,n,inner)=>{let p=[];for(let i=0;i<n*2;i++){const rr=i%2?inner:r,t=-Math.PI/2+i*Math.PI/n;p.push(`${(cx+rr*Math.cos(t)).toFixed(1)},${(cy+rr*Math.sin(t)).toFixed(1)}`)}return p.join(' ')};
+const sq8=(cx,cy,r)=>{const s=a=>{let p=[];for(let i=0;i<4;i++){const t=a+i*Math.PI/2;p.push(`${cx+r*Math.cos(t)},${cy+r*Math.sin(t)}`)}return p.join(' ')};return [s(Math.PI/4),s(0)]};
+const metalDefs=`<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A14"/><stop offset=".2" stop-color="#E9C46A"/><stop offset=".34" stop-color="#FFF1C1"/><stop offset=".5" stop-color="#D9A441"/><stop offset=".68" stop-color="#9C6B1E"/><stop offset=".86" stop-color="#F2D489"/><stop offset="1" stop-color="#B07D28"/></linearGradient>
+ <filter id="raise" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#020617" flood-opacity=".55"/></filter>`;
+
+const icons=[
+// 1 · Gilded mushaf
+()=>{const corner=(x,y)=>{const [a,b]=sq8(x,y,24);return `<polygon points="${a}" fill="url(#m)"/><polygon points="${b}" fill="url(#m)"/>`};
+ const [a,b]=sq8(501,514,200);
+ return `<div class="icon i1"><div class="abs shadow"></div><div class="abs edges"></div><div class="abs cover"></div><div class="abs spine"></div>
+ <svg class="abs" style="left:0;top:0" width="1024" height="1024"><defs>${metalDefs}</defs>
+  <g filter="url(#raise)">
+   <rect x="318" y="226" width="398" height="576" rx="12" fill="none" stroke="url(#m)" stroke-width="10"/>
+   <rect x="340" y="248" width="354" height="532" rx="6" fill="none" stroke="url(#m)" stroke-width="3"/>
+   ${corner(340,248)}${corner(694,248)}${corner(340,780)}${corner(694,780)}
+   <polygon points="${a}" fill="url(#m)"/><polygon points="${b}" fill="url(#m)"/>
+   <circle cx="501" cy="514" r="156" fill="#14296F" stroke="url(#m)" stroke-width="6"/>
+   <circle cx="501" cy="514" r="140" fill="none" stroke="url(#m)" stroke-width="2"/>
+  </g></svg>
+ <div class="abs ar goldtext" style="left:301px;top:418px;width:400px;text-align:center;font-size:124px;line-height:160px;filter:drop-shadow(0 4px 4px rgba(2,6,23,.6))">القرآن</div>
+ <div class="abs sheen"></div></div>`},
+// 2 · Liquid glass
+()=>`<div class="icon i2"><div class="abs blob b1"></div><div class="abs blob b2"></div><div class="abs blob b3"></div>
+ <div class="abs book"><div class="abs page left">${fatiha.slice(1,5).map(t=>`<div class="ar line" style="font-size:31px">${t}</div>`).join('')}</div>
+ <div class="abs page right">${fatiha.slice(0,4).map(t=>`<div class="ar line" style="font-size:31px">${t}</div>`).join('')}</div></div>
+ <div class="abs spine"></div></div>`,
+// 3 · Nur
+()=>{let rays='';[-34,-20,-8,6,19,33].forEach((d,i)=>rays+=`<div class="abs ray" style="transform:rotate(${d}deg);opacity:${[.5,.8,1,.9,.75,.5][i]};height:${[380,450,500,480,430,370][i]}px;top:${600-[380,450,500,480,430,370][i]}px"></div>`);
+ let stars='';[[120,110,.7],[260,70,.4],[820,130,.6],[900,260,.35],[700,60,.5],[160,300,.3],[400,150,.35],[620,190,.3],[80,420,.25],[950,420,.25]].forEach(([x,y,o])=>stars+=`<div class="abs star" style="left:${x}px;top:${y}px;opacity:${o}"></div>`);
+ return `<div class="icon i3">${stars}<div class="abs glow"></div>${rays}
+ <div class="abs thick"></div>
+ <div class="abs stage"><div class="abs plane"><div class="abs pg pl">${fatiha.slice(1,6).map(t=>`<div class="ar">${t}</div>`).join('')}</div><div class="abs pg pr">${fatiha.slice(0,5).map(t=>`<div class="ar">${t}</div>`).join('')}</div></div></div></div>`},
+// 4 · Sixteen lines
+()=>{const lines=[...fatiha.slice(1),...baqarah,'وَعَلَىٰ سَمْعِهِمْ وَعَلَىٰٓ أَبْصَٰرِهِمْ غِشَٰوَةٌ'].slice(0,16);
+ return `<div class="icon i4"><div class="abs under"></div><div class="abs page"><div class="frame">
+ <div class="head"><span class="ar goldtext">سُورَةُ ٱلْفَاتِحَة</span></div>
+ <div class="lines">${lines.map(t=>`<div class="ar">${t}</div>`).join('')}</div></div></div></div>`},
+// 5 · Rosette
+()=>{let petals='';for(let i=0;i<16;i++){const t=i*Math.PI/8;petals+=`<circle cx="${512+398*Math.cos(t)}" cy="${512+398*Math.sin(t)}" r="9" fill="url(#m)"/>`}
+ let spokes='';for(let i=0;i<16;i++){spokes+=`<line x1="512" y1="132" x2="512" y2="186" stroke="url(#m)" stroke-width="6" transform="rotate(${i*22.5+11.25} 512 512)"/>`}
+ return `<div class="icon" style="background:radial-gradient(760px 760px at 50% 44%,#2448B8,#16307E 45%,#0A1540 100%)">
+ <svg class="abs" style="left:0;top:0" width="1024" height="1024"><defs>${metalDefs}</defs>
+  <g filter="url(#raise)">
+   <circle cx="512" cy="512" r="370" fill="none" stroke="url(#m)" stroke-width="4"/>
+   ${petals}${spokes}
+   <polygon points="${star(512,512,350,16,276)}" fill="none" stroke="url(#m)" stroke-width="12" stroke-linejoin="round"/>
+   <polygon points="${star(512,512,300,8,214)}" fill="none" stroke="url(#m)" stroke-width="8" stroke-linejoin="round" transform="rotate(22.5 512 512)"/>
+   <circle cx="512" cy="512" r="236" fill="#0F2163" stroke="url(#m)" stroke-width="10"/>
+   <circle cx="512" cy="512" r="214" fill="none" stroke="url(#m)" stroke-width="2.5"/>
+  </g></svg>
+ <div class="abs ar goldtext" style="left:262px;top:408px;width:500px;text-align:center;font-size:150px;line-height:190px;filter:drop-shadow(0 5px 5px rgba(2,6,23,.6))">القرآن</div></div>`},
+];
+const names=[['1 · Gilded mushaf','A bound Quran in royal blue, metallic gold foil and gilded page edges, with real depth.'],
+ ['2 · Liquid glass','The open Quran as two frosted glass pages, gold light at the spine: the 2026 look.'],
+ ['3 · Nur','An open mushaf in perspective, light rising from its pages into the night.'],
+ ['4 · Sixteen lines','A real mushaf page, the app\'s own feature, floating on a second page.'],
+ ['5 · Rosette','Gold filigree on blue enamel, القرآن at the heart: jewellery, not a drawing.']];
+const h=location.hash.slice(1);
+document.fonts.load('40px Saleem','القرآن').then(()=>{
+ if(h==='board'){
+  const b=document.getElementById('board');b.style.display='block';
+  b.style.cssText='display:block;width:1500px;padding:56px;background:#EEF0F5';
+  b.innerHTML=`<div style="font-size:30px;font-weight:700;color:#141B2D">Quran: Qibla &amp; Prayer Times · premium directions</div>
+  <div style="font-size:17px;color:#5A6378;margin:6px 0 34px">Material and light instead of flat shapes. Each at store size, then on a phone: rounded, round mask, dark wallpaper.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 40px">${icons.map((f,i)=>`<div style="display:flex;flex-direction:column;align-items:center">
+   <div style="width:300px;height:300px;border-radius:66px;overflow:hidden;box-shadow:0 12px 34px rgba(20,27,45,.22)"><div style="transform:scale(${300/1024});transform-origin:0 0">${f()}</div></div>
+   <div style="display:flex;gap:16px;margin-top:18px;align-items:center">
+    <div style="width:60px;height:60px;border-radius:14px;overflow:hidden"><div style="transform:scale(${60/1024});transform-origin:0 0">${f()}</div></div>
+    <div style="width:60px;height:60px;border-radius:50%;overflow:hidden"><div style="transform:scale(${60/1024});transform-origin:0 0">${f()}</div></div>
+    <div style="background:#111;padding:8px;border-radius:12px"><div style="width:60px;height:60px;border-radius:14px;overflow:hidden"><div style="transform:scale(${60/1024});transform-origin:0 0">${f()}</div></div></div></div>
+   <div style="margin-top:14px;font-size:20px;font-weight:700;color:#141B2D">${names[i][0]}</div>
+   <div style="font-size:15px;color:#5A6378;margin-top:4px;text-align:center;max-width:330px">${names[i][1]}</div></div>`).join('')}</div>`;
+ } else document.getElementById('one').innerHTML=icons[(parseInt(h)||1)-1]();
+});
+</script></body></html>

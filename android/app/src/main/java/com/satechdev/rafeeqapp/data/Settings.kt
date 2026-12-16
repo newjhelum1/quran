@@ -349,6 +349,10 @@ object Settings {
         prefs.edit().putBoolean(k(key), true).apply()
     }
 
+    fun setBool(key: String, value: Boolean) {
+        prefs.edit().putBoolean(k(key), value).apply()
+    }
+
     // --- storage ---
 
     private fun k(key: String) = "flutter.$key"

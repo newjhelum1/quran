@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.widget.RemoteViews
 import com.satechdev.rafeeqapp.MainActivity
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.data.AppLanguage
 import com.satechdev.rafeeqapp.data.Settings
@@ -52,15 +53,17 @@ object LivePrayer {
     private const val KEY_MUTED_DATE = "muted_date"
     private const val KEY_DISMISSED_UNTIL = "dismissed_until"
 
-    // Rafeeq teal: the app's light accent, and a lighter cut for dark shades.
-    private const val ACCENT_LIGHT = 0xFF157E7B.toInt()
-    private const val ACCENT_DARK = 0xFF5CC2BC.toInt()
+    // The app's light accent (Rafeeq teal, or the Quran app's blue), and a lighter cut for dark shades.
+    private val ACCENT_LIGHT = (if (BuildConfig.QURAN) 0xFF2F5BD8 else 0xFF157E7B).toInt()
+    private val ACCENT_DARK = (if (BuildConfig.QURAN) 0xFF7FA6FF else 0xFF5CC2BC).toInt()
 
-    private val colIds = intArrayOf(R.id.lp_col0, R.id.lp_col1, R.id.lp_col2, R.id.lp_col3, R.id.lp_col4)
-    private val nameIds = intArrayOf(R.id.lp_name0, R.id.lp_name1, R.id.lp_name2, R.id.lp_name3, R.id.lp_name4)
-    private val timeIds = intArrayOf(R.id.lp_time0, R.id.lp_time1, R.id.lp_time2, R.id.lp_time3, R.id.lp_time4)
+    private val colIds = intArrayOf(R.id.lp_col0, R.id.lp_col1, R.id.lp_col2, R.id.lp_col3, R.id.lp_col4, R.id.lp_col5)
+    private val nameIds = intArrayOf(R.id.lp_name0, R.id.lp_name1, R.id.lp_name2, R.id.lp_name3, R.id.lp_name4, R.id.lp_name5)
+    private val timeIds = intArrayOf(R.id.lp_time0, R.id.lp_time1, R.id.lp_time2, R.id.lp_time3, R.id.lp_time4, R.id.lp_time5)
 
-    private val dailyKeys = listOf(NotifKey.Fajr, NotifKey.Dhuhr, NotifKey.Asr, NotifKey.Maghrib, NotifKey.Isha)
+    /** The six columns, as on Home's prayer card: Fajr, sunrise and the four other prayers. */
+    private val dailyKeys = listOf(NotifKey.Fajr, NotifKey.Sunrise, NotifKey.Dhuhr, NotifKey.Asr, NotifKey.Maghrib, NotifKey.Isha)
+    private fun sixTimes(t: PrayerTimes) = listOf(t.fajr, t.sunrise, t.dhuhr, t.asr, t.maghrib, t.isha)
 
     // Short month names, so the date fits beside the place.
     private val englishMonths = listOf(
@@ -68,7 +71,7 @@ object LivePrayer {
         "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhul Qa'dah", "Dhul Hijjah",
     )
 
-    /** One of the five prayers on one day; [index] is 0 Fajr .. 4 Isha. */
+    /** One of the six times on one day; [index] is 0 Fajr, 1 sunrise .. 5 Isha. */
     private class Slot(val date: LocalDate, val index: Int, val at: Long, val name: String, val time: String, val short: String)
 
     // ---------- Mute ----------
@@ -102,18 +105,19 @@ object LivePrayer {
         val now = System.currentTimeMillis()
         val today = LocalDate.now()
 
-        val days = (-1L..1L).map { today.plusDays(it) }
-        val slots = days.flatMap { date ->
-            val times = prayerTimes(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
-            listOf(times.fajr, times.dhuhr, times.asr, times.maghrib, times.isha).mapIndexed { i, at ->
+        fun slots(date: LocalDate) =
+            sixTimes(prayerTimes(location, date, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)).mapIndexed { i, at ->
                 val local = at.local()
                 Slot(date, i, at, Reminders.title(dailyKeys[i], language, local), timeText(local, language), shortTime(local))
             }
-        }
-        val nextIdx = slots.indexOfFirst { it.at > now }
-        if (nextIdx <= 0) return
-        val next = slots[nextIdx]
-        val prev = slots[nextIdx - 1]
+        // Each time keeps its place all day: the row is the day whose Fajr has come, so after Isha
+        // it stays that day's, Isha lit until the next Fajr, when the row turns to the new day.
+        var columns = slots(today)
+        if (now < columns[0].at) columns = slots(today.minusDays(1))
+        val rowDate = columns[0].date
+        val current = columns.indexOfLast { it.at <= now }.coerceAtLeast(0)
+        val prev = columns[current]
+        val next = if (current < columns.lastIndex) columns[current + 1] else slots(rowDate.plusDays(1))[0]
 
         scheduleAlarms(app, next.at, now)
         if (now < prefs(app).getLong(KEY_DISMISSED_UNTIL, 0L)) return
@@ -122,20 +126,10 @@ object LivePrayer {
         val night = (app.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val accent = if (night) ACCENT_DARK else ACCENT_LIGHT
 
-        // Between Isha and Fajr the row starts with the Isha just passed, then
-        // the coming Fajr..Maghrib; once Fajr passes it is that day's Fajr..Isha.
-        val rowDate = next.date
-        val nightRow = next.index == 0 && prev.index == 4
-        val columns = if (nightRow) {
-            listOf(prev) + slots.filter { it.date == rowDate }.take(4)
-        } else {
-            slots.filter { it.date == rowDate }
-        }
-        val kinds = columns.map { it.index }.toIntArray()
-        val nextCol = columns.indexOf(next)
-
-        val rowIsToday = rowDate == today
-        val muted = mutedDate(app) == rowDate
+        // Muting is for the day of the coming prayers.
+        val muteDate = next.date
+        val rowIsToday = muteDate == today
+        val muted = mutedDate(app) == muteDate
         val title = "${next.name} · ${next.time}"
         val percent = localDigits("${(progress * 100).roundToInt()}%", language)
         val subtitle = if (muted) {
@@ -159,17 +153,12 @@ object LivePrayer {
         val dm = app.resources.displayMetrics
         val graphW = (minOf(dm.widthPixels, dm.heightPixels) - 96 * dm.density).toInt().coerceAtLeast(200)
         val graphH = (48 * dm.density).toInt()
-        val rowTimes = prayerTimes(location, rowDate, Settings.calcMethod, Settings.asrMethod, Settings.highLatitude)
-        val sunriseFraction = (rowTimes.sunrise - rowTimes.fajr).toFloat() / (rowTimes.dhuhr - rowTimes.fajr)
-        val graph = LivePrayerGraph.draw(
-            graphW, graphH, dm.density, kinds, nextCol, progress, sunriseFraction,
-            accent, app.getColor(R.color.live_prayer_neutral),
-        )
+        val graph = LivePrayerGraph.draw(graphW, graphH, dm.density, current, progress, accent, app.getColor(R.color.live_prayer_neutral))
         val pastText = app.getColor(R.color.live_prayer_past_text)
 
         val big = RemoteViews(app.packageName, R.layout.live_prayer_big).apply {
             setTextViewText(R.id.lp_location, listOfNotNull(location.city, location.country).filter(String::isNotBlank).joinToString(", "))
-            setTextViewText(R.id.lp_hijri, hijriText(rowDate, language))
+            setTextViewText(R.id.lp_hijri, hijriText(today, language))
             setTextColor(R.id.lp_hijri, app.getColor(R.color.live_prayer_gold))
             setTextViewText(R.id.lp_title, title)
             setTextViewText(R.id.lp_subtitle, subtitle)
@@ -182,12 +171,12 @@ object LivePrayer {
                 setTextViewText(nameIds[i], slot.name)
                 setTextViewText(timeIds[i], slot.short)
                 when {
-                    i == nextCol -> {
+                    i == current -> {
                         setInt(colIds[i], "setBackgroundResource", R.drawable.live_prayer_col_highlight)
                         setTextColor(nameIds[i], accent)
                         setTextColor(timeIds[i], accent)
                     }
-                    i < nextCol -> {
+                    i < current -> {
                         setTextColor(nameIds[i], pastText)
                         setTextColor(timeIds[i], pastText)
                     }
@@ -213,7 +202,7 @@ object LivePrayer {
             Notification.Action.Builder(
                 Icon.createWithResource(app, R.drawable.ic_stat_rafeeq),
                 res.getString(if (rowIsToday) R.string.liveMuteToday else R.string.liveMuteTomorrow),
-                receiverIntent(app, LivePrayerReceiver.ACTION_MUTE, RC_MUTE, rowDate),
+                receiverIntent(app, LivePrayerReceiver.ACTION_MUTE, RC_MUTE, muteDate),
             )
         }
         builder

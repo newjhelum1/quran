@@ -1,0 +1,13 @@
+Use your image generation tool. Make a premium, 3D-feeling app icon and its separate parts, for an app called "Quran: Qibla & Prayer Times". reference-layout.png in this folder shows the LAYOUT to follow (a gold onion-dome mihrab arch, inside it a Qibla compass dial with a needle pointing up above the Kaaba, and below an open Quran resting on a crossed rehal stand). Keep that layout but make it look like a hand-crafted 3D render by a top icon designer (Apple Design Award style): soft studio lighting from the top-left, real depth, gentle bevels on the gold, brushed warm metallic gold (not yellow, not plastic), ivory paper pages with subtle curvature and page thickness, a matte black Kaaba with a gold band, soft contact shadows. Palette: deep royal blue / navy background, warm gold, ivory. NO green, NO teal, NO text or letters anywhere, NO sparkles, NO lens flare.
+
+Save these PNG files in the current directory (copy each generated image here), all 1024x1024, all with the SAME camera angle, lighting and style as each other:
+1. icon.png: the full icon. Background fills the square edge to edge with a deep royal-blue gradient (lighter at top, navy at the bottom), no rounded corners, no border. The art sits in the central ~70%.
+2. part-mihrab.png: ONLY the gold mihrab arch frame (outline), nothing inside it.
+3. part-compass.png: ONLY the compass dial (a thin arc with tick marks), without needle and without Kaaba.
+4. part-kaaba.png: ONLY the Kaaba cube, seen slightly from above.
+5. part-needle.png: ONLY the compass needle (an arrowhead pointing straight up).
+6. part-rehal.png: ONLY the crossed rehal stand, no book.
+7. part-book.png: ONLY the open Quran (gold cover with ivory pages), no stand.
+8. part-page.png: ONLY one single loose ivory page (the right-hand page), as if lifting while being turned.
+For files 2 to 8: put the single object centred on a perfectly flat solid magenta background (#FF00FF) with no shadow on the background, so it can be cut out; the object itself must contain no magenta or pink.
+Run `ls -la` at the end to confirm all eight files exist.

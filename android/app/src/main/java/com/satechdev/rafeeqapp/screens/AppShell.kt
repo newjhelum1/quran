@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.HomeLayout
 import com.satechdev.rafeeqapp.data.AppUpdateCheck
 import android.app.Activity
 import androidx.activity.compose.BackHandler
@@ -48,10 +49,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.satechdev.rafeeqapp.LocalNavigator
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.tr
 import com.satechdev.rafeeqapp.ui.AppIcon
 import com.satechdev.rafeeqapp.ui.CalligraphyMark
+import com.satechdev.rafeeqapp.ui.QuranMarkIcon
 import com.satechdev.rafeeqapp.ui.AppMotion
 import com.satechdev.rafeeqapp.ui.Glyph
 import com.satechdev.rafeeqapp.ui.Txt
@@ -95,18 +98,20 @@ fun AppShell() {
             MiniPlayerSlot(PlayerPlace.Elsewhere)
             BottomBar(
                 selected = nav.tab,
-                labels = listOf(tr(R.string.appTitle), tr(R.string.quran), tr(R.string.qibla), tr(R.string.settings)),
+                // The Quran app's name is the Quran tab's too, so its Home is "Home".
+                labels = listOf(tr(if (BuildConfig.QURAN) R.string.tabHome else R.string.appTitle), tr(R.string.quran), tr(R.string.qibla), tr(R.string.settings)),
                 onSelect = { nav.tab = it },
             )
         }
     }
 }
 
-private class Tab(val icon: Glyph?, val selectedIcon: Glyph?)
+/** A tab's icon; with [quranMark] the round "القرآن الكريم", with no icon Rafeeq's wordmark. */
+private class Tab(val icon: Glyph?, val selectedIcon: Glyph?, val quranMark: Boolean = false)
 
 private val tabs = listOf(
-    Tab(null, null), // The Rafeeq calligraphy.
-    Tab(Glyph.Quran, Glyph.QuranSolid),
+    if (BuildConfig.QURAN) Tab(Glyph.Mosque, Glyph.Mosque) else Tab(null, null), // Rafeeq's is its calligraphy.
+    Tab(null, null, quranMark = true), // In both apps.
     Tab(Glyph.Qibla, Glyph.QiblaSolid),
     Tab(Glyph.Settings, Glyph.SettingsSolid),
 )
@@ -131,6 +136,10 @@ private fun BottomBar(selected: Int, labels: List<String>, onSelect: (Int) -> Un
             }
             .navigationBarsPadding(),
     ) {
+        // Icons only (Settings › Bottom bar): a little bigger, centred, with no names under them.
+        val iconsOnly = HomeLayout.tabIconsOnly
+        val iconTop = if (iconsOnly) 18.dp else 12.dp
+        val grow = if (iconsOnly) 4.dp else 0.dp
         BoxWithConstraints(Modifier.fillMaxWidth().height(68.dp)) {
             val slot = maxWidth / tabs.size
             val indicatorWidth = 64.dp
@@ -142,7 +151,7 @@ private fun BottomBar(selected: Int, labels: List<String>, onSelect: (Int) -> Un
             // The pill, under the icons. Offsets follow the layout direction, so it tracks the tab in Urdu too.
             Box(
                 Modifier
-                    .offset(x = x, y = 12.dp)
+                    .offset(x = x, y = iconTop)
                     .size(indicatorWidth, 32.dp)
                     .background(p.navIndicator, RoundedCornerShape(22.dp)),
             )
@@ -162,16 +171,19 @@ private fun BottomBar(selected: Int, labels: List<String>, onSelect: (Int) -> Un
                             .clickable(remember { MutableInteractionSource() }, null) { onSelect(index) },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(iconTop))
                         Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
-                            if (tab.icon == null) {
-                                CalligraphyMark(color, Modifier.size(width = 27.dp * 1.4f, height = 27.dp))
+                            if (tab.quranMark) {
+                                // Round, so a little over the others' size to weigh the same.
+                                QuranMarkIcon(color, Modifier.size(30.dp + grow))
+                            } else if (tab.icon == null) {
+                                CalligraphyMark(color, Modifier.size(width = (27.dp + grow) * 1.4f, height = 27.dp + grow))
                             } else {
-                                AppIcon(if (isSelected) tab.selectedIcon!! else tab.icon, color, 27.dp, shadow = shadow)
+                                AppIcon(if (isSelected) tab.selectedIcon!! else tab.icon, color, 27.dp + grow, shadow = shadow)
                             }
                         }
-                        Spacer(Modifier.height(4.dp))
-                        Txt(
+                        if (!iconsOnly) Spacer(Modifier.height(4.dp))
+                        if (!iconsOnly) Txt(
                             labels[index],
                             style(
                                 12.sp,

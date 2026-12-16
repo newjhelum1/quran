@@ -56,7 +56,7 @@ import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.style
 import kotlinx.coroutines.delay
 
-private const val TIP_SEEN = "homeCountdownTipSeen.v1"
+internal const val TIP_SEEN = "homeCountdownTipSeen.v1"
 
 /**
  * Once, while Home shows the big Ramadan or Eid countdown: a sheet showing it can shrink to the

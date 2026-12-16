@@ -1,5 +1,23 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.LocalStrings
+import com.satechdev.rafeeqapp.ui.Sheets
+import com.satechdev.rafeeqapp.ui.localDigits
+
+import kotlinx.coroutines.delay
+import com.satechdev.rafeeqapp.data.audio.SleepTimer
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
+import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -88,6 +106,14 @@ fun AyahFocusScreen() {
                     Txt(title, style(17.sp, p.title, FontWeight.Bold), maxLines = 1)
                     Txt(subtitle, style(12.sp, p.subtitle), maxLines = 1)
                 }
+                val asleep = QuranAudio.sleep != null
+                Box(
+                    Modifier.size(48.dp).pressable(if (state.ayahs.isEmpty()) null else ({ showSleepSheet(state.scope) }), scale = .9f)
+                        .semantics { contentDescription = context.getString(R.string.sleepTimer) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppIcon(Glyph.Bedtime, if (asleep) p.accent else p.title, 24.dp)
+                }
                 Box(Modifier.size(48.dp).pressable(if (state.ayahs.isEmpty()) null else ({ nav.push(Route.QuranAyahPicker(audio = true)) }), scale = .9f), contentAlignment = Alignment.Center) {
                     AppIcon(Glyph.NumberedList, p.title, 24.dp)
                 }
@@ -149,7 +175,65 @@ fun AyahFocusScreen() {
                 }
             }
         }
+        SleepLabel()
         Box(Modifier.background(p.card).navigationBarsPadding()) { MiniPlayerSlot(PlayerPlace.AyahFocus) }
+    }
+}
+
+/** The sleep timer's choices: a while, or the end of the surah or juz; and off, while one is set. */
+fun showSleepSheet(scope: PlaybackScope) = Sheets.show {
+    SheetHeading(Glyph.Bedtime, tr(R.string.sleepTimer))
+    val current = QuranAudio.sleep
+    val choices = listOf(15, 30).map { tr(R.string.sleepTimerMinutes, localNumber(it)) to SleepTimer.Minutes(it) } +
+        listOf(1, 2).map { LocalStrings.current.getQuantityString(R.plurals.sleepTimerHours, it, localNumber(it)) to SleepTimer.Minutes(it * 60) } +
+        (tr(if (scope == PlaybackScope.Juz) R.string.sleepEndOfJuz else R.string.sleepEndOfSurah) to SleepTimer.EndOfSection)
+    choices.forEach { (label, timer) ->
+        PickerTile(label, selected = current == timer) {
+            QuranAudio.setSleepTimer(timer)
+            Sheets.close()
+        }
+        Spacer(Modifier.height(8.dp))
+    }
+    if (current != null) {
+        PickerTile(tr(R.string.sleepTimerOff), selected = false) {
+            QuranAudio.setSleepTimer(null)
+            Sheets.close()
+        }
+    }
+}
+
+/** "Stops in 14:59" or "Stops at the end" above the player while the sleep timer is on; a tap changes it. */
+@Composable
+private fun SleepLabel() {
+    val p = palette
+    val sleep = QuranAudio.sleep
+    val ends = QuranAudio.sleepEnds
+    AnimatedVisibility(sleep != null, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
+        LaunchedEffect(ends) {
+            while (ends != null) {
+                now = SystemClock.elapsedRealtime()
+                delay(1000)
+            }
+        }
+        val text = when {
+            sleep == SleepTimer.EndOfSection -> tr(R.string.sleepStopsAtEnd)
+            ends != null -> {
+                val left = ((ends - now).coerceAtLeast(0) + 999) / 1000
+                val clock = if (left >= 3600) "%d:%02d:%02d".format(left / 3600, left / 60 % 60, left % 60) else "%d:%02d".format(left / 60, left % 60)
+                tr(R.string.sleepStopsIn, localDigits(clock))
+            }
+            else -> ""
+        }
+        Row(
+            Modifier.fillMaxWidth().background(p.card).pressable({ showSleepSheet(QuranAudio.state.scope) }, scale = 1f).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            AppIcon(Glyph.Bedtime, p.accent, 16.dp)
+            Spacer(Modifier.width(6.dp))
+            Txt(text, style(13.sp, p.accent, FontWeight.SemiBold), maxLines = 1)
+        }
     }
 }
 

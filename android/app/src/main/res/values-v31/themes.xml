@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+ always shows a system splash. Keep it plain green, with no
-         icon, so the app's own splash (screens/Splash.kt) follows without a seam. -->
+    <!-- Android 12+ always shows a system splash. Keep it plain, the app's background
+         with no icon, so Home follows without a seam. -->
     <style name="Theme.Rafeeq" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/splash</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

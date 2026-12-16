@@ -1,5 +1,7 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
@@ -72,10 +74,14 @@ fun AppBar(
     title: String,
     onBack: (() -> Unit)? = null,
     divider: Boolean = true,
-    /** The slim Ramadan/Eid countdown under the bar, while one is near; Home has its banner instead. */
-    countdown: Boolean = true,
+    /** The slim Ramadan/Eid countdown under the bar, while one is near: Home's only (when its banner is slim). */
+    countdown: Boolean = false,
+    /** A tap on that countdown opens its sheet (big or slim): on Home only. */
+    countdownTap: Boolean = false,
     background: Color? = null,
     content: Color? = null,
+    /** Where the title starts when there is no back arrow; Home's leaves room for its lantern. */
+    lead: Dp = 12.dp,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val p = palette
@@ -91,13 +97,13 @@ fun AppBar(
                     AppIcon(Glyph.ArrowBack, ink, 24.dp, Modifier.graphicsLayer { scaleX = mirror })
                 }
             } else {
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(lead))
             }
             Txt(title, style(18.sp, ink, FontWeight.SemiBold), Modifier.weight(1f), maxLines = 1)
             actions()
         }
         if (divider) Box(Modifier.fillMaxWidth().height(1.dp).background(p.divider))
-        if (countdown) CountdownStrip()
+        if (countdown) CountdownStrip(countdownTap)
     }
 }
 
@@ -112,10 +118,17 @@ fun PushedScreen(title: String, content: LazyListScope.() -> Unit) {
 }
 
 @Composable
-fun CenteredList(bottom: Dp, spacing: Dp = 0.dp, modifier: Modifier = Modifier, content: LazyListScope.() -> Unit) {
+fun CenteredList(
+    bottom: Dp,
+    spacing: Dp = 0.dp,
+    modifier: Modifier = Modifier,
+    state: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit,
+) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             Modifier.widthIn(max = 760.dp).fillMaxSize(),
+            state = state,
             contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(spacing),
             content = content,
@@ -139,7 +152,13 @@ fun SettingsCard(
     foreground: Color? = null,
     /** A brand's own mark (a vector drawable), drawn in place of [icon] in the same tint. */
     @DrawableRes mark: Int? = null,
+    /** Draws [mark] in its own colours instead (as bVoir's V). */
+    markColors: Boolean = false,
+    /** Draws [mark] in this colour instead of the icon's (Sazen's S in black, or white in the dark). */
+    markTint: Color? = null,
     supporting: (@Composable () -> Unit)? = null,
+    /** Its switch shows its state but can't be changed: dimmed, and taps do nothing. */
+    locked: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
     val p = palette
@@ -155,7 +174,7 @@ fun SettingsCard(
         ) {
             Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
                 if (mark != null) {
-                    androidx.compose.foundation.Image(painterResource(mark), null, Modifier.size(21.dp), colorFilter = ColorFilter.tint(foreground ?: p.accent))
+                    androidx.compose.foundation.Image(painterResource(mark), null, Modifier.size(21.dp), colorFilter = if (markColors) null else ColorFilter.tint(markTint ?: foreground ?: p.accent))
                 } else {
                     AppIcon(icon, foreground ?: p.accent, 22.dp)
                 }
@@ -174,7 +193,11 @@ fun SettingsCard(
             }
             if (switch != null) {
                 Spacer(Modifier.width(12.dp))
-                AppSwitch(switch) { onClick?.invoke() }
+                if (locked) {
+                    Box(Modifier.graphicsLayer { alpha = .45f }) { AppSwitch(switch) {} }
+                } else {
+                    AppSwitch(switch) { onClick?.invoke() }
+                }
             }
         }
     }

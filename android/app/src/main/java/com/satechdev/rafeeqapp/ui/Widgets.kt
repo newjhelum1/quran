@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.ui
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeIn
@@ -83,7 +84,14 @@ fun Txt(
     style: TextStyle,
     modifier: Modifier = Modifier,
     maxLines: Int = Int.MAX_VALUE,
-) = BasicText(text, modifier, style, overflow = TextOverflow.Ellipsis, maxLines = maxLines)
+    /** Shrinks down to three quarters of the size before it would cut the text short. */
+    autoSize: Boolean = false,
+) = BasicText(
+    text, modifier, style, overflow = TextOverflow.Ellipsis, maxLines = maxLines,
+    autoSize = if (autoSize && style.fontSize.isSp) {
+        androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = style.fontSize * .75f, maxFontSize = style.fontSize, stepSize = .5.sp)
+    } else null,
+)
 
 // ---------- Motion helpers ----------
 

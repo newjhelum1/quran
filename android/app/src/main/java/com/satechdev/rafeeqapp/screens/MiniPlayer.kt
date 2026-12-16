@@ -180,8 +180,15 @@ private fun MiniPlayer(where: PlayerPlace) {
                 else "$idle • ${localNumber(state.currentAyah?.numberInSurah ?: 1)}"
                 Txt(title, style(15.sp, p.title, FontWeight.Bold), maxLines = 1)
                 // The ayah number rolls over as the recitation moves on.
-                AnimatedContent(subtitle, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "ayah") {
-                    Txt(it, style(13.sp, p.subtitle), maxLines = 1)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // The moon while the sleep timer is on.
+                    if (QuranAudio.sleep != null && !state.isComplete) {
+                        AppIcon(Glyph.Bedtime, p.accent, 13.dp)
+                        Spacer(Modifier.width(4.dp))
+                    }
+                    AnimatedContent(subtitle, transitionSpec = { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) }, label = "ayah") {
+                        Txt(it, style(13.sp, p.subtitle), maxLines = 1)
+                    }
                 }
             }
             if (state.isComplete) {

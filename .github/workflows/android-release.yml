@@ -15,7 +15,7 @@ name: Android release build
 #   RELEASE_STORE_PASSWORD    its store password
 #   RELEASE_KEY_ALIAS         the key alias
 #   RELEASE_KEY_PASSWORD      the key password
-#   GOOGLE_SERVICES_JSON      android/app/src/release/google-services.json
+#   GOOGLE_SERVICES_JSON      android/app/src/rafeeqRelease/google-services.json
 #   PLAY_SERVICE_ACCOUNT_JSON a Google Play service account key (release manager)
 #   INDOPAK_FONT_XZ_1 … _4    AlQuranNeo5x3-Arabic.ttf, xz-compressed, base64,
 #                             in four parts (a secret holds at most 48 KB). The
@@ -48,6 +48,8 @@ env:
 jobs:
   build:
     name: Build signed AAB and APK
+    # Rafeeq's own release: the Quran app's fork (newjhelum1/quran) has its own workflow and secrets.
+    if: github.repository == 'teamsazen/Rafeeq'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -119,8 +121,8 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > "$dir/rafeeq.txt"
 
-          mkdir -p android/app/src/release
-          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/src/release/google-services.json
+          mkdir -p android/app/src/rafeeqRelease
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/src/rafeeqRelease/google-services.json
 
           printf '%s%s%s%s' "$FONT_1" "$FONT_2" "$FONT_3" "$FONT_4" | base64 --decode | xz --decompress > android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf
           echo "$FONT_SHA256  android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf" | sha256sum --check --quiet
@@ -128,7 +130,7 @@ jobs:
       - name: Build
         if: steps.version.outputs.build == 'true'
         working-directory: android
-        run: ./gradlew --no-daemon bundleRelease assembleRelease
+        run: ./gradlew --no-daemon bundleRafeeqRelease assembleRafeeqRelease
 
       - name: Check the release signature
         if: steps.version.outputs.build == 'true'
@@ -139,7 +141,7 @@ jobs:
           get() { grep -m1 "^$1=" "$props" | cut -d= -f2-; }
           expected=$(keytool -exportcert -keystore "$(get storeFile)" -storepass "$(get storePassword)" -alias "$(get keyAlias)" | sha256sum | cut -d' ' -f1)
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          actual=$("$apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
+          actual=$("$apksigner" verify --print-certs android/app/build/outputs/apk/rafeeq/release/app-rafeeq-release.apk | grep -m1 'SHA-256 digest' | awk '{print $NF}')
           if [[ "$expected" != "$actual" ]]; then
             echo "::error::The APK is not signed with the upload key"; exit 1
           fi
@@ -151,9 +153,9 @@ jobs:
         run: |
           out="rafeeq-${{ steps.version.outputs.name }}-${{ steps.version.outputs.code }}"
           mkdir -p "dist/$out"
-          cp android/app/build/outputs/bundle/release/app-release.aab "dist/$out/$out.aab"
-          cp android/app/build/outputs/apk/release/app-release.apk "dist/$out/$out.apk"
-          cp android/app/build/outputs/mapping/release/mapping.txt "dist/$out/mapping.txt"
+          cp android/app/build/outputs/bundle/rafeeqRelease/app-rafeeq-release.aab "dist/$out/$out.aab"
+          cp android/app/build/outputs/apk/rafeeq/release/app-rafeeq-release.apk "dist/$out/$out.apk"
+          cp android/app/build/outputs/mapping/rafeeqRelease/mapping.txt "dist/$out/mapping.txt"
           echo "OUT=$out" >> "$GITHUB_ENV"
           ls -la "dist/$out" >> "$GITHUB_STEP_SUMMARY"
 
@@ -211,4 +213,4 @@ jobs:
 
       - name: Remove the signing key and font from the runner
         if: always()
-        run: rm -rf "$HOME/Muzamil" android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf android/app/src/release/google-services.json
+        run: rm -rf "$HOME/Muzamil" android/app/src/main/assets/fonts/AlQuranNeo5x3-Arabic.ttf android/app/src/rafeeqRelease/google-services.json

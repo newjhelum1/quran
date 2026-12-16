@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- The leather-cover app icon, 1024px: Codex's cover (cover-art/cover-green.png for Rafeeq,
+     cover-blue.png for the Quran app, prompt in cover-art/codex-prompt.txt) with our own calligraphy
+     embossed in gold in its medallion: "رفیق" from android/app/src/main/res/raw/calligraphy_path.txt,
+     "القرآن" from android/app/src/quran/res/raw/calligraphy_path.txt. The art has no letters of its
+     own, so the words are always exact and match the splash.
+     Hash: #rafeeq or #quran, then optional ,x,y,r for the medallion disc's centre and radius.
+     Render: Chrome headless --window-size=1024,1024 --screenshot. -->
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}
+html,body{width:1024px;height:1024px;overflow:hidden;background:#000}
+img,svg{position:absolute;left:0;top:0;width:1024px;height:1024px}
+</style></head><body>
+<img id="cover">
+<svg id="art" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#FFF1C4"/>
+      <stop offset=".38" stop-color="#E9C46F"/>
+      <stop offset=".7" stop-color="#C08F3A"/>
+      <stop offset="1" stop-color="#8A6224"/>
+    </linearGradient>
+    <!-- Pressed into the leather and gilded: a dark shadow below, a light edge above. -->
+    <filter id="emboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#000" flood-opacity=".75"/>
+      <feDropShadow dx="-1.5" dy="-1.5" stdDeviation=".6" flood-color="#FFF6D8" flood-opacity=".55"/>
+    </filter>
+  </defs>
+  <g id="word" filter="url(#emboss)"></g>
+</svg>
+<script>
+const [brand, cx, cy, cr] = (location.hash.slice(1) || 'rafeeq').split(',');
+const quran = brand === 'quran';
+// The paths and their boxes, as ui/Calligraphy.kt.
+const box = quran ? {x: 0, y: 0, w: 1000, h: 461.8} : {x: 320, y: 632, w: 1896, h: 1448};
+const file = quran ? '../../android/app/src/quran/res/raw/calligraphy_path.txt' : '../../android/app/src/main/res/raw/calligraphy_path.txt';
+document.getElementById('cover').src = `cover-art/cover-${quran ? 'blue' : 'green'}.png`;
+const x = +(cx || 512), y = +(cy || 512), r = +(cr || 190);
+fetch(file).then(r => r.text()).then(d => {
+  // Fitted inside the disc with room to spare: a wide word by its width, a tall one by its height.
+  const room = 2 * r * (quran ? .80 : .74);
+  const s = Math.min(room / box.w, room / box.h);
+  const g = document.getElementById('word');
+  g.setAttribute('transform', `translate(${x - box.w * s / 2},${y - box.h * s / 2}) scale(${s}) translate(${-box.x},${-box.y})`);
+  g.innerHTML = `<path fill="url(#gold)" fill-rule="evenodd" d="${d}"/>`;
+  document.title = 'ready';
+});
+</script>
+</body></html>

@@ -23,7 +23,11 @@ struct Palette: Sendable {
     let navIndicator: Color
     let navShadow: Color
 
-    static let light = Palette(
+    /// The app's light and dark palettes: Rafeeq's, or the Quran app's royal blue (Brand.swift).
+    static var light: Palette { Brand.quran ? quranLight : rafeeqLight }
+    static var dark: Palette { Brand.quran ? quranDark : rafeeqDark }
+
+    private static let rafeeqLight = Palette(
         dark: false,
         background: Color(hex: 0xFFFEFA),
         card: Color(hex: 0xEFE8D9),
@@ -45,7 +49,7 @@ struct Palette: Sendable {
         navShadow: .clear
     )
 
-    static let dark = Palette(
+    private static let rafeeqDark = Palette(
         dark: true,
         background: Color(hex: 0x111212),
         card: Color(hex: 0x172021),
@@ -58,6 +62,50 @@ struct Palette: Sendable {
         checkForeground: Color(hex: 0x1B3030),
         selectedTitle: Color(hex: 0xF6F6F2),
         selectedSubtitle: Color(hex: 0xC4C9C7),
+        navTop: .black.opacity(0.32),
+        navBottom: .black.opacity(0.58),
+        navBorder: .white.opacity(0.14),
+        navForeground: .white.opacity(0.68),
+        navSelected: .white,
+        navIndicator: .white.opacity(0.16),
+        navShadow: .black.opacity(0.54)
+    )
+
+    private static let quranLight = Palette(
+        dark: false,
+        background: Color(hex: 0xFAFBFF),
+        card: Color(hex: 0xE9EEF8),
+        selectedCard: Color(hex: 0x1E3A8A),
+        highlight: Color(hex: 0x1E3A8A),
+        title: Color(hex: 0x141B2D),
+        subtitle: Color(hex: 0x4A5672),
+        accent: Color(hex: 0x2F5BD8),
+        divider: Color(hex: 0xE6EAF3),
+        checkForeground: Color(hex: 0xFAFBFF),
+        selectedTitle: Color(hex: 0xFAFBFF),
+        selectedSubtitle: Color(hex: 0xDCE4F7),
+        navTop: Color(hex: 0xFAFBFF, opacity: 0xF7 / 255),
+        navBottom: Color(hex: 0xFAFBFF),
+        navBorder: Color(hex: 0xE6EAF3),
+        navForeground: Color(hex: 0x4A5672),
+        navSelected: Color(hex: 0x1E3A8A),
+        navIndicator: Color(hex: 0x1E3A8A, opacity: 0.1),
+        navShadow: .clear
+    )
+
+    private static let quranDark = Palette(
+        dark: true,
+        background: Color(hex: 0x0D1117),
+        card: Color(hex: 0x161D2B),
+        selectedCard: Color(hex: 0x263B6B),
+        highlight: Color(hex: 0x8FB0FF),
+        title: Color(hex: 0xF3F5FA),
+        subtitle: Color(hex: 0xB9C1D3),
+        accent: Color(hex: 0x7FA6FF),
+        divider: Color(hex: 0x1F2633),
+        checkForeground: Color(hex: 0x0D1A33),
+        selectedTitle: Color(hex: 0xF3F5FA),
+        selectedSubtitle: Color(hex: 0xB9C1D3),
         navTop: .black.opacity(0.32),
         navBottom: .black.opacity(0.58),
         navBorder: .white.opacity(0.14),

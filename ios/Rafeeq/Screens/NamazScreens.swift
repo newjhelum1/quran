@@ -171,93 +171,90 @@ private struct Local: View {
     }
 }
 
-/// Rises a little and fades in, a step after the one before; only the first screenful waits.
-private struct RiseIn: ViewModifier {
-    let index: Int
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var shown = false
-
-    func body(content: Content) -> some View {
-        let on = shown || still || index > 8
-        content
-            .opacity(on ? 1 : 0)
-            .offset(y: on ? 0 : 24)
-            .onAppear {
-                guard !shown else { return }
-                withAnimation(.easeOut(duration: 0.32).delay(0.04 * Double(index))) { shown = true }
-            }
-    }
-}
-
-private extension View {
-    func riseIn(_ index: Int) -> some View { modifier(RiseIn(index: index)) }
-}
-
-/// A list of cards under the app bar, once the namaz data is read.
+/// A page of the guides as a native inset grouped list, once the namaz data is read.
 private struct NamazList<Content: View>: View {
     @ViewBuilder let content: () -> Content
     @State private var store = NamazStore.shared
-    @Environment(\.palette) private var p
 
     var body: some View {
         if store.prayers == nil {
-            ProgressView().tint(p.accent).frame(maxWidth: .infinity, maxHeight: .infinity).task { await store.load() }
+            ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity).task { await store.load() }
         } else {
-            ScrollView {
-                LazyVStack(spacing: 8, content: content)
-                    .padding(12)
-                    .padding(.bottom, screenBottomPadding)
-                    .frame(maxWidth: 760)
-                    .frame(maxWidth: .infinity)
-            }
+            List(content: content)
+                .listStyle(.insetGrouped)
+                .listSectionSpacing(.compact)
+                .contentMargins(.horizontal, 12, for: .scrollContent)
+        }
+    }
+}
+
+/// The Namaz section's four pages.
+private enum NamazTab: Int, CaseIterable, Identifiable {
+    case namaz, janaza, fitr, adha
+
+    var id: Int { rawValue }
+
+    var label: Bi {
+        switch self {
+        case .namaz: Bi("Namaz", "نماز")
+        case .janaza: Bi("Janaza", "جنازہ")
+        case .fitr: Bi("Eid ul-Fitr", "عید الفطر")
+        case .adha: Bi("Eid ul-Adha", "عید الاضحیٰ")
         }
     }
 }
 
 // ---------- The tabs ----------
 
-/// The Namaz section: daily prayers, Janaza, Eid ul-Fitr and Eid ul-Adha.
+/// The Namaz section under the system bar: daily prayers, Janaza, Eid ul-Fitr and Eid ul-Adha,
+/// chosen with a tap at the top.
 struct NamazScreen: View {
-    @Environment(Navigator.self) private var nav
-    @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
-    @State private var page: Int
+    @State private var page: NamazTab
 
-    init(tab: Int = 0) { _page = State(initialValue: min(max(tab, 0), 3)) }
+    init(tab: Int = 0) { _page = State(initialValue: NamazTab(rawValue: tab) ?? .namaz) }
 
     var body: some View {
-        let urdu = language == .urdu
         VStack(spacing: 0) {
-            AppBar(urdu ? "نماز" : "Namaz", onBack: { nav.pop() })
-            Tabs(labels: urdu ? ["نماز", "جنازہ", "عید الفطر", "عید الاضحیٰ"] : ["Namaz", "Janaza", "Eid ul-Fitr", "Eid ul-Adha"], selected: page) { i in
-                withAnimation { page = i }
+            Picker(Bi("Namaz", "نماز").get, selection: $page) {
+                ForEach(NamazTab.allCases) { Text($0.label.get).tag($0) }
             }
-            TabView(selection: $page) {
-                NamazList { dailyPrayers }.tag(0)
-                NamazList { janaza }.tag(1)
-                NamazList { eid(adha: false) }.tag(2)
-                NamazList { eid(adha: true) }.tag(3)
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            SegmentPager(selection: $page) { tab in
+                switch tab {
+                case .namaz: NamazList { dailyPrayers }
+                case .janaza: NamazList { janaza }
+                case .fitr: NamazList { eid(adha: false) }
+                case .adha: NamazList { eid(adha: true) }
+                }
             }
-            .tabViewStyle(.page(indexDisplayMode: .never))
         }
-        .background(p.background)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .settingsPageTitle(Bi("Namaz", "نماز").get)
     }
 
     @ViewBuilder private var dailyPrayers: some View {
         let urdu = language == .urdu
         LinkCard(
             title: urdu ? "مکمل نماز گائیڈ" : "Complete Namaz Guide",
-            subtitle: urdu ? "وضو، اذکار، دعائیں اور نماز کا طریقہ" : "Wudu, recitations, duas and prayer method"
-        ) { nav.push(.namazGuide) }
-        .riseIn(0)
+            subtitle: urdu ? "وضو، اذکار، دعائیں اور نماز کا طریقہ" : "Wudu, recitations, duas and prayer method",
+            icon: "book.pages", route: .namazGuide
+        )
         let prayers = NamazStore.shared.prayers ?? []
-        ForEach(prayers.indices, id: \.self) { i in
-            PrayerTile(prayer: prayers[i]).riseIn(i + 1)
+        Section {
+            ForEach(prayers.indices, id: \.self) { i in
+                PrayerTile(prayer: prayers[i])
+            }
+        } header: {
+            SettingsSectionHeader(title: Bi("Daily prayers", "روزانہ نمازیں").get)
         }
     }
 
     @ViewBuilder private var janaza: some View {
-        Note(text: janazaAbout.get).riseIn(0)
+        Note(text: janazaAbout.get)
         let darood = NamazStore.shared.prayers?.first?.steps.first { $0.id == "darood" }?.arabic
         ForEach(janazaSteps.indices, id: \.self) { i in
             let step = janazaSteps[i]
@@ -265,32 +262,28 @@ struct NamazScreen: View {
                 title: "\(localNumber(i + 1))- \(step.title.get)", repeatCount: step.repeatCount,
                 arabic: step.arabic ?? (i == 2 ? darood : nil), arabicSize: 26, explanation: step.text.get, arabicFirst: false
             )
-            .riseIn(i + 1)
         }
-        DuaCard(number: janazaSteps.count + 1).riseIn(janazaSteps.count + 1)
+        DuaCard(number: janazaSteps.count + 1)
         ForEach(janazaEnd.indices, id: \.self) { i in
             let step = janazaEnd[i]
             let n = janazaSteps.count + 2 + i
             StepCard(title: "\(localNumber(n))- \(step.title.get)", repeatCount: step.repeatCount, arabic: step.arabic, arabicSize: 26, explanation: step.text.get, arabicFirst: false)
-                .riseIn(n)
         }
     }
 
     @ViewBuilder private func eid(adha: Bool) -> some View {
-        Note(text: eidAbout.get).riseIn(0)
+        Note(text: eidAbout.get)
         let steps = eidSteps(adha)
         ForEach(steps.indices, id: \.self) { i in
             let step = steps[i]
             StepCard(title: "\(localNumber(i + 1))- \(step.title.get)", repeatCount: step.repeatCount, arabic: step.arabic, arabicSize: 26, explanation: step.text.get, arabicFirst: false)
-                .riseIn(i + 1)
         }
-        Sunnahs(items: eidSunnahs(adha)).riseIn(steps.count + 1)
+        Sunnahs(items: eidSunnahs(adha))
         StepCard(
             title: adha ? Bi("Takbeer-e-Tashreeq", "تکبیرِ تشریق").get : Bi("Takbeer on the way", "راستے کی تکبیر").get,
             repeatCount: nil, arabic: TASHREEQ, arabicSize: 26,
             explanation: (adha ? tashreeqAdha : tashreeqFitr).get, arabicFirst: false
         )
-        .riseIn(steps.count + 2)
     }
 }
 
@@ -306,20 +299,17 @@ private let tashreeqFitr = Bi(
 
 /// The complete guide: wudu, then each step of the prayer.
 struct NamazGuideScreen: View {
-    @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
 
     var body: some View {
         let urdu = language == .urdu
-        VStack(spacing: 0) {
-            AppBar(urdu ? "مکمل نماز گائیڈ" : "Complete Namaz Guide", onBack: { nav.pop() })
-            NamazList {
+        NamazList {
                 LinkCard(
                     title: urdu ? "وضو کا طریقہ" : "Wudu Guide",
-                    subtitle: urdu ? "نماز سے پہلے وضو کے مراحل" : "Step-by-step ablution before prayer"
-                ) { nav.push(.wudu) }
-                .riseIn(0)
+                    subtitle: urdu ? "نماز سے پہلے وضو کے مراحل" : "Step-by-step ablution before prayer",
+                    icon: "drop", route: .wudu
+                )
                 let components = Dictionary((NamazStore.shared.prayers?.first?.steps ?? []).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
                 let steps = guideSteps.compactMap { g in components[g.id].map { (g, $0) } }
                 ForEach(steps.indices, id: \.self) { i in
@@ -328,25 +318,21 @@ struct NamazGuideScreen: View {
                         title: "\(localNumber(i + 1))- \(urdu ? guide.titleUr : guide.titleEn)", repeatCount: step.repeatCount,
                         arabic: step.arabic, arabicSize: 30, explanation: urdu ? (step.urdu ?? "") : guide.english
                     )
-                    .riseIn(i + 1)
                 }
-            }
         }
-        .background(p.background)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .settingsPageTitle(urdu ? "مکمل نماز گائیڈ" : "Complete Namaz Guide")
     }
 }
 
 /// The steps of wudu.
 struct WuduScreen: View {
-    @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
 
     var body: some View {
         let urdu = language == .urdu
-        VStack(spacing: 0) {
-            AppBar(urdu ? "وضو کا طریقہ" : "Wudu Guide", onBack: { nav.pop() })
-            NamazList {
+        NamazList {
                 let steps = NamazStore.shared.wudu ?? []
                 ForEach(steps.indices, id: \.self) { i in
                     let step = steps[i]
@@ -354,15 +340,14 @@ struct WuduScreen: View {
                         title: "\(localNumber(step.step))- \(urdu ? step.titleUr : step.titleEn)", repeatCount: step.repeatCount,
                         arabic: step.arabic, arabicSize: 28, explanation: urdu ? step.descriptionUr : step.descriptionEn, arabicFirst: false
                     )
-                    .riseIn(i)
                 }
-            }
         }
-        .background(p.background)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .settingsPageTitle(urdu ? "وضو کا طریقہ" : "Wudu Guide")
     }
 }
 
-// ---------- Cards ----------
+// ---------- Rows ----------
 
 private struct PrayerTile: View {
     let prayer: NamazPrayer
@@ -373,46 +358,39 @@ private struct PrayerTile: View {
         let urdu = language == .urdu
         let parts = breakdown(prayer)
         VStack(alignment: .leading, spacing: 6) {
-            Local(text: "\(urdu ? prayer.nameUr : prayer.nameEn) (\(localNumber(parts.reduce(0) { $0 + $1.count })))", size: 15, color: p.title, weight: .bold, urduHeight: 1.45, englishHeight: 1.25)
-            HStack(spacing: 5) {
-                ForEach(parts.indices, id: \.self) { i in
-                    Local(text: "\(localNumber(parts[i].count)) \(parts[i].label(urdu))", size: 13, color: p.subtitle, urduHeight: 1.45, englishHeight: 1.25)
-                        .fixedSize()
-                    if i != parts.count - 1 {
-                        // Points the way the parts are read.
-                        Icon(.cupertinoArrowRight, p.subtitle, 12).scaleEffect(x: urdu ? -1 : 1)
-                    }
-                }
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            Local(text: "\(urdu ? prayer.nameUr : prayer.nameEn) (\(localNumber(parts.reduce(0) { $0 + $1.count })))", size: 17, color: p.title, weight: .semibold, urduHeight: 1.45, englishHeight: 1.25)
+            // The parts in the order they are prayed, the arrows pointing the way they are read;
+            // a long list (Isha's) runs on to a second line.
+            Local(text: parts.map { "\(localNumber($0.count)) \($0.label(urdu))" }.joined(separator: urdu ? "  ←  " : "  →  "),
+                  size: 14, color: p.subtitle, urduHeight: 1.45, englishHeight: 1.3)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(p.card)
+        .padding(.vertical, 4)
     }
 }
 
-/// A highlighted card that opens another guide.
+/// A row, in a section of its own, that opens another guide.
 private struct LinkCard: View {
     let title: String
     let subtitle: String
-    let action: () -> Void
+    let icon: String
+    let route: Route
     @Environment(\.palette) private var p
-    @Environment(\.appLanguage) private var language
 
     var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 3) {
-                Local(text: title, size: 16, color: p.selectedTitle, weight: .bold, urduHeight: 1.45, englishHeight: 1.25)
-                Local(text: subtitle, size: 13, color: p.selectedSubtitle, urduHeight: 1.45, englishHeight: 1.25)
+        Section {
+            NavigationLink(value: route) {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Local(text: title, size: 17, color: p.title, weight: .semibold, urduHeight: 1.45, englishHeight: 1.25)
+                        Local(text: subtitle, size: 14, color: p.subtitle, urduHeight: 1.45, englishHeight: 1.25)
+                    }
+                } icon: {
+                    Image(systemName: icon).foregroundStyle(p.accent)
+                }
+                .padding(.vertical, 4)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Icon(.cupertinoChevronForward, p.selectedSubtitle, 18).scaleEffect(x: language == .urdu ? -1 : 1)
         }
-        .padding(16)
-        .card(p.selectedCard)
-        .pressable(action)
     }
 }
 
@@ -429,12 +407,19 @@ private struct StepCard: View {
 
     var body: some View {
         let urdu = language == .urdu
+        Section {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 8) {
-                Local(text: title, size: 15, color: p.title, weight: .bold, urduHeight: 1.5, englishHeight: 1.25)
+                Local(text: title, size: 16, color: p.title, weight: .bold, urduHeight: 1.5, englishHeight: 1.25)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let repeatCount, repeatCount > 1 {
-                    Txt("\(localNumber(repeatCount))×", 14, p.accent, .bold, family: .sans)
+                    Text("\(localNumber(repeatCount))×")
+                    .settingsFont(.caption)
+                    .bold()
+                    .foregroundStyle(p.accent)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(p.accent.opacity(0.12), in: Capsule())
                 }
             }
             if arabicFirst {
@@ -445,9 +430,8 @@ private struct StepCard: View {
                 arabicText
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(p.card)
+        .padding(.vertical, 6)
+        }
     }
 
     @ViewBuilder private var arabicText: some View {
@@ -492,10 +476,15 @@ private struct Note: View {
     @Environment(\.appLanguage) private var language
 
     var body: some View {
-        Local(text: text, size: language == .urdu ? 17 : 14, color: p.selectedTitle, urduHeight: 1.65, englishHeight: 1.45)
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .card(p.selectedCard)
+        Section {
+            Label {
+                Local(text: text, size: language == .urdu ? 17 : 15, color: p.title, urduHeight: 1.65, englishHeight: 1.45)
+            } icon: {
+                Image(systemName: "info.circle.fill").foregroundStyle(p.accent)
+            }
+            .padding(.vertical, 6)
+            .listRowBackground(p.accent.opacity(0.1))
+        }
     }
 }
 
@@ -505,19 +494,18 @@ private struct Sunnahs: View {
     @Environment(\.appLanguage) private var language
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Local(text: Bi("Sunnahs of Eid", "عید کی سنتیں").get, size: 15, color: p.title, weight: .bold, urduHeight: 1.5, englishHeight: 1.25)
+        Section {
             ForEach(items.indices, id: \.self) { i in
-                HStack(alignment: .top, spacing: 8) {
-                    Txt("•", 16, p.accent, .bold)
-                    Local(text: items[i].get, size: language == .urdu ? 18 : 15, color: p.subtitle, urduHeight: 1.55, englishHeight: 1.4)
+                Label {
+                    Local(text: items[i].get, size: language == .urdu ? 18 : 16, color: p.title, urduHeight: 1.55, englishHeight: 1.4)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                } icon: {
+                    Image(systemName: "checkmark.circle").foregroundStyle(p.accent)
                 }
             }
+        } header: {
+            SettingsSectionHeader(title: Bi("Sunnahs of Eid", "عید کی سنتیں").get)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(p.card)
     }
 }
 
@@ -551,24 +539,17 @@ private struct DuaCard: View {
         case .girl: (DUA_GIRL, girlMeaning, childNote)
         default: (DUA_ADULT, adultMeaning, adultNote)
         }
+        Section {
         VStack(alignment: .leading, spacing: 0) {
             Local(text: "\(localNumber(number))- \(Bi("3rd takbeer, then the dua for the deceased", "تیسری تکبیر، پھر میت کے لیے دعا").get)", size: 15, color: p.title, weight: .bold, urduHeight: 1.5, englishHeight: 1.25)
             Spacer().frame(height: 6)
             Local(text: Bi("Say Allahu Akbar without raising the hands, then read the dua:", "ہاتھ اٹھائے بغیر اللہ اکبر کہیں، پھر یہ دعا پڑھیں:").get, size: urdu ? 18 : 15, color: p.subtitle, urduHeight: 1.55, englishHeight: 1.4)
             Spacer().frame(height: 12)
-            HStack(spacing: 4) {
-                ForEach(Deceased.allCases, id: \.self) { d in
-                    let on = d == who
-                    Local(text: d.label.get, size: 14, color: on ? p.checkForeground : p.title, weight: .semibold, urduHeight: 1.4, englishHeight: 1.2)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
-                        .background(on ? p.accent : p.background, in: Capsule())
-                        .pressable(scale: 0.95) { withAnimation(.easeInOut(duration: 0.22)) { who = d } }
-                }
+            Picker(Bi("For", "کس کے لیے").get, selection: $who.animation(.smooth)) {
+                ForEach(Deceased.allCases, id: \.self) { Text($0.label.get).tag($0) }
             }
-            .padding(4)
-            .background(p.background, in: Capsule())
+            .pickerStyle(.segmented)
+            .labelsHidden()
             VStack(alignment: .leading, spacing: 10) {
                 ArabicText(text: arabic, size: 26, color: p.title, lineHeight: 1.9)
                 Local(text: meaning.get, size: urdu ? 19 : 16, color: p.subtitle, urduHeight: 1.6, englishHeight: 1.45)
@@ -579,9 +560,8 @@ private struct DuaCard: View {
             .id(shown)
             .transition(.asymmetric(insertion: .offset(y: 20).combined(with: .opacity), removal: .opacity))
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card(p.card)
+        .padding(.vertical, 6)
+        }
     }
 }
 

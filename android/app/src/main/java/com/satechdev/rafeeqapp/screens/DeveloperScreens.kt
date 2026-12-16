@@ -1,5 +1,6 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.ONBOARDING_DONE
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +57,31 @@ fun DeveloperPanelScreen() {
         item {
             SettingsCard(Glyph.Code, "Shared Preferences", "View and manage local keys") { nav.push(Route.DeveloperPrefs) }
         }
+        // The welcome page's design: people see the marquee; the others can be seen here at any time.
+        item(key = "onboardingTitle") { Box(Modifier.padding(start = 4.dp, top = 12.dp)) { SectionTitle("Onboarding: welcome design") } }
+        WelcomeDesign.entries.forEach { design ->
+            item(key = "design-${design.name}") {
+                PickerTile(design.title, selected = WelcomeDesign.current == design) { WelcomeDesign.choose(design) }
+            }
+        }
+        item(key = "showOnboarding") {
+            SettingsCard(Glyph.ViewCarousel, "Show Onboarding Now", "Finishing it brings you back to the app") { nav.reset(Route.Onboarding) }
+        }
+        // Turn a flag off to see its screen or note again the next time the app opens.
+        item(key = "flagsTitle") { Box(Modifier.padding(start = 4.dp, top = 12.dp)) { SectionTitle("One-time flags") } }
+        item(key = "flag-onboarding") { FlagCard("Onboarding Done", ONBOARDING_DONE) }
+        item(key = "flag-note") { FlagCard("First-Launch Note Seen", FIRST_NOTE_SEEN) }
+        item(key = "flag-tip") { FlagCard("Countdown Tip Seen", TIP_SEEN) }
+    }
+}
+
+/** A one-time flag, on or off. */
+@Composable
+private fun FlagCard(title: String, key: String) {
+    var on by remember { mutableStateOf(Settings.flag(key)) }
+    SettingsCard(Glyph.Tag, title, key, switch = on) {
+        if (on) Settings.remove("flutter.$key") else Settings.setFlag(key)
+        on = Settings.flag(key)
     }
 }
 

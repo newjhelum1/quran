@@ -180,7 +180,6 @@
     <string name="homeDailyDuaText">With the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah, the One. Allah, the Self-Sufficient Master, Whom all creatures need. He begets not, nor was He begotten, and there is none equal to Him.</string>
     <string name="homeDuaAndZikr">Dua &amp; Zikr</string>
     <string name="homeExplore">Explore</string>
-    <string name="homeForbiddenSalatTimes">Forbidden Salat Times</string>
     <string name="homeHadithSource">Sahih Muslim, Book 20, Hadith 4665</string>
     <string name="homeHadithText">Prophet Muhammad (PBUH) said: ‘Whoever guides someone to goodness will have a reward like the one who did it.’</string>
     <string name="homeMosques">Mosques</string>
@@ -327,7 +326,6 @@
     <string name="redesignDialogBody">We have fully revamped Rafeeq to make your daily Islamic experience cleaner, clearer and more beautiful.</string>
     <string name="redesignDialogTitle">A fresh new look for Rafeeq</string>
     <string name="redesignExtendedHome">Extended Home Experience</string>
-    <string name="redesignExtendedHomeDescription">See forbidden Salah times, the Daily Ayah and Share App cards, plus Iftar, Suhoor and Tahajjud times from the expanded Home screen.</string>
     <string name="redesignHomeScreen">Home Screen</string>
     <string name="redesignNewFeatures">More New Experiences</string>
     <string name="redesignQiblaScreen">Qiblah Screen</string>
@@ -376,9 +374,7 @@
     <string name="shareThisApp">Share this app</string>
     <string name="shareThisAppSubtitle">Share Rafeeq with friends and family</string>
     <string name="showArabic">Show Arabic</string>
-    <string name="showingMeaningInUrdu">Showing the meaning in Urdu</string>
     <string name="showMeaning">Show Meaning</string>
-    <string name="showMeaningInUrdu">Show the meaning in Urdu</string>
     <string name="showTranslation">Show Translation</string>
     <string name="showTransliteration">Show Transliteration</string>
     <string name="showTransliterationSubtitle">Show phonetic line under Arabic.</string>
@@ -485,9 +481,6 @@
     <string name="unableToLoadQuran">Unable to load Quran</string>
     <string name="updateDownloadedMessage">A new version of Rafeeq has been downloaded and is ready to be installed.</string>
     <string name="updateReady">Update Ready</string>
-    <string name="urduMode">Urdu Mode</string>
-    <string name="useUrduPictureLayout">Use Urdu card layout and translation</string>
-    <string name="usingUrduPictureLayout">Urdu card layout and translation defaults</string>
     <string name="version">Version</string>
     <string name="versionDetailsBugFixes">Bug Fixes</string>
     <string name="versionDetailsBugFixesBody">Restored the Qur\'an mini-player in the reader.</string>
@@ -524,8 +517,5 @@
     <string name="countdownMinutes">Min</string>
     <string name="countdownSeconds">Sec</string>
     <string name="ourAppsSubtitle">Apps and games by Sazen</string>
-    <string name="splashTagline">Rafeeq: Quran &amp; Prayer Times</string>
-    <string name="splashVersion">Version %1$s</string>
     <string name="ramadanBadge">RAMADAN 2027</string>
-    <string name="poweredBySazen">Powered by Sazen</string>
 </resources>

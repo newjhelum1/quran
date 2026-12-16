@@ -62,6 +62,12 @@ data class AudioState(
     }
 }
 
+/** When the recitation stops by itself: after a while, or at the end of the surah or juz. */
+sealed interface SleepTimer {
+    data class Minutes(val minutes: Int) : SleepTimer
+    data object EndOfSection : SleepTimer
+}
+
 /**
  * Quran recitation, as lib/ui/quran/quran_audio_controller.dart: a surah
  * or juz as a queue of ayah recordings, played by PlaybackService.
@@ -78,6 +84,13 @@ object QuranAudio {
     private var ticker: Job? = null
     private var endTimer: Job? = null
     private var generation = 0
+    private var sleepJob: Job? = null
+
+    /** The sleep timer, if one is set, and when a timed one stops the recitation (elapsed realtime). */
+    var sleep by mutableStateOf<SleepTimer?>(null)
+        private set
+    var sleepEnds by mutableStateOf<Long?>(null)
+        private set
 
     private val listener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = syncIndex()
@@ -93,6 +106,10 @@ object QuranAudio {
                 position = player.currentPosition,
                 duration = player.duration.coerceAtLeast(0),
             )
+            if (ended && sleep == SleepTimer.EndOfSection) {
+                stop()
+                return
+            }
             if (ended) startEndCountdown()
             if (player.isPlaying) startTicker() else ticker?.cancel()
         }
@@ -250,7 +267,24 @@ object QuranAudio {
         }
     }
 
+    /** Sets the sleep timer, or turns it off with null. */
+    fun setSleepTimer(timer: SleepTimer?) {
+        sleepJob?.cancel()
+        sleep = timer
+        sleepEnds = null
+        if (timer !is SleepTimer.Minutes) return
+        val millis = timer.minutes * 60_000L
+        sleepEnds = android.os.SystemClock.elapsedRealtime() + millis
+        sleepJob = scope.launch {
+            delay(millis)
+            stop()
+        }
+    }
+
     fun stop() {
+        sleepJob?.cancel()
+        sleep = null
+        sleepEnds = null
         endTimer?.cancel()
         ticker?.cancel()
         generation++

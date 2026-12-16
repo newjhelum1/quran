@@ -1,5 +1,9 @@
 package com.satechdev.rafeeqapp.screens
 
+import kotlinx.coroutines.delay
+
+import com.satechdev.rafeeqapp.ui.Sheets
+
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -88,6 +92,9 @@ internal object LocationDraft {
     var manualExpanded by mutableStateOf(false)
     var updatingManual by mutableStateOf(false)
 
+    /** The sheet stepped aside for the country list: it comes back once a country is chosen, for the city. */
+    var returning = false
+
     fun reset() {
         val saved = Settings.location
         country = saved?.country?.let { Country(it, saved.countryCode.orEmpty()) }
@@ -97,15 +104,27 @@ internal object LocationDraft {
     }
 }
 
-/** Automatic or manual location, as lib/ui/app_home/home/location_screen.dart. */
+/** Automatic or manual location, in the app's sheet; anywhere can open it. */
+fun showLocationSheet(nav: com.satechdev.rafeeqapp.Navigator) {
+    if (!LocationDraft.updatingManual) LocationDraft.reset()
+    Sheets.show { LocationSheetContent(nav) }
+}
+
 @Composable
-fun LocationScreen() {
-    val nav = LocalNavigator.current
+private fun LocationSheetContent(nav: com.satechdev.rafeeqapp.Navigator) {
     val context = LocalContext.current
     val strings = LocalStrings.current
     val scope = rememberCoroutineScope()
     var updatingAutomatic by remember { mutableStateOf(false) }
-    remember { LocationDraft.reset() }
+    // A list of countries or cities: the sheet steps aside for it.
+    fun open(route: Route) {
+        LocationDraft.returning = route == Route.CountryPicker
+        Sheets.close()
+        scope.launch {
+            delay(300)
+            nav.push(route)
+        }
+    }
 
     fun useGps() {
         updatingAutomatic = true
@@ -115,6 +134,7 @@ fun LocationScreen() {
             if (result == LocationService.Located.Updated) {
                 Analytics.event("settings_location_to_automatic")
                 LocationDraft.reset()
+                Sheets.close()
             }
             Toast.show(strings.getString(result.message))
         }
@@ -136,59 +156,54 @@ fun LocationScreen() {
     }
 
     val location = Settings.location
-    PushedScreen(tr(R.string.location)) {
-        item(key = "automatic") {
-            LocationOptionCard(
-                icon = Glyph.MyLocation,
-                title = tr(R.string.allowLocation),
-                description = tr(R.string.allowLocationDescription),
-                selected = location != null && location.source == "automatic",
-                loading = updatingAutomatic,
-                onClick = {
-                    if (!updatingAutomatic) {
-                        if (LocationService.hasPermission(context)) {
-                            useGps()
-                        } else {
-                            permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
-                        }
-                    }
-                },
-            )
-        }
-        item(key = "manual") {
-            val selected = location?.source == "manual"
-            LocationOptionCard(
-                icon = Glyph.LocationSlash,
-                title = tr(R.string.manualLocation),
-                description = tr(R.string.manualLocationDescription),
-                selected = selected,
-                onClick = { LocationDraft.manualExpanded = !LocationDraft.manualExpanded },
-            ) {
-                AnimatedVisibility(
-                    LocationDraft.manualExpanded,
-                    enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.drawer)) + fadeIn(),
-                    exit = shrinkVertically(tween(AppMotion.FAST)) + fadeOut(tween(AppMotion.FAST)),
-                ) {
-                    Column {
-                        Spacer(Modifier.height(16.dp))
-                        Txt(tr(R.string.selectLocation), style(15.sp, if (selected) palette.selectedTitle else palette.title, FontWeight.SemiBold))
-                        Spacer(Modifier.height(12.dp))
-                        ManualLocationField(LocationDraft.country?.name, tr(R.string.selectCountry), selected) {
-                            nav.push(Route.CountryPicker)
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        ManualLocationField(
-                            LocationDraft.city,
-                            tr(R.string.selectCity),
-                            selected,
-                            enabled = LocationDraft.country != null && !LocationDraft.updatingManual,
-                            loading = LocationDraft.updatingManual,
-                        ) { nav.push(Route.CityPicker) }
-                    }
+    SheetHeading(Glyph.Location, tr(R.string.location))
+    LocationOptionCard(
+        icon = Glyph.MyLocation,
+        title = tr(R.string.allowLocation),
+        description = tr(R.string.allowLocationDescription),
+        selected = location != null && location.source == "automatic",
+        loading = updatingAutomatic,
+        onClick = {
+            if (!updatingAutomatic) {
+                if (LocationService.hasPermission(context)) {
+                    useGps()
+                } else {
+                    permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
                 }
+            }
+        },
+    )
+    Spacer(Modifier.height(8.dp))
+    val selected = location?.source == "manual"
+    LocationOptionCard(
+        icon = Glyph.LocationSlash,
+        title = tr(R.string.manualLocation),
+        description = tr(R.string.manualLocationDescription),
+        selected = selected,
+        onClick = { LocationDraft.manualExpanded = !LocationDraft.manualExpanded },
+    ) {
+        AnimatedVisibility(
+            LocationDraft.manualExpanded,
+            enter = expandVertically(tween(AppMotion.PAGE, easing = AppMotion.drawer)) + fadeIn(),
+            exit = shrinkVertically(tween(AppMotion.FAST)) + fadeOut(tween(AppMotion.FAST)),
+        ) {
+            Column {
+                Spacer(Modifier.height(16.dp))
+                Txt(tr(R.string.selectLocation), style(15.sp, if (selected) palette.selectedTitle else palette.title, FontWeight.SemiBold))
+                Spacer(Modifier.height(12.dp))
+                ManualLocationField(LocationDraft.country?.name, tr(R.string.selectCountry), selected) { open(Route.CountryPicker) }
+                Spacer(Modifier.height(8.dp))
+                ManualLocationField(
+                    LocationDraft.city,
+                    tr(R.string.selectCity),
+                    selected,
+                    enabled = LocationDraft.country != null && !LocationDraft.updatingManual,
+                    loading = LocationDraft.updatingManual,
+                ) { open(Route.CityPicker) }
             }
         }
     }
+    Spacer(Modifier.height(4.dp))
 }
 
 @Composable
@@ -296,6 +311,11 @@ fun CountryPickerScreen() {
         LocationDraft.country = country
         LocationDraft.manualExpanded = true
         nav.pop()
+        // Back to the location sheet, for the city.
+        if (LocationDraft.returning) {
+            LocationDraft.returning = false
+            showLocationSheet(nav)
+        }
     }
 }
 

@@ -7,10 +7,13 @@ import Foundation
 
 /// What a notification is for; Suhoor and Iftar have their own toggles.
 public enum NotifKey: String, CaseIterable, Sendable {
-    case suhoor, fajr, sunrise, dhuhr, asr, iftar, maghrib, isha, eid
+    case suhoor, fajr, sunrise, dhuhr, asr, iftar, maghrib, isha, eid, noon, sunset, tahajjud
 
     public var stored: String { rawValue }
     public static func of(_ stored: String) -> NotifKey? { allCases.first { $0.stored == stored } }
+
+    /// In the order the day runs, for lists.
+    public static let dayOrder: [NotifKey] = [.suhoor, .fajr, .sunrise, .noon, .dhuhr, .asr, .sunset, .iftar, .maghrib, .isha, .tahajjud, .eid]
 
     /// The string key of its name.
     public var labelKey: String {
@@ -24,16 +27,27 @@ public enum NotifKey: String, CaseIterable, Sendable {
         case .maghrib: "prayerMaghrib"
         case .isha: "prayerIsha"
         case .eid: "eidPrayer"
+        case .noon: "homeNoon"
+        case .sunset: "homeSunset"
+        case .tahajjud: "homeTahajjud"
         }
     }
 
     public var isDailyPrayer: Bool { [.fajr, .dhuhr, .asr, .maghrib, .isha].contains(self) }
 
-    /// The azan sound is for the five prayers only.
-    public var availableSounds: [NotificationSound] { isDailyPrayer ? NotificationSound.allCases : [.silent, .default] }
+    /// Sunrise, noon and sunset: a short span of the day, not a prayer.
+    public var isSunTime: Bool { [.sunrise, .noon, .sunset].contains(self) }
 
-    /// The azan for the five prayers, the default sound otherwise.
-    public var defaultSound: NotificationSound { isDailyPrayer ? .azan : .default }
+    /// The azan is for the five prayers only; sunrise, noon and sunset keep the default sound,
+    /// with no choice; Tahajjud is silent or the default sound.
+    public var availableSounds: [NotificationSound] {
+        if isDailyPrayer { return NotificationSound.allCases }
+        if isSunTime { return [.default] }
+        return [.silent, .default]
+    }
+
+    /// The azan for the five prayers, silent for Tahajjud (it comes in the night), the default sound otherwise.
+    public var defaultSound: NotificationSound { isDailyPrayer ? .azan : self == .tahajjud ? .silent : .default }
     public var defaultVolume: VolumeType { isDailyPrayer ? .alarm : .notification }
 }
 
@@ -99,7 +113,11 @@ public struct NotificationSettings: Hashable, Sendable {
     }
 
     public func isEnabled(_ key: NotifKey) -> Bool { enabled[key] == true }
-    public func sound(_ key: NotifKey) -> NotificationSound { sounds[key] ?? key.defaultSound }
+    /// The sound chosen, if it is still one the key offers.
+    public func sound(_ key: NotifKey) -> NotificationSound {
+        guard let chosen = sounds[key], key.availableSounds.contains(chosen) else { return key.defaultSound }
+        return chosen
+    }
     public func volume(_ key: NotifKey) -> VolumeType { volumes[key] ?? key.defaultVolume }
 
     /// As PrayerTimesSettings.fromMap, including the old index keys (0 Fajr … 5 Isha).
@@ -154,8 +172,9 @@ public struct PlannedReminder: Hashable, Sendable {
 
 public enum ReminderPlan {
     /**
-     * The reminders from [now] over [days] days, soonest first: the five prayers and
-     * sunrise, Suhoor and Iftar in Ramadan, and the Eid prayer on the morning of Eid.
+     * The reminders from [now] over [days] days, soonest first: the five prayers, sunrise,
+     * noon (as its 10 minutes before Dhuhr begin), sunset (its 15 before Maghrib) and
+     * Tahajjud, Suhoor and Iftar in Ramadan, and the Eid prayer on the morning of Eid.
      */
     public static func make(
         location: UserLocation,
@@ -175,6 +194,7 @@ public enum ReminderPlan {
         for day in 0..<days {
             let date = today.plusDays(day)
             let times = prayerTimes(location, date, method, asr, highLatitude, zone: zone)
+            let next = prayerTimes(location, date.plusDays(1), method, asr, highLatitude, zone: zone)
             let hijri = hijriCorrection.hijri(date)
             let ramadan = hijri?.month == 9
             func add(_ key: NotifKey, _ at: Int) {
@@ -186,7 +206,7 @@ public enum ReminderPlan {
                     key: key,
                     at: time,
                     title: title(key, language, friday: date.isFriday),
-                    body: body(language),
+                    body: body(key, language, city: location.city, friday: date.isFriday),
                     sound: settings.sound(key)
                 ))
             }
@@ -196,10 +216,14 @@ public enum ReminderPlan {
             }
             add(.fajr, times.fajr)
             add(.sunrise, times.sunrise)
+            add(.noon, times.dhuhr - 10 * 60_000)
             add(.dhuhr, times.dhuhr)
             add(.asr, times.asr)
+            add(.sunset, times.maghrib - 15 * 60_000)
             add(.maghrib, times.maghrib)
             add(.isha, times.isha)
+            // Two thirds of the way from Maghrib to the next Fajr, as PrayerDay.tahajjudStart.
+            add(.tahajjud, times.maghrib + Int((Double(next.fajr - times.maghrib) * 2 / 3.0 + 0.5).rounded(.down)))
             if let hijri, (ramadan && hijri.day >= 29) || (hijri.month == 10 && hijri.day == 1) {
                 add(.eid, times.sunrise + 30 * 60_000)
             }
@@ -219,8 +243,34 @@ public enum ReminderPlan {
         case .maghrib: return urdu ? "مغرب" : "Maghrib"
         case .isha: return urdu ? "عشاء" : "Isha"
         case .eid: return urdu ? "عید کی نماز" : "Eid Prayer"
+        case .noon: return urdu ? "نصف النہار" : "Noon"
+        case .sunset: return urdu ? "غروب آفتاب" : "Sunset"
+        case .tahajjud: return urdu ? "تہجد" : "Tahajjud"
         }
     }
 
-    public static func body(_ language: AppLanguage) -> String { language == .urdu ? "نماز کا وقت ہے۔" : "It is prayer time." }
+    /// "It's time for Asr in Islamabad.", or what the sun is doing there; without "in …" when the city is unknown.
+    public static func body(_ key: NotifKey, _ language: AppLanguage, city: String?, friday: Bool = false) -> String {
+        let city = city.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
+        let name = title(key, language, friday: friday)
+        if language == .urdu {
+            let place = city.map { "\($0) میں " } ?? ""
+            switch key {
+            case .sunrise: return "\(place)سورج طلوع ہو رہا ہے۔"
+            case .noon: return "\(place)سورج نصف النہار پر ہے۔"
+            case .sunset: return "\(place)سورج غروب ہو رہا ہے۔"
+            case .suhoor: return "\(place)سحری کا وقت ختم ہو گیا ہے۔"
+            default: return "\(place)\(name) کا وقت ہو گیا ہے۔"
+            }
+        }
+        let place = city.map { " in \($0)" } ?? ""
+        switch key {
+        case .sunrise: return "The sun is rising\(place)."
+        case .noon: return "The sun is at its height\(place)."
+        case .sunset: return "The sun is setting\(place)."
+        case .suhoor: return "Suhoor time has ended\(place)."
+        case .eid: return "It's time for the Eid prayer\(place)."
+        default: return "It's time for \(name)\(place)."
+        }
+    }
 }

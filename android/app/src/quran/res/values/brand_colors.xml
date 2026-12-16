@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Quran app's background behind the launch (ui/Theme.kt); dark in values-night. -->
+    <color name="splash">#FAFBFF</color>
+    <!-- The live prayer notification's grey, a blue grey here (Rafeeq's leans teal). -->
+    <color name="live_prayer_neutral">#FF5F6680</color>
+</resources>

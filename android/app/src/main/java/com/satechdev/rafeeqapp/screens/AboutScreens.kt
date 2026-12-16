@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import com.satechdev.rafeeqapp.LocalNavigator
 import com.satechdev.rafeeqapp.LocalStrings
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Settings
@@ -112,9 +113,10 @@ private fun Context.earlierReleases(): List<Release> = runCatching {
 fun VersionScreen() {
     val p = palette
     val context = LocalContext.current
-    val earlier = remember { context.earlierReleases() }
+    // The Quran app has its own history: only its version and what it holds, not Rafeeq's releases.
+    val earlier = remember { if (BuildConfig.QURAN) emptyList() else context.earlierReleases() }
     val storeError = tr(R.string.aboutLinkOpenError)
-    val sections = listOf(
+    val sections = if (BuildConfig.QURAN) emptyList() else listOf(
         R.string.versionDetailsFeatures to R.string.release200FeaturesBody,
         R.string.versionDetailsDesign to R.string.release200DesignBody,
         R.string.versionDetailsEnhancements to R.string.release200EnhancementsBody,
@@ -129,7 +131,7 @@ fun VersionScreen() {
         }
     }) {
         item {
-            Txt(com.satechdev.rafeeqapp.BuildConfig.VERSION_NAME, local(24, p.title, FontWeight.Bold))
+            Txt(BuildConfig.VERSION_NAME, local(24, p.title, FontWeight.Bold))
             Spacer(Modifier.height(8.dp))
             Txt(tr(R.string.release200Intro), local(15, p.subtitle, lineHeight = 1.6f))
         }
@@ -175,9 +177,16 @@ object LicenceStore {
 
     suspend fun get(context: Context): List<Licence> = cached ?: withContext(Dispatchers.IO) {
         val json = org.json.JSONArray(context.resources.openRawResource(R.raw.licenses).bufferedReader().use { it.readText() })
-        List(json.length()) { json.getJSONObject(it).let { o -> Licence(o.getString("package"), o.getString("text")) } }
+        val list = List(json.length()) { json.getJSONObject(it).let { o -> Licence(o.getString("package"), o.getString("text")) } }
+        if (BuildConfig.QURAN) listOf(RAFEEQ_LICENCE) + list else list
     }.also { cached = it }
 }
+
+/** The Quran app is built from Rafeeq, whose MIT licence asks for its notice in every copy (LICENSE). */
+private val RAFEEQ_LICENCE = Licence(
+    "Rafeeq",
+    "This app is built from Rafeeq.\nhttps://github.com/teamsazen/Rafeeq\n\nMIT License\n\nCopyright (c) 2026 Rafeeq contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+)
 
 /** What Rafeeq is built on (licenses_screen.dart). */
 @Composable

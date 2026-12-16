@@ -75,7 +75,11 @@ object QuranSearch {
             // The phrase as typed; failing that, ayahs holding every word.
             scan { it.contains(key) } ?: run {
                 val words = q.split(' ').filter { it.length >= (if (arabic) 2 else 3) }
-                if (field == Field.Transliteration || words.size < 2) null else scan { line -> words.all { line.contains(it) } }
+                if (field == Field.Transliteration) {
+                    // Its words anywhere in the ayah, each written as loosely as the phrase.
+                    val parts = query.trim().split(Regex("\\s+")).map { SearchText.translitKey(it) }.filter { it.length >= 3 }
+                    if (parts.size < 2) null else scan { line -> parts.all { line.contains(it) } }
+                } else if (words.size < 2) null else scan { line -> words.all { line.contains(it) } }
             }
         }
     }

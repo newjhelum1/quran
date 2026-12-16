@@ -1,5 +1,16 @@
 package com.satechdev.rafeeqapp.screens
 
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.interaction.DragInteraction
+import kotlinx.coroutines.delay
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
@@ -38,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
@@ -89,6 +101,8 @@ object ReaderState {
     var section by mutableStateOf<Section>(Section.OfSurah(1))
     /** A global ayah number to scroll to, consumed by the reader. */
     var jumpTo by mutableStateOf<Int?>(null)
+    /** The ayah opened from elsewhere (the ayah of the day, search), lit for a moment once in view. */
+    var lit by mutableStateOf<Int?>(null)
 }
 
 /** Flutter Prefs.isQuranAutoScrollEnabled; on unless turned off. */
@@ -122,13 +136,28 @@ fun ReaderScreen(route: Route.QuranReader) {
     LaunchedEffect(text, route) {
         val q = text ?: return@LaunchedEffect
         val surah = route.surah
-        if (route.ayah != null && surah != null) ReaderState.jumpTo = q.surah(surah).ayahs.firstOrNull { it.numberInSurah == route.ayah }?.number
+        if (route.ayah != null && surah != null) {
+            ReaderState.jumpTo = q.surah(surah).ayahs.firstOrNull { it.numberInSurah == route.ayah }?.number
+            ReaderState.lit = ReaderState.jumpTo
+        }
     }
     LaunchedEffect(items, ReaderState.jumpTo) {
         val target = ReaderState.jumpTo ?: return@LaunchedEffect
         val index = items.indexOfFirst { it is ReaderItem.Verse && it.ayah.number == target }
-        if (index >= 0) list.animateScrollToItem(index)
+        if (index >= 0) {
+            list.animateScrollToItem(index)
+            // Then into the middle of the screen, where the ayah being recited sits.
+            val layout = list.layoutInfo
+            layout.visibleItemsInfo.firstOrNull { it.index == index }?.let { item ->
+                val middle = (layout.viewportStartOffset + layout.viewportEndOffset) / 2f
+                list.animateScrollBy(item.offset + item.size / 2f - middle, tween(AppMotion.PAGE, easing = AppMotion.easeOut))
+            }
+        }
         ReaderState.jumpTo = null
+        if (ReaderState.lit == target) {
+            delay(900)
+            if (ReaderState.lit == target) ReaderState.lit = null
+        }
     }
     LaunchedEffect(section) { if (ReaderState.jumpTo == null) list.scrollToItem(0) }
 
@@ -146,10 +175,35 @@ fun ReaderScreen(route: Route.QuranReader) {
             ReaderState.section = next
         }
     }
-    // ...and keeps the ayah being recited in view (Flutter's isQuranAutoScrollEnabled).
+    // ...and keeps the ayah being recited in view (Flutter's isQuranAutoScrollEnabled), until
+    // the reader is scrolled away from it: then Follow Along brings it back.
     val reciting = audio.currentAyah?.number
-    LaunchedEffect(reciting) {
-        if (reciting == null || !Settings.bool(AUTO_SCROLL, true)) return@LaunchedEffect
+    var following by remember { mutableStateOf(true) }
+    val recitedIndex = items.indexOfFirst { it is ReaderItem.Verse && it.ayah.number == reciting }
+    // Where the recited ayah is against the screen: -1 above it, 1 below it, 0 on it.
+    val placement by remember(recitedIndex) {
+        derivedStateOf {
+            val visible = list.layoutInfo.visibleItemsInfo
+            when {
+                recitedIndex < 0 || visible.isEmpty() -> 0
+                recitedIndex < visible.first().index -> -1
+                recitedIndex > visible.last().index -> 1
+                else -> 0
+            }
+        }
+    }
+    LaunchedEffect(list) {
+        list.interactionSource.interactions.collect {
+            when (it) {
+                is DragInteraction.Start -> following = false
+                // Let go where the recitation is: follow it again; anywhere else: stay.
+                is DragInteraction.Stop, is DragInteraction.Cancel -> following = placement == 0
+            }
+        }
+    }
+    LaunchedEffect(reciting) { if (reciting == null) following = true }
+    LaunchedEffect(reciting, following) {
+        if (reciting == null || !following || !Settings.bool(AUTO_SCROLL, true)) return@LaunchedEffect
         val index = items.indexOfFirst { it is ReaderItem.Verse && it.ayah.number == reciting }
         if (index >= 0 && list.layoutInfo.visibleItemsInfo.none { it.index == index && it.offset >= 0 && it.offset + it.size <= list.layoutInfo.viewportEndOffset }) {
             list.animateScrollToItem(index, -(list.layoutInfo.viewportSize.height * .12f).toInt())
@@ -162,7 +216,22 @@ fun ReaderScreen(route: Route.QuranReader) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Spinner(p.accent, 36.dp, 3.dp) }
             return@Column
         }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        // Insights counts reading while the reader is on screen and in use.
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            com.satechdev.rafeeqapp.data.Insights.readerShown(true)
+            onDispose { com.satechdev.rafeeqapp.data.Insights.readerShown(false) }
+        }
+        Box(
+            Modifier.fillMaxSize().pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        com.satechdev.rafeeqapp.data.Insights.touch()
+                    }
+                }
+            },
+            contentAlignment = Alignment.TopCenter,
+        ) {
             LazyColumn(
                 Modifier.widthIn(max = 760.dp).fillMaxSize(),
                 state = list,
@@ -172,12 +241,21 @@ fun ReaderScreen(route: Route.QuranReader) {
                     when (item) {
                         is ReaderItem.Header -> SurahHeader(item.surah) {
                             items.firstNotNullOfOrNull { (it as? ReaderItem.Verse)?.ayah?.takeIf { a -> a.surahNumber == item.surah.number } }
-                                ?.let { playFrom(context, section, it) }
+                                ?.let { following = true; playFrom(context, section, it) }
                         }
-                        is ReaderItem.Verse -> AyahCard(item.ayah) { playFrom(context, section, item.ayah) }
+                        is ReaderItem.Verse -> AyahCard(item.ayah) { following = true; playFrom(context, section, item.ayah) }
                     }
                 }
                 item { Spacer(Modifier.navigationBarsPadding().height(if (audio.isVisible) MiniPlayerHeight else 0.dp)) }
+            }
+            androidx.compose.animation.AnimatedVisibility(
+                !following && reciting != null && !audio.isComplete && placement != 0,
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+                    .padding(bottom = (if (audio.isVisible) MiniPlayerHeight else 0.dp) + 16.dp),
+                enter = fadeIn(tween(AppMotion.FAST)) + scaleIn(tween(AppMotion.FAST), .85f),
+                exit = fadeOut(tween(AppMotion.FAST)) + scaleOut(tween(AppMotion.FAST), .85f),
+            ) {
+                FollowAlongButton(up = placement < 0) { following = true }
             }
         }
     }
@@ -300,11 +378,22 @@ private fun AyahCard(ayah: Ayah, onPlay: () -> Unit) {
     // On the ayah already chosen, play and pause carry on where it was.
     val tap = if (current && !audio.isComplete) QuranAudio::togglePlayPause else onPlay
     val card by animateColorAsState(if (current) p.highlight else p.card, tween(220, easing = AppMotion.easeOut), label = "ayah")
+    // Lit for a moment when opened from elsewhere: an accent edge and a warmer card.
+    // Opened from elsewhere: a light shade for a moment, the ayah still easy to read.
+    val shaded = ReaderState.lit == ayah.number && !current
+    val lit by animateFloatAsState(if (shaded) 1f else 0f, tween(if (shaded) 250 else 700, easing = AppMotion.easeOut), label = "lit")
     val ink by animateColorAsState(if (current) p.background else p.title, tween(220, easing = AppMotion.easeOut), label = "ink")
     val translationInk by animateColorAsState(if (current) p.card else p.title, tween(220, easing = AppMotion.easeOut), label = "translationInk")
     val reference = if (urdu) "القرآن ${localNumber(ayah.surahNumber)}:${localNumber(ayah.numberInSurah)}" else "${ayah.surahNumber}:${ayah.numberInSurah}"
 
-    Column(Modifier.fillMaxWidth().padding(bottom = 14.dp).clip(RoundedCornerShape(12.dp)).background(card).pressable(tap, scale = .99f)) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 14.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(lerp(card, p.title, .12f * lit))
+            .pressable(tap, scale = .99f),
+    ) {
         Column(Modifier.padding(12.dp)) {
             Txt(reference, style(15.sp, ink, FontWeight.Bold))
             Spacer(Modifier.height(8.dp))
@@ -450,5 +539,22 @@ fun QuranAyahPickerScreen(audio: Boolean = false) {
                 nav.pop()
             }
         }
+    }
+}
+
+/** Back to the ayah being recited, after the reader was scrolled away from it; the arrow points to where it is. */
+@Composable
+private fun FollowAlongButton(up: Boolean, onClick: () -> Unit) {
+    val p = palette
+    Row(
+        Modifier.pressable(onClick, scale = .94f).shadow(6.dp, CircleShape).clip(CircleShape).background(p.card)
+            .border(1.dp, p.accent.copy(alpha = .25f), CircleShape).padding(horizontal = 18.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AnimatedContent(up, transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }, label = "arrow") {
+            AppIcon(if (it) Glyph.ArrowUpward else Glyph.ArrowDownward, p.accent, 18.dp)
+        }
+        Spacer(Modifier.width(8.dp))
+        Txt(tr(R.string.followAlong), style(14.sp, p.accent, FontWeight.SemiBold), maxLines = 1)
     }
 }

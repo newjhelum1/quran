@@ -35,7 +35,9 @@
 
 
 # The Firebase config for release builds is project-specific; each developer adds their own.
-/android/app/src/release/google-services.json
+/android/app/src/rafeeqRelease/google-services.json
+/android/app/src/quranRelease/google-services.json
+/ios/Brands/*/Release/GoogleService-Info.plist
 /ios/Rafeeq/Release/GoogleService-Info.plist
 
 # Xcode

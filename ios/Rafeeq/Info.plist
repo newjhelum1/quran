@@ -36,7 +36,7 @@
 		<string>googlegmail</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.</string>
+	<string>$(LOCATION_USAGE)</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>NotoNastaliqUrdu.ttf</string>
@@ -57,7 +57,7 @@
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>LaunchBackground</string>
+		<string>$(LAUNCH_COLOR)</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

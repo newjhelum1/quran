@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Quran app's words where Rafeeq's name its app (scripts/strings.py checks every such string has one here,
+     or is Rafeeq's alone). -->
+<resources>
+    <string name="appTitle">Quran</string>
+    <string name="onboardingAppName">Quran</string>
+    <string name="enableRemindersMessage">Notifications are turned off for this app. Prayer reminders won\'t be delivered until you allow them.</string>
+    <string name="enableRemindersSteps">Tap \"Open Settings\", then enable notifications for this app.</string>
+    <string name="exactAlarmMessage">This app can\'t deliver reminders at exact prayer times because the \'Alarms &amp; Reminders\' permission is not granted. Notifications may arrive late.</string>
+    <string name="exactAlarmSteps">Tap \"Open Settings\", find \"Alarms &amp; Reminders\", and enable it for this app.</string>
+    <string name="exitAppConfirmation">Are you sure you want to exit?</string>
+    <string name="homeAdFreeMessage">This is an ad-free Islamic app. Share it with your friends and family to earn hasanah and benefit the whole ummah.</string>
+    <string name="homeShareRafeeq">Share this app</string>
+    <string name="homeShareSubtitle">A card to share this app with others</string>
+    <string name="licensesIntro">This app is built on these open-source packages. Thank you to everyone who made them.</string>
+    <string name="licensesSubtitle">Open-source packages used in this app</string>
+    <string name="onboardingNotificationsDescription">Never miss a prayer. The app can gently remind you when it is time to pray.</string>
+    <string name="permissionsDescription">To provide you with accurate prayer times, Qibla direction, and prayer reminders, the app needs access to your location and notifications.</string>
+    <string name="settingsSectionSupport">Support us</string>
+    <string name="shareThisAppSubtitle">Share this app with friends and family</string>
+    <string name="termsAndConditionsSubtitle">Using this app and its content</string>
+    <string name="updateDownloadedMessage">A new version of the app has been downloaded and is ready to be installed.</string>
+    <string name="firstNoteMessage">This app has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ and the Prophet ﷺ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.</string>
+    <string name="feedbackPlaceholder">Tell us what you found, or what you would like to see in the app</string>
+    <string name="release200Intro">The Quran with Urdu translation and the 16 line Mushaf, prayer times with Azan, the Qibla, the Hijri calendar, the 99 Names and more, in one ad-free app.</string>
+    <!-- After the name "Quran", so the name is not said twice. -->
+    <string name="onboardingTagline">Qiblah &amp; Accurate Prayer Times</string>
+    <string name="onboardingStoreName">Quran: Qibla &amp; Prayer Times</string>
+</resources>

@@ -75,108 +75,81 @@ enum DeviceInfo {
 
 /// Feedback: a mistake in the content, a wrong time, something broken or a feature to ask
 /// for. The person picks what it is about and writes; the phone's details are filled in and
-/// cannot be changed; Send opens Mail or Gmail with it all ready for support@teamsazen.com.
+/// cannot be changed; Send opens Mail or Gmail with it all ready for the support address.
 struct FeedbackScreen: View {
     @Environment(Navigator.self) private var nav
-    @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
     @Environment(\.openURL) private var openURL
     @State private var kind = FeedbackKind.ayah
     @State private var message = ""
     @State private var choosing = false
+    @State private var copied = 0
     @State private var composing = false
     @FocusState private var typing: Bool
 
     private var ready: Bool { !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        VStack(spacing: 0) {
-            AppBar(tr("feedback"), onBack: { nav.pop() })
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    SectionTitle(tr("feedbackAbout"))
-                    Spacer().frame(height: 10)
-                    Menu {
-                        Picker(selection: $kind) {
-                            ForEach(FeedbackKind.allCases) { Text(tr($0.labelKey)).tag($0) }
-                        } label: { EmptyView() }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Txt(tr(kind.labelKey), 15, p.title, .semibold, lines: 1)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Icon(.arrowDown, p.subtitle, 22)
-                        }
-                        .padding(.horizontal, 14)
-                        .frame(height: 52)
-                        .background(p.card, in: RoundedRectangle(cornerRadius: 12))
-                    }
-
-                    Spacer().frame(height: 22)
-                    SectionTitle(tr("feedbackMessage"))
-                    Spacer().frame(height: 10)
-                    ZStack(alignment: .topLeading) {
-                        if message.isEmpty {
-                            Txt(tr("feedbackPlaceholder"), 15, p.subtitle.opacity(0.7))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 14)
-                                .allowsHitTesting(false)
-                        }
-                        TextEditor(text: $message)
-                            .focused($typing)
-                            .font(.system(size: 15))
-                            .foregroundStyle(p.title)
-                            .scrollContentBackground(.hidden)
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 6)
-                    }
-                    .frame(minHeight: 150)
-                    .background(p.card, in: RoundedRectangle(cornerRadius: 12))
-
-                    Spacer().frame(height: 22)
-                    SectionTitle(tr("feedbackDevice"))
-                    Spacer().frame(height: 10)
-                    VStack(spacing: 0) {
-                        DetailRow(label: tr("feedbackAppVersion"), value: DeviceInfo.appVersion)
-                        Rectangle().fill(p.divider).frame(height: 1)
-                        DetailRow(label: tr("feedbackSystem"), value: UIDevice.current.systemVersion)
-                        Rectangle().fill(p.divider).frame(height: 1)
-                        DetailRow(label: tr("feedbackDeviceModel"), value: DeviceInfo.model)
-                        Rectangle().fill(p.divider).frame(height: 1)
-                        DetailRow(label: tr("language"), value: languageLabel(language))
-                    }
-                    .background(p.card, in: RoundedRectangle(cornerRadius: 12))
-                    Spacer().frame(height: 8)
-                    Txt(tr("feedbackDeviceNote"), 13, p.subtitle)
-                        .padding(.horizontal, 4)
+        let apps = MailApp.allCases.filter(\.available)
+        List {
+            Section {
+                Picker(selection: $kind) {
+                    ForEach(FeedbackKind.allCases) { Text(tr($0.labelKey)).tag($0) }
+                } label: {
+                    Text(tr("feedbackAbout")).settingsFont(.body)
                 }
-                .padding(.horizontal, 12)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
-                .frame(maxWidth: 760)
-                .frame(maxWidth: .infinity)
+                .pickerStyle(.menu)
             }
-            .scrollDismissesKeyboard(.interactively)
-            Txt(tr("feedbackSend"), 16, ready ? .white : p.subtitle, .semibold)
-                .frame(maxWidth: .infinity)
-                .frame(height: 52)
-                .background(ready ? p.accent : p.card, in: RoundedRectangle(cornerRadius: 14))
-                .pressable(scale: 0.97) { if ready { typing = false; choosing = true } }
-                .animation(.easeOut(duration: 0.2), value: ready)
-                .padding(.horizontal, 12)
-                .padding(.top, 8)
-                .padding(.bottom, 12)
-                .frame(maxWidth: 760)
+
+            Section {
+                TextField(tr("feedbackPlaceholder"), text: $message, axis: .vertical)
+                    .settingsFont(.body)
+                    .lineLimit(6, reservesSpace: true)
+                    .focused($typing)
+            } header: {
+                SettingsSectionHeader(title: tr("feedbackMessage"))
+            }
+
+            Section {
+                LabeledContent(tr("feedbackAppVersion"), value: DeviceInfo.appVersion)
+                LabeledContent(tr("feedbackSystem"), value: UIDevice.current.systemVersion)
+                LabeledContent(tr("feedbackDeviceModel"), value: DeviceInfo.model)
+                LabeledContent(tr("language"), value: languageLabel(language))
+            } header: {
+                SettingsSectionHeader(title: tr("feedbackDevice"))
+            } footer: {
+                Text(tr("feedbackDeviceNote")).settingsFont(.footnote)
+            }
+            .settingsFont(.body)
         }
-        .background(p.background)
-        .sheet(isPresented: $choosing) {
-            SendWithSheet { app in
-                choosing = false
-                Task {
-                    try? await Task.sleep(for: .milliseconds(350))
-                    send(with: app)
+        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .scrollDismissesKeyboard(.interactively)
+        .settingsPageTitle(tr("feedback"))
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(tr("feedbackSend")) {
+                    typing = false
+                    choosing = true
                 }
+                .disabled(!ready)
             }
         }
+        .confirmationDialog(tr("feedbackSendWith"), isPresented: $choosing, titleVisibility: .visible) {
+            ForEach(apps) { app in
+                Button(app == .mail ? "Mail" : "Gmail") { send(with: app) }
+            }
+            if apps.isEmpty {
+                Button(tr("copyEmail")) {
+                    UIPasteboard.general.string = Links.supportEmail
+                    copied += 1
+                    Toast.show(Links.supportEmail)
+                }
+            }
+            Button(tr("cancel"), role: .cancel) {}
+        } message: {
+            Text(apps.isEmpty ? tr("feedbackNoMailApp", Links.supportEmail) : tr("feedbackSendWithSubtitle", Links.supportEmail))
+        }
+        .haptic(.success, trigger: copied)
         .sheet(isPresented: $composing) {
             MailComposer(subject: subject, body: emailBody) { sent in
                 composing = false
@@ -189,7 +162,7 @@ struct FeedbackScreen: View {
         }
     }
 
-    private var subject: String { "Rafeeq: \(kind.subject)" }
+    private var subject: String { "\(Brand.quran ? "Quran" : "Rafeeq"): \(kind.subject)" }
 
     private var emailBody: String {
         "\(message.trimmingCharacters(in: .whitespacesAndNewlines))\n\n\n— \(DeviceInfo.block(language: language.rtl ? "Urdu" : "English"))\n"
@@ -213,23 +186,6 @@ struct FeedbackScreen: View {
     }
 }
 
-/// One line of the phone's details: what it is, and its value.
-private struct DetailRow: View {
-    let label: String
-    let value: String
-    @Environment(\.palette) private var p
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Txt(label, 14, p.subtitle, lines: 1)
-            Spacer(minLength: 8)
-            Txt(value, 14, p.title, .semibold, lines: 1, tabular: true)
-        }
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-    }
-}
-
 /// The mail apps a message can go with.
 enum MailApp: CaseIterable, Identifiable {
     case mail, gmail
@@ -240,86 +196,6 @@ enum MailApp: CaseIterable, Identifiable {
         case .mail: MFMailComposeViewController.canSendMail()
         case .gmail: UIApplication.shared.canOpenURL(URL(string: "googlegmail://")!)
         }
-    }
-}
-
-/// Which app to send with: Mail, Gmail or both, whichever the phone has, each with its own
-/// mark so it is plain where the message goes.
-private struct SendWithSheet: View {
-    let pick: (MailApp) -> Void
-    @Environment(\.palette) private var p
-    @State private var height: CGFloat = 300
-
-    var body: some View {
-        let apps = MailApp.allCases.filter(\.available)
-        VStack(alignment: .leading, spacing: 0) {
-            Txt(tr("feedbackSendWith"), 20, p.title, .bold)
-            Spacer().frame(height: 4)
-            Txt(apps.isEmpty ? tr("feedbackNoMailApp", Links.supportEmail) : tr("feedbackSendWithSubtitle", Links.supportEmail), 14, p.subtitle)
-            Spacer().frame(height: 18)
-            if apps.isEmpty {
-                HStack(spacing: 12) {
-                    Icon(.mail, p.accent, 22)
-                    Txt(Links.supportEmail, 15, p.title, .semibold, lines: 1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .padding(.horizontal, 14)
-                .frame(height: 56)
-                .background(p.card, in: RoundedRectangle(cornerRadius: 14))
-                .pressable {
-                    UIPasteboard.general.string = Links.supportEmail
-                    Toast.show(Links.supportEmail)
-                }
-            }
-            VStack(spacing: 8) {
-                ForEach(apps) { app in
-                    HStack(spacing: 14) {
-                        MailAppMark(app: app)
-                        Txt(app == .mail ? "Mail" : "Gmail", 16, p.title, .semibold, lines: 1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Icon(.chevronRight, p.subtitle, 20)
-                    }
-                    .padding(.horizontal, 12)
-                    .frame(height: 64)
-                    .background(p.card, in: RoundedRectangle(cornerRadius: 14))
-                    .pressable { pick(app) }
-                }
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.top, 28)
-        .padding(.bottom, 12)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-        .presentationDetents([.height(height)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(p.background)
-        .blursBehind()
-    }
-}
-
-/// The app's mark on a tile: Mail's white envelope on blue, Gmail's M in its red on white.
-private struct MailAppMark: View {
-    let app: MailApp
-
-    var body: some View {
-        Group {
-            switch app {
-            case .mail:
-                RoundedRectangle(cornerRadius: 9)
-                    .fill(LinearGradient(colors: [Color(hex: 0x1E9BFF), Color(hex: 0x0A6CF0)], startPoint: .top, endPoint: .bottom))
-                    .overlay { Icon(.mail, .white, 22) }
-            case .gmail:
-                RoundedRectangle(cornerRadius: 9)
-                    .fill(.white)
-                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(Color.black.opacity(0.08), lineWidth: 1))
-                    .overlay {
-                        Image("BrandGmail").renderingMode(.template).resizable().scaledToFit()
-                            .foregroundStyle(Color(hex: 0xEA4335))
-                            .frame(width: 22, height: 22)
-                    }
-            }
-        }
-        .frame(width: 40, height: 40)
     }
 }
 

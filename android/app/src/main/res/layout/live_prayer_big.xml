@@ -122,7 +122,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/lp_time0"
@@ -130,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -149,7 +149,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/lp_time1"
@@ -157,7 +157,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -176,7 +176,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/lp_time2"
@@ -184,7 +184,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -203,7 +203,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/lp_time3"
@@ -211,7 +211,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -230,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/lp_time4"
@@ -238,7 +238,34 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textAppearance="@android:style/TextAppearance.Material.Notification"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/lp_col5"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp">
+
+            <TextView
+                android:id="@+id/lp_name5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@android:style/TextAppearance.Material.Notification"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/lp_time5"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textAppearance="@android:style/TextAppearance.Material.Notification"
+                android:textSize="11sp" />
         </LinearLayout>
 
     </LinearLayout>

@@ -1,0 +1,14 @@
+Use your image generation tool. Make two premium app-icon artworks of a luxurious leather-bound Quran cover, as a top icon designer would render it (Apple Design Award quality, photoreal 3D, soft studio light from the top-left).
+
+The composition (identical in both files, only the leather colour differs):
+- The square is filled edge to edge by the front cover of a thick hardbound book, seen straight on. No background around it, no rounded corners, no border: the phone rounds the corners itself.
+- Along the right edge and along the bottom edge, a thin strip of the cream page block shows, with fine page lines, as if the cover sits slightly up and to the left of the pages.
+- A small gold satin ribbon bookmark peeks out at the bottom right, over the page edge.
+- Soft-grain, slightly glossy leather with a subtle embossed border line inset a little from the edges, and a soft vignette towards the corners.
+- In the exact centre, a round ornate medallion about 62% of the width: an intricate Islamic arabesque filigree ring in warm brushed gold with fine engraved detail, a little raised, catching the light. INSIDE the ring, a smooth, plain, slightly recessed disc of very dark leather (almost black, a hint of the leather colour) about 60% of the medallion's width, completely EMPTY: no letters, no calligraphy, no pattern, no symbols in the disc. Our own calligraphy will be placed there later.
+- NO text, NO letters, NO Arabic, NO numbers anywhere in the image. No sparkles, no lens flare.
+
+Save these PNG files in the current directory (copy each generated image here), both 1024x1024, with the SAME composition, camera, lighting and medallion as each other:
+1. cover-green.png: rich deep emerald / bottle-green leather (like #0F4A3C to #0A3329), warm gold medallion.
+2. cover-blue.png: rich deep royal blue leather (like #1E3A8A to #0B1A4F), warm gold medallion.
+Run `ls -la` at the end to confirm both files exist.

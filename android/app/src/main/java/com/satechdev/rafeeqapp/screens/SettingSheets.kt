@@ -1,5 +1,8 @@
 package com.satechdev.rafeeqapp.screens
 
+import com.satechdev.rafeeqapp.data.HomeLayout
+import com.satechdev.rafeeqapp.data.prayer.NotificationTiming
+
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -32,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import com.satechdev.rafeeqapp.BuildConfig
 import com.satechdev.rafeeqapp.R
 import com.satechdev.rafeeqapp.Toast
 import com.satechdev.rafeeqapp.data.Analytics
@@ -109,6 +113,15 @@ fun showHijriCorrectionSheet(scope: CoroutineScope) = Sheets.show {
     }
 }
 
+/** How early the reminders come: on time, or 5, 10 or 15 minutes before. */
+fun showNotificationTimingSheet(scope: CoroutineScope) = Sheets.show {
+    val language = Settings.language
+    Options(Glyph.Schedule, timingTitle(language), NotificationTiming.entries, Settings.notifications.timing, { timingLabel(it, language) }) {
+        Settings.setNotificationTiming(it)
+        scope.launch { delay(SETTLE_MS); Sheets.close() }
+    }
+}
+
 fun showTimeFormatSheet(scope: CoroutineScope) = Sheets.show {
     Options(Glyph.Schedule, tr(R.string.timeFormat), TimeFormat.entries, Settings.timeFormat, { tr(it.label) }) {
         Settings.setTimeFormat(it)
@@ -116,9 +129,31 @@ fun showTimeFormatSheet(scope: CoroutineScope) = Sheets.show {
     }
 }
 
+/** The bottom bar: icons and their names, or icons only. */
+fun showTabBarSheet(scope: CoroutineScope) = Sheets.show {
+    Options(Glyph.Apps, tr(R.string.tabBarStyle), listOf(false, true), HomeLayout.tabIconsOnly, { tr(if (it) R.string.tabBarIconsOnly else R.string.tabBarLabels) }) {
+        HomeLayout.tabIconsOnly = it
+        scope.launch { delay(SETTLE_MS); Sheets.close() }
+    }
+}
+
+/** Where Home's search is: the floating button, an icon in the top bar, or a search bar. */
+fun showSearchPlaceSheet(scope: CoroutineScope) = Sheets.show {
+    Options(Glyph.Search, tr(R.string.searchPlace), listOf("floating", "appBar", "field"), HomeLayout.searchPlace, { tr(searchPlaceLabel(it)) }) {
+        HomeLayout.searchPlace = it
+        scope.launch { delay(SETTLE_MS); Sheets.close() }
+    }
+}
+
+fun searchPlaceLabel(place: String) = when (place) {
+    "appBar" -> R.string.searchPlaceAppBar
+    "field" -> R.string.searchPlaceField
+    else -> R.string.searchPlaceFloating
+}
+
 /** The sheet's heading: an icon in a soft circle, then the title. */
 @Composable
-private fun SheetHeading(icon: Glyph, title: String) {
+internal fun SheetHeading(icon: Glyph, title: String) {
     val p = palette
     Reveal(60) {
         Box(Modifier.size(64.dp).clip(CircleShape).background(p.accent.copy(alpha = .1f)), contentAlignment = Alignment.Center) {
@@ -173,6 +208,8 @@ val otherApps = listOf(
 )
 
 const val SAZEN_WEBSITE = "https://teamsazen.com"
+/** Who made the app, whose website Settings opens: Sazen for Rafeeq, bVoir for the Quran app. */
+val MAKER_WEBSITE = if (BuildConfig.QURAN) "https://www.bvoir.com" else SAZEN_WEBSITE
 
 fun showOtherAppsSheet() = Sheets.show {
     val context = LocalContext.current
