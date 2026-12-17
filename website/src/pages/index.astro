@@ -56,9 +56,13 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
         <ul class="ticks"><li>Free</li><li>No ads</li><li>Open source</li></ul>
       </div>
       <div class="hero-phones" data-float>
-        <div class="ph ph-left" data-ph><Shot name="prayer" sizes="(max-width: 900px) 52vw, 320px" eager alt="Prayer times for today, the next prayer counting down" /></div>
-        <div class="ph ph-main" data-ph><Shot name="home" sizes="(max-width: 900px) 52vw, 320px" eager alt="Rafeeq’s home screen: the day’s prayers on a sky that follows the time" /></div>
-        <div class="ph ph-right" data-ph><Shot name="reader" sizes="(max-width: 900px) 52vw, 320px" eager alt="A surah in the reader, Arabic with its translation" /></div>
+        <div class="ph ph-left" data-ph><Shot name="prayer" ios="prayer" sizes="(max-width: 900px) 52vw, 320px" eager alt="Prayer times for today, the next prayer counting down" /></div>
+        <div class="ph ph-main" data-ph><Shot name="home" ios="home" sizes="(max-width: 900px) 52vw, 320px" eager alt="Rafeeq’s home screen: the day’s prayers on a sky that follows the time" /></div>
+        <div class="ph ph-right" data-ph><Shot name="reader" ios="search" sizes="(max-width: 900px) 52vw, 320px" eager alt="A surah in the reader, Arabic with its translation" /></div>
+      </div>
+      <div class="hero-mac">
+        <img src="/img/mac/home.webp" srcset="/img/mac/home-sm.webp 900w, /img/mac/home.webp 1600w" sizes="(max-width: 900px) 100vw, 60vw"
+          width="1600" height="1000" alt="Rafeeq on the Mac: the sidebar, the next prayer on the day’s sky and today’s times" loading="lazy" decoding="async" />
       </div>
     </div>
     <div class="marquee" aria-hidden="true">
@@ -75,8 +79,8 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
         <ul class="chips"><li>Translations</li><li>Choice of reciter</li><li>16 Line mushaf</li><li>Bookmarks</li></ul>
       </div>
       <div class="pair" data-drift>
-        <Shot name="mushaf" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="A page of the 16 Line IndoPak mushaf" />
-        <Shot name="surahs" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="All 114 surahs in the Qur’an tab" />
+        <Shot name="mushaf" ios="mushaf" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="A page of the 16 Line IndoPak mushaf" />
+        <Shot name="surahs" ios="reader" mac="android" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="All 114 surahs in the Qur’an tab" />
       </div>
     </div>
   </section>
@@ -120,8 +124,8 @@ const dots = prayers.slice(0, 4).map((p) => at(p.f));
   <section id="qibla" class="qibla">
     <div class="wrap row-grid">
       <div class="pair" data-drift>
-        <Shot name="qibla" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="The Qibla compass pointing to the Kaaba" />
-        <Shot name="namaz" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="The Namaz guide, step by step" />
+        <Shot name="qibla" ios="qibla" class="ph-main" sizes="(max-width: 900px) 52vw, 320px" alt="The Qibla compass pointing to the Kaaba" />
+        <Shot name="namaz" ios="namaz" mac="android" class="ph-side" sizes="(max-width: 900px) 44vw, 270px" alt="The Namaz guide, step by step" />
       </div>
       <div class="row-copy">
         <p class="eyebrow">Qibla</p>

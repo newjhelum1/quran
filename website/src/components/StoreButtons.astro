@@ -1,8 +1,8 @@
 ---
 // The two store badges, drawn like the official ones (black, a grey hairline, white type).
-// site.js keeps the one for the visitor's phone: Google Play on Android, the App Store on an
-// iPhone or iPad, and both on a computer. Until the App Store link is set its badge reads
-// "Coming soon".
+// Only the visitor's own store shows (global.css, by Base's data-device): Google Play on Android,
+// the App Store on an iPhone or iPad, and both on a computer; on a Mac the App Store badge says
+// Mac App Store, where the link opens. Until the App Store link is set its badge reads "Coming soon".
 import { site } from '../data/site';
 import { appStoreSvg, playSvg } from '../data/icons';
 interface Props { small?: boolean; class?: string }
@@ -12,7 +12,7 @@ const apple = site.appStoreUrl;
 <div class:list={['store-row', { 'store-nav': small }, className]}>
   <a class:list={['gp', { 'gp-nav': small }]} data-store="android" href={site.playStoreUrl} rel="noopener" aria-label="Get it on Google Play"><Fragment set:html={playSvg} /><span><small>Get it on</small><b>Google Play</b></span></a>
   {apple ? (
-    <a class:list={['gp', 'as', { 'gp-nav': small }]} data-store="ios" href={apple} rel="noopener" aria-label="Download on the App Store"><Fragment set:html={appStoreSvg} /><span><small>Download on the</small><b>App Store</b></span></a>
+    <a class:list={['gp', 'as', { 'gp-nav': small }]} data-store="ios" href={apple} rel="noopener" aria-label="Download on the App Store"><Fragment set:html={appStoreSvg} /><span><small>Download on the</small><b><span class="mac-only">Mac </span>App Store</b></span></a>
   ) : (
     <span class:list={['gp', 'as', 'soon', { 'gp-nav': small }]} data-store="ios" aria-label="Coming soon to the App Store"><Fragment set:html={appStoreSvg} /><span><small>Coming soon</small><b>App Store</b></span></span>
   )}

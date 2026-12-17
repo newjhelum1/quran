@@ -6,8 +6,9 @@ export const site = {
     'Rafeeq is a free, open-source Islamic app: the Holy Qur’an with translations and recitations, accurate prayer times, Qibla, Hijri calendar, Namaz guide and more, in English and Urdu.',
   email: 'support@teamsazen.com',
   playStoreUrl: 'https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp',
-  // Rafeeq on the App Store, once it is live; until then the badge reads "Coming soon".
-  appStoreUrl: '',
+  // Rafeeq on the App Store: iPhone, iPad and the Mac (where it opens the Mac App Store).
+  // Empty, the badge reads "Coming soon".
+  appStoreUrl: 'https://apps.apple.com/app/id6848578331',
   githubUrl: 'https://github.com/teamsazen/Rafeeq',
   privacyUrl: '/privacy',
   termsUrl: '/terms',
