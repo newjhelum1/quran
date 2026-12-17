@@ -18,7 +18,7 @@ struct RootView: View {
         let wide = sizeClass == .regular && nav.onboarded
         Group {
             if wide {
-                SidebarShell(destination: destination, systemBar: systemBar)
+                SidebarShell(destination: destination, systemBar: systemBar, showPlayer: !ownsPlayer)
             } else {
                 stack(palette)
             }
@@ -32,7 +32,8 @@ struct RootView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             // The player floats over pushed screens in glass, and their lists keep its room at
             // the end, as the tabs do; the tabs and the reader place it themselves.
-            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer, floating: true)
+            // Beside the sidebar it sits in the page's own column (SidebarShell).
+            MiniPlayerSlot(place: .elsewhere, show: !ownsPlayer && !wide, floating: true)
         }
         // Softly out of focus behind an open sheet.
         .blur(radius: SheetBlur.shared.open > 0 ? SheetBlur.radius : 0, opaque: true)
@@ -50,6 +51,9 @@ struct RootView: View {
         .environment(\.layoutDirection, language.rtl ? .rightToLeft : .leftToRight)
         .environment(\.locale, Locale(identifier: language.code))
         .preferredColorScheme(mode == .system ? nil : (mode == .dark ? .dark : .light))
+        .onChange(of: mode, initial: true) {
+            WindowTheme.apply(mode == .system ? .unspecified : (mode == .dark ? .dark : .light))
+        }
         .tint(palette.accent)
         .task(priority: .background) { await AppData.shared.warmUp() }
     }

@@ -38,6 +38,8 @@ struct SidebarShell<Destination: View>: View {
     let destination: (Route) -> Destination
     /// Whether a page sits under the system bar (RootView.systemBar).
     let systemBar: (Route) -> Bool
+    /// Whether the mini player shows under the page (the reader places its own).
+    let showPlayer: Bool
 
     var body: some View {
         @Bindable var nav = nav
@@ -74,10 +76,16 @@ struct SidebarShell<Destination: View>: View {
             }
             // A new start: the screens pushed over the last one go with it.
             .id(nav.place)
+            // The player under the page, a player's width in its middle, not the window's.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                MiniPlayerSlot(place: .elsewhere, show: showPlayer, floating: true, maxWidth: 620)
+            }
         }
         .navigationSplitViewStyle(.balanced)
         .tint(p.accent)
         .haptic(.selection, trigger: nav.place)
+        // The note shown once on first reaching Home, as with the tabs.
+        .firstLaunchNote(onHome: nav.place == .tab(.home) && nav.path.isEmpty)
     }
 
     /// The tab or page the sidebar has open.
@@ -93,6 +101,8 @@ struct SidebarShell<Destination: View>: View {
                 case .settings: SettingsScreen()
                 }
             }
+            // The Mac's window title: the open page's, not one left from a screen before.
+            .macTitle(tr(tab.labelKey))
             .toolbar(.hidden, for: .navigationBar)
             .background(p.background.ignoresSafeArea())
         case .page(let route):
@@ -119,3 +129,4 @@ struct SidebarShell<Destination: View>: View {
         .tag(place)
     }
 }
+

@@ -64,7 +64,7 @@ struct HomeScreen: View {
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
-            .readableMargins()
+            .readableMargins(ReadableWidth.board)
             .scrollDismissesKeyboard(.immediately)
             .task(id: query) { await search.find(query, asmaUnNabi: features.asmaUnNabi) }
             .animation(.smooth(duration: 0.4), value: countdown == nil)

@@ -11,6 +11,8 @@ private let autoScrollKey = "isQuranAutoScrollEnabled"
 final class SixteenLineJump {
     static let shared = SixteenLineJump()
     var to: SixteenLinePosition?
+    /// A page to turn to with the page's own motion: the buttons and arrow keys.
+    var turn: Int?
 }
 
 /// The IndoPak 16 line mushaf, read page by page under the system bar (the surah, juz and
@@ -27,6 +29,7 @@ struct SixteenLineScreen: View {
     /// A wide window (iPad on its side, the Mac) shows two pages open side by side, as a book.
     @State private var spread = false
     @Environment(\.accessibilityReduceMotion) private var still
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let urdu = language.rtl
@@ -44,6 +47,7 @@ struct SixteenLineScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
+            .overlay { if let quran, text != nil { turnButtons(quran) } }
             .onGeometryChange(for: Bool.self) { geo in
                 // Two pages when each still gets most of a page's own width.
                 geo.size.width >= 900 && geo.size.width > geo.size.height * 1.2
@@ -99,6 +103,48 @@ struct SixteenLineScreen: View {
 }
 
 extension SixteenLineScreen {
+    /**
+     * Turning without a swipe, as on the Mac or an iPad with a keyboard: an arrow at each side
+     * and the arrow keys. A mushaf is read right to left, so the next page is to the left.
+     */
+    fileprivate func turnButtons(_ quran: SixteenLineQuran) -> some View {
+        let step = spread ? 2 : 1
+        let right = spread && page % 2 == 0 ? page - 1 : page
+        let next = right + step <= quran.pageCount ? right + step : nil
+        let previous = right - step >= 1 ? right - step : nil
+        return HStack {
+            turnButton("chevron.left", tr("sixteenLineNextPage"), next, key: .leftArrow)
+            Spacer()
+            turnButton("chevron.right", tr("sixteenLinePreviousPage"), previous, key: .rightArrow)
+        }
+        .padding(.horizontal, 10)
+        // The arrows themselves only where a pointer is: swipes turn the page on a touch screen.
+        .opacity(sizeClass == .regular ? 1 : 0)
+        .allowsHitTesting(sizeClass == .regular)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func turnButton(_ icon: String, _ label: String, _ target: Int?, key: KeyEquivalent) -> some View {
+        Button {
+            if let target { SixteenLineJump.shared.turn = target }
+        } label: {
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(p.accent)
+                .frame(width: 40, height: 64)
+                .background(p.card.opacity(0.92), in: Capsule())
+                .overlay(Capsule().strokeBorder(p.accent.opacity(0.25), lineWidth: 1))
+                .shadow(color: .black.opacity(0.08), radius: 4, y: 1)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .keyboardShortcut(key, modifiers: [])
+        .disabled(target == nil)
+        .opacity(target == nil ? 0.3 : 1)
+        .accessibilityLabel(label)
+        .help(label)
+    }
+
     /// The Mac's toolbar shows the surah and page as the window's title.
     fileprivate func macTitle(_ urdu: Bool) -> String {
         guard let quran, let text else { return tr("sixteenLineQuran") }
@@ -151,6 +197,12 @@ private struct MushafPager: UIViewControllerRepresentable {
             jump.to = nil
             coordinator.highlight = to.line.map { (to.page, $0) }
             coordinator.show(to.page, animated: false)
+        }
+        // A turn from the arrows, with the page's own motion.
+        if let turn = jump.turn {
+            jump.turn = nil
+            // After this update: the page it sets would be lost inside one.
+            DispatchQueue.main.async { coordinator.show(turn, animated: true) }
         }
         // Turn to follow the recitation.
         if playing != coordinator.followed {

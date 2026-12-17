@@ -68,6 +68,14 @@ enum DevDriver {
             window?.rootViewController?.dismiss(animated: false)
             try? await Task.sleep(for: .milliseconds(400))
         case "root": nav.path.removeAll()
+        case "turn":
+            guard args.count == 2, let page = Int(args[1]) else { return "turn?" }
+            SixteenLineJump.shared.turn = page
+        case "play":
+            // A surah, paused at once: the mini player shows, nothing is heard for long.
+            await QuranAudio.shared.playSurah(Int(args.count == 2 ? args[1] : "1") ?? 1, startAyah: 1)
+            try? await Task.sleep(for: .milliseconds(800))
+            if QuranAudio.shared.state.isPlaying { QuranAudio.shared.togglePlayPause() }
         case "theme":
             guard args.count == 2, let mode = ThemeMode(rawValue: args[1]) else { return "theme?" }
             settings.setThemeMode(mode)

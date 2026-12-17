@@ -23,6 +23,7 @@ struct SixteenLineIndexScreen: View {
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .frame(maxWidth: ReadableWidth.list + 24)
             if let quran, let text {
                 let query = IndexQuery(search, pageCount: quran.pageCount)
                 SegmentPager(selection: $tab) { shown in

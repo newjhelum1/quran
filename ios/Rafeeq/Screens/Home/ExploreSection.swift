@@ -5,12 +5,13 @@ struct ExploreSection: View {
     @Environment(Navigator.self) private var nav
     @Environment(Features.self) private var features
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var count = 2
 
     var body: some View {
         let items = exploreCatalog(asmaUnNabi: features.asmaUnNabi).filter { HomeLayout.shared.shows($0.id) }
         Section {
-            // Four to a row on a wide screen.
-            let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: sizeClass == .regular ? 4 : 2)
+            // Two to a row on a phone; on wider screens as many as fit, up to six.
+            let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(items, id: \.id) { item in
                     ExploreTile(label: tr(exploreTitleKey(item.id)), icon: item.icon) { open(item.id) }
@@ -18,6 +19,9 @@ struct ExploreSection: View {
             }
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
+            .onGeometryChange(for: Int.self) { geo in
+                sizeClass == .regular ? min(6, max(2, Int((geo.size.width + 10) / 210))) : 2
+            } action: { count = $0 }
         } header: {
             HomeSectionHeader(title: tr("homeExplore"), edit: customize)
         }

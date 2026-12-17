@@ -27,6 +27,7 @@ struct TabTopBar: View {
     static let rowHeight: CGFloat = 52
 
     @Environment(Navigator.self) private var nav
+    @State private var margin: CGFloat = 12
 
     var body: some View {
         // With the sidebar there is no way back to Home here, as on Home itself.
@@ -56,9 +57,9 @@ struct TabTopBar: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 16)
-        .frame(maxWidth: width + 8)
-        .frame(maxWidth: .infinity)
+        // In line with the list under it: its margin, and 4 more.
+        .padding(.horizontal, margin + 4)
+        .onGeometryChange(for: CGFloat.self) { readableMargin($0, width) } action: { margin = $0 }
         .padding(.bottom, collapsed ? 12 : 0)
         .background {
             if collapsed {
