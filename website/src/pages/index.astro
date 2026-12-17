@@ -39,6 +39,14 @@ const qiblaPoints: [keyof typeof icons, string, string][] = [
   ['watch', 'On your wrist', 'The Qibla on the Apple Watch too.'],
 ];
 
+// Inside the app: three rows that roll by, as on the iPhone onboarding (OnboardingMarquee): the
+// iPhone, Android and the Mac, the middle one the other way. Light and dark screens take turns.
+const iosScreens = ['home-light', 'prayer-dark', 'reader-light', 'qibla-dark', 'hijri-light', 'asma-dark', 'sixteen-light', 'namaz-dark', 'search-light', 'quran-dark', 'insights-light', 'home-urdu-dark', 'nabi-light', 'wudu-dark', 'settings-light',
+  'home-dark', 'prayer-light', 'reader-dark', 'qibla-light', 'hijri-dark', 'asma-light', 'sixteen-dark', 'namaz-light', 'search-dark', 'quran-light', 'insights-dark', 'home-urdu-light', 'nabi-dark', 'wudu-light', 'settings-dark'];
+const androidScreens = ['home-light', 'prayer-dark', 'reader-light', 'qibla-dark', 'hijri-light', 'asma-dark', 'sixteen-light', 'namaz-dark', 'search-light', 'surahs-dark', 'ayah-light', 'insights-dark', 'nabi-light', 'settings-dark',
+  'home-dark', 'prayer-light', 'reader-dark', 'qibla-light', 'hijri-dark', 'asma-light', 'sixteen-dark', 'namaz-light', 'search-dark', 'surahs-light', 'ayah-dark', 'insights-light', 'nabi-dark', 'settings-light'];
+const macScreens = ['home', 'reader', 'prayer', 'sixteen', 'hijri', 'asma', 'quran', 'namaz'];
+
 // Everything else in the app, each in a line or two.
 const features: [keyof typeof icons, string, string][] = [
   ['bell', 'Adhan on time', 'A gentle reminder or the full adhan for every prayer, set one by one.'],
@@ -133,6 +141,31 @@ const downloads = [
           <div class="tile-copy"><p class="tile-os">{devices[4].os}</p><h3>{devices[4].name}</h3><p>{devices[4].text}</p></div>
           <div class="tile-watches"><Screen device="watch" name="today" sizes="160px" alt="Today’s prayer times on the Apple Watch" /><Screen device="watch" name="qibla" sizes="160px" alt="The Qibla on the Apple Watch" /></div>
         </article>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="inside" class="inside">
+    <div class="wrap">
+      <div class="head head-center">
+        <p class="eyebrow">Inside the app</p>
+        <h2>Every screen,<br>light and dark.</h2>
+        <p class="sub">The iPhone, Android and the Mac, as they really look. Hover a row to hold it still.</p>
+      </div>
+    </div>
+    <div class="rolls" aria-label="Screens of Rafeeq on the iPhone, Android and the Mac">
+      <div class="roll roll-phone" data-speed="34" data-label="iPhone">
+        <span class="roll-tag">iPhone</span>
+        <div class="roll-track">{[0, 1].map((copy) => iosScreens.map((n) => <img src={`/img/gallery/ios/${n}.webp`} width="480" height="966" alt={copy ? '' : `Rafeeq on the iPhone: ${n.replace(/-(light|dark)$/, '').replace('-', ' ')}, ${n.endsWith('dark') ? 'dark' : 'light'}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
+      </div>
+      <div class="roll roll-phone roll-rev" data-speed="26">
+        <span class="roll-tag">Android</span>
+        <div class="roll-track">{[0, 1].map((copy) => androidScreens.map((n) => <img src={`/img/gallery/android/${n}.webp`} width="480" height="966" alt={copy ? '' : `Rafeeq on Android: ${n.replace(/-(light|dark)$/, '')}, ${n.endsWith('dark') ? 'dark' : 'light'}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
+      </div>
+      <div class="roll roll-mac" data-speed="40">
+        <span class="roll-tag">Mac</span>
+        <div class="roll-track">{[0, 1].map((copy) => macScreens.map((n) => <img src={`/img/mac/${n}-sm.webp`} width="900" height="563" alt={copy ? '' : `Rafeeq on the Mac: ${n}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
       </div>
     </div>
   </section>

@@ -6,6 +6,17 @@ import Lenis from 'lenis';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasIO = 'IntersectionObserver' in window;
 
+// The rolling rows of screens: each keeps its own pace in px a second, whatever its length
+// (the track holds two copies, so half its width is one lap).
+const pace = () => document.querySelectorAll('.roll').forEach((row) => {
+  const track = row.querySelector('.roll-track');
+  const lap = track.scrollWidth / 2;
+  if (lap) track.style.setProperty('--roll', `${lap / Number(row.dataset.speed || 30)}s`);
+});
+pace();
+addEventListener('load', pace);
+addEventListener('resize', pace);
+
 if (!reduce) {
   // Header links glide to their section quickly (0.6 s), not with the slow wheel easing.
   const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -90, duration: 0.6, easing: (t) => 1 - Math.pow(1 - t, 3) } });
@@ -47,7 +58,7 @@ if (hasIO && !reduce) {
     h.classList.add('lines');
   });
 
-  const items = document.querySelectorAll('.head, .row-copy > :not(h2):not(.typed), .tile, .scene, .strip, .adv-list article, .deep-copy, .sunpath, .typed, .dl-card, .final-ar, .dl-page > *, .legal-body section, .toc');
+  const items = document.querySelectorAll('.head, .rolls, .row-copy > :not(h2):not(.typed), .tile, .scene, .strip, .adv-list article, .deep-copy, .sunpath, .typed, .dl-card, .final-ar, .dl-page > *, .legal-body section, .toc');
   items.forEach((el, i) => {
     el.classList.add('reveal');
     el.style.transitionDelay = `${(i % 3) * 70}ms`;

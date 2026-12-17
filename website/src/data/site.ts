@@ -18,6 +18,7 @@ export const site = {
 
 export const nav = [
   { href: '/#devices', label: 'Devices' },
+  { href: '/#inside', label: 'Screens' },
   { href: '/#quran', label: 'Qur’an' },
   { href: '/#prayer', label: 'Prayer' },
   { href: '/#qibla', label: 'Qibla' },
