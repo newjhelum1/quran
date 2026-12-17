@@ -591,8 +591,10 @@
 "sixteenLineJuzRub" = "Quarter";
 "sixteenLineJuzSalasa" = "Third Quarter";
 "sixteenLineJuzStart" = "Start";
+"sixteenLineNextPage" = "Next page";
 "sixteenLineNoMatch" = "Nothing found for “%1$@”";
 "sixteenLinePageNumber" = "Page %1$@";
+"sixteenLinePreviousPage" = "Previous page";
 "sixteenLineQuran" = "16 Line Quran";
 "sixteenLineQuranSubtitle" = "Read 16 Line Tajweedi Quran";
 "sixteenLineSearchHint" = "Surah, juz or page number";
@@ -738,5 +740,10 @@
 "volumeNotification" = "Notification Volume";
 "volumeNotificationDesc" = "Standard notification volume level";
 "waitingForLocation" = "Waiting for location...";
+"watchComplicationDescription" = "The next prayer, its time and how long until it.";
+"watchNeedsLocation" = "Open Rafeeq on your iPhone once, or use this watch's location, to see the prayer times here.";
+"watchNextPrayer" = "Next Prayer";
+"watchToday" = "Today";
+"watchUseLocation" = "Use Watch Location";
 "website" = "Website";
 "websiteSubtitle" = "Our official website";

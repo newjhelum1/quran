@@ -12,6 +12,7 @@ struct RafeeqApp: App {
         Features.shared.start()
         Reminders.shared.start()
         Insights.shared.start()
+        WatchSync.shared.start()
         // Lists stop where their content ends, with no rubber-band bounce past it.
         UIScrollView.appearance().bounces = false
         AppDirection.apply(RafeeqCore.Settings.shared.language)

@@ -5,7 +5,7 @@ import PackageDescription
 // the names and settings. Its tests run on the Mac with `swift test`.
 let package = Package(
     name: "RafeeqCore",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v17), .macOS(.v14), .watchOS(.v10)],
     products: [.library(name: "RafeeqCore", targets: ["RafeeqCore"])],
     targets: [
         .target(name: "RafeeqCore"),

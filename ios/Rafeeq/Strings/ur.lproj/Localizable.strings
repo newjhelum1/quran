@@ -591,8 +591,10 @@
 "sixteenLineJuzRub" = "ربع";
 "sixteenLineJuzSalasa" = "ثلاثہ";
 "sixteenLineJuzStart" = "آغاز";
+"sixteenLineNextPage" = "اگلا صفحہ";
 "sixteenLineNoMatch" = "“%1$@” سے کچھ نہیں ملا";
 "sixteenLinePageNumber" = "صفحہ %1$@";
+"sixteenLinePreviousPage" = "پچھلا صفحہ";
 "sixteenLineQuran" = "16 سطری قرآن";
 "sixteenLineQuranSubtitle" = "16 سطری تجویدی قرآن پڑھیں";
 "sixteenLineSearchHint" = "سورت، پارہ یا صفحہ نمبر";
@@ -737,5 +739,10 @@
 "volumeNotification" = "اطلاع وولیم";
 "volumeNotificationDesc" = "معیاری اطلاع وولیم لیول";
 "waitingForLocation" = "مقام کا انتظار ہے...";
+"watchComplicationDescription" = "اگلی نماز، اس کا وقت اور اس میں کتنا وقت باقی ہے۔";
+"watchNeedsLocation" = "یہاں نماز کے اوقات دیکھنے کے لیے ایک بار آئی فون پر رفیق کھولیں، یا اس واچ کا مقام استعمال کریں۔";
+"watchNextPrayer" = "اگلی نماز";
+"watchToday" = "آج";
+"watchUseLocation" = "واچ کا مقام استعمال کریں";
 "website" = "ویب سائٹ";
 "websiteSubtitle" = "ہماری آفیشل ویب سائٹ";
