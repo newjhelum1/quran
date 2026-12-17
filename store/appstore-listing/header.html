@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq App Store Header</title>
+<!--
+  The App Store product page header (3840x1646): five real iPhone captures in the same photo phone
+  frames as the iPhone screenshots (composed/), all one size, evenly spaced and cut by the bottom edge. No words: the App Store
+  sets the app's name over it, and it is cropped to the middle in portrait, so the middle phone
+  carries it. Render with render.sh.
+-->
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 3840px; height: 1646px; overflow: hidden; }
+/* Five big phones of one size in a row with equal gaps, rising from below the bottom edge as in the
+   screenshots; the row is wider than the header, so the two outer phones run off its sides. */
+section { position: relative; width: 3840px; height: 1646px; overflow: hidden;
+  background: radial-gradient(70% 90% at 50% 30%, #FBF9F3 0%, #F5F2E9 45%, #E7E2D3 100%); }
+.row { position: absolute; left: 50%; top: 210px; transform: translateX(-50%); display: flex; gap: 56px; }
+/* The box is the phone itself (1510x3040 inside each 2048x3072 frame image, at 265,30), so the
+   gaps are measured between the phones and not their transparent margins. */
+.ph { position: relative; width: 900px; height: 1812px; flex: none; }
+.ph img { position: absolute; width: 1221px; left: -158px; top: -18px; filter: drop-shadow(0 34px 50px rgba(20,45,40,.22)); }
+</style>
+</head>
+<body>
+<section>
+ <div class="row">
+  <div class="ph"><img src="composed/qibla.png"></div>
+  <div class="ph"><img src="composed/reader.png"></div>
+  <div class="ph"><img src="composed/prayer.png"></div>
+  <div class="ph"><img src="composed/sixteen.png"></div>
+  <div class="ph"><img src="composed/namaz.png"></div>
+ </div>
+</section>
+</body>
+</html>
