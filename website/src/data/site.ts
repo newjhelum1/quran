@@ -11,6 +11,7 @@ export const site = {
   githubUrl: 'https://github.com/teamsazen/Rafeeq',
   privacyUrl: '/privacy',
   termsUrl: '/terms',
+  supportUrl: '/support',
   downloadUrl: '/download',
   studioUrl: 'https://teamsazen.com',
 };
