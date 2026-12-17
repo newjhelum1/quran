@@ -237,6 +237,7 @@
 		5E33C35385ABC780120E2D3E /* NotificationsOffSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37D95CB502DF95CEF406ED4E /* NotificationsOffSection.swift */; };
 		5F034CBA28A358E3A704C3A6 /* licenses.json in Resources */ = {isa = PBXBuildFile; fileRef = 34CD26CBE2081D27D5EB50FF /* licenses.json */; };
 		5F1E65465B61F2F51CF10FA2 /* QuranSliderRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE49BE6AF9DF8EE788B4FAB0 /* QuranSliderRow.swift */; };
+		5F34FA6BF56DF3B4DD127B5E /* OtherApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370351AEA626E29E3FD49D97 /* OtherApps.swift */; };
 		5F43E543A43D062BE7A60305 /* SidebarShell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DA26481742E992B3586E345 /* SidebarShell.swift */; };
 		5F73F1EAB1F30924EC33444A /* OnboardingWelcomeDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = D60201CF5E9DEF6F71F81EDE /* OnboardingWelcomeDesign.swift */; };
 		5FB3854D7AB495B2BBB6B936 /* AsmaStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7FAA80A61476626634B9D2A /* AsmaStore.swift */; };
@@ -590,6 +591,7 @@
 		FB82DE85995AA285AD9B5516 /* AppData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68591F3D361AF8EA70EC2AAA /* AppData.swift */; };
 		FB8C72707E67BFC9BC7FCBB4 /* HomePress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88419956E63530F9096F663F /* HomePress.swift */; };
 		FC030677DDCCF01D604EF244 /* SettingsSearchResults.swift in Sources */ = {isa = PBXBuildFile; fileRef = 617B0906E6BA70C18F4AE601 /* SettingsSearchResults.swift */; };
+		FDB5CE5494FFC0FEFB5820EB /* OtherApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 370351AEA626E29E3FD49D97 /* OtherApps.swift */; };
 		FEE54B104308951C57DDE3AB /* OnboardingWelcome.swift in Sources */ = {isa = PBXBuildFile; fileRef = A84159D4C2B6F0444F770468 /* OnboardingWelcome.swift */; };
 		FF9412458587E40618C3BB86 /* NamazScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 217103CB5170A98822CCFCD8 /* NamazScreens.swift */; };
 		FFAD080E0524B9A1EC56239E /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 793CE15E5A44488BE2A2B784 /* Localizable.strings */; };
@@ -693,6 +695,7 @@
 		368FF326430CE10022439525 /* CalendarMonthCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarMonthCard.swift; sourceTree = "<group>"; };
 		369C18C49B339E768BA76A31 /* OnboardingScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingScreen.swift; sourceTree = "<group>"; };
 		36FBA86CDC7C58DA09E4DBB7 /* QiblaLocationRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiblaLocationRow.swift; sourceTree = "<group>"; };
+		370351AEA626E29E3FD49D97 /* OtherApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OtherApps.swift; sourceTree = "<group>"; };
 		378C53C14FD1155ACDDEDDB1 /* SearchIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchIndex.swift; sourceTree = "<group>"; };
 		37B4B50CDE6F68345D714BC4 /* FollowAlongButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FollowAlongButton.swift; sourceTree = "<group>"; };
 		37D95CB502DF95CEF406ED4E /* NotificationsOffSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsOffSection.swift; sourceTree = "<group>"; };
@@ -1343,6 +1346,7 @@
 				7F1DB788023867C1DB3CA302 /* NotificationSettingsScreen.swift */,
 				37D95CB502DF95CEF406ED4E /* NotificationsOffSection.swift */,
 				40BD4E4AA1613D459B09B754 /* NotificationSoundScreen.swift */,
+				370351AEA626E29E3FD49D97 /* OtherApps.swift */,
 				82E3C8B305B09DE1774EA17A /* PrayerAdvancedScreen.swift */,
 				DE90F2D37823560FE0D285D0 /* SettingsChoiceRow.swift */,
 				3D23C710A40F25A32693DEE5 /* SettingsFont.swift */,
@@ -2140,6 +2144,7 @@
 				B717F8F4058F454F6388DEEE /* OnboardingWelcomeIcon.swift in Sources */,
 				FA39D9737C2FC09478B27A4E /* OnboardingWelcomeTitle.swift in Sources */,
 				CA2F662435EE008B7E24043A /* Once.swift in Sources */,
+				FDB5CE5494FFC0FEFB5820EB /* OtherApps.swift in Sources */,
 				14EBA60422CF6DBE7F8C3B11 /* PendingNotification.swift in Sources */,
 				A0165D92CAB71346E36009BC /* PendingNotificationsScreen.swift in Sources */,
 				711CBA8295D7A5F0DA30D0EB /* PictureAyahPickerScreen.swift in Sources */,
@@ -2411,6 +2416,7 @@
 				D3ED2DFE6F5E348F7B737CEA /* OnboardingWelcomeIcon.swift in Sources */,
 				D5795E5529FFD18EFF3251BC /* OnboardingWelcomeTitle.swift in Sources */,
 				EF158E2EDAF47F1E14F69D82 /* Once.swift in Sources */,
+				5F34FA6BF56DF3B4DD127B5E /* OtherApps.swift in Sources */,
 				828880487F2F4C3090400C63 /* PendingNotification.swift in Sources */,
 				B9F26063A57D7DDAB1A072FB /* PendingNotificationsScreen.swift in Sources */,
 				34B0D197B3EEC73A85A8143B /* PictureAyahPickerScreen.swift in Sources */,

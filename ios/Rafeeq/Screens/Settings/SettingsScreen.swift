@@ -34,6 +34,7 @@ struct SettingsScreen: View {
                 prayerSection
                 supportSection
                 appInfoSection
+                MoreFromSazenSection()
             } else {
                 SettingsSearchResults(query: query, asmaUnNabi: features.asmaUnNabi, go: searchGo)
             }

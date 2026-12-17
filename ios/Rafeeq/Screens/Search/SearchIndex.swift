@@ -116,12 +116,15 @@ func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Feedback", "فیڈبیک"), place: support, icon: .chatBubble, keys: "feedback suggestion contact report mistake error wrong ghalti feature request bug issue email support تبصرہ غلطی فیچر") { $0.push(.feedback) },
         AppEntry(title: Bi("Share this app", "ایپ شیئر کریں"), place: support, icon: .share, keys: "share app friends family download link شیئر") { $0.open(Links.download) },
         AppEntry(title: Bi("Contribute", "تعاون کریں"), place: support, icon: .code, keys: "contribute github code open source") { $0.open(Links.repository) },
+        AppEntry(title: Bi("Rate this app", "اس ایپ کو درجہ دیں"), place: support, icon: .starBorder, keys: "rate review stars app store rating feedback love ریٹ ریویو درجہ") { $0.open((Links.appStore ?? "") + "?action=write-review") },
         AppEntry(title: Bi("Privacy policy", "رازداری کی پالیسی"), place: info, icon: .privacyTip, keys: "privacy policy data رازداری") { $0.open(Links.privacy) },
         AppEntry(title: Bi("Terms and conditions", "شرائط و ضوابط"), place: info, icon: .gavel, keys: "terms conditions شرائط") { $0.open(Links.terms) },
         AppEntry(title: Bi("Licences", "لائسنس"), place: info, icon: .description, keys: "licence license open source credits لائسنس") { $0.push(.licences) },
         AppEntry(title: Bi("Website", "ویب سائٹ"), place: info, icon: .public, keys: Brand.quran ? "website official site bvoir about ویب سائٹ" : "website official site sazen other apps games about ویب سائٹ") { $0.open(Links.maker) },
         AppEntry(title: Bi("Version", "ورژن"), place: info, icon: .tag, keys: "version what's new update ورژن") { $0.push(.version) },
-    ]
+    ] + otherAppEntries
+    // Rate this app opens the App Store, so not before Rafeeq is on it.
+    if Links.appStore == nil { entries.removeAll { $0.title.en == "Rate this app" } }
     // Rafeeq's own GitHub is not the Quran app's, as in Settings.
     if Brand.quran { return entries.filter { $0.title.en != "Contribute" } }
     // The bottom bar's style and haptics are the iPhone's (and the iPad's tabs'): not on the Mac.
@@ -319,8 +322,8 @@ enum Links {
     /// Who made the app, whose website Settings opens: Sazen for Rafeeq, bVoir for the Quran app.
     static let maker = Brand.quran ? "https://www.bvoir.com" : sazen
     static let supportEmail = "support@teamsazen.com"
-    /// Rafeeq on the App Store, once it is there; until then the download page.
-    static let appStore: String? = nil
+    /// Rafeeq on the App Store (iPhone, iPad and Mac); the Quran app has no App Store page yet.
+    static let appStore: String? = Brand.quran ? nil : "https://apps.apple.com/app/id6848578331"
     static var store: String { appStore ?? download }
 }
 
