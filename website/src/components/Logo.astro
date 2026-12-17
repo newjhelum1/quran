@@ -1,12 +1,8 @@
 ---
-// Rafeeq's icon as the App Store shows it (the Star Tile), light or dark with the page's theme.
-// round: a full circle, as in the header; otherwise the icon's own rounded square.
-// dark: always the dark one, for the teal footer.
+// Rafeeq's icon as the App Store shows it (the Star Tile). round: a full circle, as in the
+// header; otherwise the icon's own rounded square. dark: the dark one, for the teal footer.
 interface Props { size: string; round?: boolean; dark?: boolean; class?: string; eager?: boolean }
 const { size, round = false, dark = false, class: className, eager = false } = Astro.props;
-const variants = dark ? [['dark', '']] : [['light', 'th-light'], ['dark', 'th-dark']];
 ---
-{variants.map(([file, theme]) => (
-  <img class:list={['logo', { round }, theme, className]} src={`/img/logo-${file}.webp`} width="256" height="256" style={`--size: ${size}`}
-    alt="" loading={eager ? undefined : 'lazy'} decoding="async" />
-))}
+<img class:list={['logo', { round }, className]} src={`/img/logo-${dark ? 'dark' : 'light'}.webp`} width="256" height="256" style={`--size: ${size}`}
+  alt="" loading={eager ? undefined : 'lazy'} decoding="async" />

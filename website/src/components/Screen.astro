@@ -1,0 +1,12 @@
+---
+// A Mac window, an iPad or an Apple Watch with Rafeeq's own capture in it (public/img/<device>,
+// from scripts/devices.mjs). The Mac captures carry their own title bar; the iPad and the Watch
+// get a plain black body drawn in CSS around them.
+interface Props { device: 'mac' | 'ipad' | 'watch'; name: string; alt: string; sizes: string; eager?: boolean; class?: string }
+const { device, name, alt, sizes, eager = false, class: className } = Astro.props;
+const size = { mac: [1600, 1000, 900], ipad: [1300, 975, 700], watch: [416, 496, 240] }[device];
+---
+<figure class:list={['screen', `screen-${device}`, className]}>
+  <img src={`/img/${device}/${name}.webp`} srcset={`/img/${device}/${name}-sm.webp ${size[2]}w, /img/${device}/${name}.webp ${size[0]}w`}
+    sizes={sizes} width={size[0]} height={size[1]} alt={alt} loading={eager ? undefined : 'lazy'} decoding="async" />
+</figure>

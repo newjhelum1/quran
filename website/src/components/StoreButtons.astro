@@ -1,19 +1,23 @@
 ---
-// The two store badges, drawn like the official ones (black, a grey hairline, white type).
-// Only the visitor's own store shows (global.css, by Base's data-device): Google Play on Android,
-// the App Store on an iPhone or iPad, and both on a computer; on a Mac the App Store badge says
-// Mac App Store, where the link opens. Until the App Store link is set its badge reads "Coming soon".
+// The download buttons, the same for every visitor: iPhone & iPad and the Mac on the App Store,
+// Android on Google Play: light cards with the store's own icon, the store on top, the device
+// big below it and a teal download arrow.
 import { site } from '../data/site';
-import { appStoreSvg, playSvg } from '../data/icons';
-interface Props { small?: boolean; class?: string }
-const { small = false, class: className } = Astro.props;
-const apple = site.appStoreUrl;
+import { appStoreSvg, playSvg, downSvg } from '../data/icons';
+interface Props { class?: string }
+const { class: className } = Astro.props;
+const downloads = [
+  { key: 'ios', icon: appStoreSvg, title: 'iPhone & iPad', store: 'App Store', href: site.appStoreUrl },
+  { key: 'mac', icon: appStoreSvg, title: 'Mac', store: 'Mac App Store', href: site.appStoreUrl },
+  { key: 'android', icon: playSvg, title: 'Android', store: 'Google Play', href: site.playStoreUrl },
+];
 ---
-<div class:list={['store-row', { 'store-nav': small }, className]}>
-  <a class:list={['gp', { 'gp-nav': small }]} data-store="android" href={site.playStoreUrl} rel="noopener" aria-label="Get it on Google Play"><Fragment set:html={playSvg} /><span><small>Get it on</small><b>Google Play</b></span></a>
-  {apple ? (
-    <a class:list={['gp', 'as', { 'gp-nav': small }]} data-store="ios" href={apple} rel="noopener" aria-label="Download on the App Store"><Fragment set:html={appStoreSvg} /><span><small>Download on the</small><b><span class="mac-only">Mac </span>App Store</b></span></a>
-  ) : (
-    <span class:list={['gp', 'as', 'soon', { 'gp-nav': small }]} data-store="ios" aria-label="Coming soon to the App Store"><Fragment set:html={appStoreSvg} /><span><small>Coming soon</small><b>App Store</b></span></span>
-  )}
+<div class:list={['dl-row', className]}>
+  {downloads.map((d) => (
+    <a class="dl-btn" data-store={d.key} href={d.href} rel="noopener" aria-label={`Download Rafeeq for ${d.title}, free on ${d.store}`}>
+      <span class="dl-icon" set:html={d.icon} />
+      <span class="dl-text"><small>Free on {d.store}</small><b>{d.title}</b></span>
+      <span class="dl-arrow" set:html={downSvg} />
+    </a>
+  ))}
 </div>

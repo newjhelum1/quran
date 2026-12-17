@@ -1,31 +1,10 @@
 ---
-// An app screen in a real phone frame (public/img/phones) for the visitor's device: the Android
-// capture (from npm run images) on Android and other computers, the iPhone one (ios-<name>, from
-// ../store/appstore-listing/composed, the App Store screenshots' frames) on an iPhone or iPad. On
-// a Mac, `mac` picks which, so the page shows both phones. The Android screen matches the page's
-// theme (the -light capture in a light theme, the -dark one in a dark theme); one with a single
-// capture shows in both. Base sets data-device; global.css hides the other device's screens.
+// An app screen in a real phone frame (public/img/phones): `ios-<name>` is the iPhone (the App
+// Store screenshots' frames), any other the Android phone (npm run images; its light capture).
 import { existsSync } from 'node:fs';
-interface Props {
-  name: string;
-  /** The iPhone capture's name (ios-<ios>); without it every device sees the Android one. */
-  ios?: string;
-  /** Which phone a Mac sees in this place. */
-  mac?: 'ios' | 'android';
-  alt: string;
-  sizes: string;
-  eager?: boolean;
-  class?: string;
-}
-const { name, ios, mac = 'ios', alt, sizes, eager = false, class: className } = Astro.props;
-const set = (file: string) => `/img/phones/${file}-sm.webp 360w, /img/phones/${file}.webp 720w`;
-const paired = existsSync(`public/img/phones/${name}-light.webp`) && existsSync(`public/img/phones/${name}-dark.webp`);
-const android = (paired ? [[`${name}-light`, 'th-light'], [`${name}-dark`, 'th-dark']] : [[name, '']])
-  .map(([file, theme]) => ({ file, theme, on: ios ? ['on-android', 'on-other', mac === 'android' && 'on-mac'] : [] }));
-const variants = ios ? [...android, { file: `ios-${ios}`, theme: '', on: ['on-ios', mac === 'ios' && 'on-mac'] }] : android;
+interface Props { name: string; alt: string; sizes: string; eager?: boolean; class?: string }
+const { name, alt, sizes, eager = false, class: className } = Astro.props;
+const file = existsSync(`public/img/phones/${name}-light.webp`) ? `${name}-light` : name;
 ---
-{variants.map(({ file, theme, on }, i) => (
-  <img class:list={[className, theme, ios && 'dv', on]} src={`/img/phones/${file}.webp`} srcset={set(file)} sizes={sizes} width="720" height="1450"
-    alt={i === 0 ? alt : ''} aria-hidden={i === 0 ? undefined : 'true'}
-    loading={eager && !ios ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />
-))}
+<img class:list={['shot', className]} src={`/img/phones/${file}.webp`} srcset={`/img/phones/${file}-sm.webp 360w, /img/phones/${file}.webp 720w`}
+  sizes={sizes} width="720" height="1450" alt={alt} loading={eager ? undefined : 'lazy'} fetchpriority={eager ? 'high' : undefined} decoding="async" />

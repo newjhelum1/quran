@@ -23,7 +23,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#FBF8F1" />
     <!-- Google shows a favicon only at a multiple of 48 px, so the PNGs come first. -->
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
@@ -45,7 +45,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
       '@context': 'https://schema.org',
       '@type': 'MobileApplication',
       name: 'Rafeeq',
-      operatingSystem: site.appStoreUrl ? 'Android, iOS' : 'Android',
+      operatingSystem: 'Android, iOS, iPadOS, macOS, watchOS',
       applicationCategory: 'LifestyleApplication',
       inLanguage: ['en', 'ur'],
       description: site.description,
@@ -53,20 +53,11 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
       downloadUrl: site.playStoreUrl,
       publisher: { '@type': 'Organization', name: 'Sazen', url: site.studioUrl },
     })} />
-    <!-- Before first paint: the theme (the visitor's choice, else the system's) and the
-         visitor's phone, so only its store shows (both on a computer). -->
+    <!-- Before first paint: the splash, on the first page of a visit only. -->
     <script is:inline>
       (() => {
         const d = document.documentElement;
-        let t = null;
-        try { t = localStorage.getItem('theme'); } catch (e) {}
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        d.dataset.theme = t;
         d.classList.add('js');
-        document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#111212' : '#FBF8F1';
-        const ua = navigator.userAgent;
-        const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-        d.dataset.device = /Android/i.test(ua) ? 'android' : ios ? 'ios' : /Macintosh/.test(ua) ? 'mac' : 'other';
         // The splash, on the first page of a visit only: it stays until the page has loaded
         // (at least a moment, at most 4 s), then fades and the page's own motion starts.
         let seen = false;
