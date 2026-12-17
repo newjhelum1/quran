@@ -1,0 +1,113 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq iPhone Screenshots</title>
+<!--
+  The iPhone's App Store screenshots, made as the Play ones are (../listing): a real iPhone
+  capture inside a photo phone frame (composed/, by ../listing/tool/composite.py), under one
+  big headline. No logo, no subtitle. Render with render.sh. Open iphone.html#v1 to see one alone.
+-->
+<style>
+@font-face { font-family: "SFR"; src: url("/System/Library/Fonts/SFNSRounded.ttf"); font-weight: 100 1000; }
+@font-face { font-family: "Nastaleeq"; src: url("../listing/fonts/NotoNastaliqUrdu.ttf"); }
+:root { --stone: #F5F2E9; --title: #13201E; --teal: #127C78; --ink: #0B1918; --cream: #F7F5EF; --gold: #D6B66C; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #333; font-family: -apple-system, "SF Pro Display", sans-serif; display: flex; flex-wrap: wrap; gap: 60px; padding: 60px; -webkit-font-smoothing: antialiased; }
+body.one { padding: 0; gap: 0; background: none; }
+body.one section:not(.on) { display: none; }
+
+section { position: relative; width: 1320px; height: 2868px; overflow: hidden; flex: none; }
+.stone { background: radial-gradient(120% 60% at 50% 100%, #E7E2D3 0%, var(--stone) 62%); color: var(--title); }
+.ink { background: radial-gradient(120% 60% at 60% 100%, #11403D 0%, var(--ink) 60%); color: var(--cream); }
+.stone .acc { color: var(--teal); } .ink .acc { color: var(--gold); }
+
+.hl { position: absolute; z-index: 4; left: 96px; right: 80px; top: 200px; font-family: "SFR", -apple-system, sans-serif; font-size: 160px; font-weight: 820; letter-spacing: -.035em; line-height: .98; }
+/* The first shot's overview: everything the app does, as the onboarding's rows of names, held
+   still and fading out at the sides. The phone stands in front of the last row. */
+.rows { position: absolute; z-index: 2; left: 0; right: 0; display: flex; flex-direction: column; gap: 18px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+.row { display: flex; gap: 18px; white-space: nowrap; }
+.pill { display: flex; align-items: center; gap: 16px; height: 84px; padding: 0 32px 0 26px; border-radius: 42px; flex: none;
+  background: #fff; box-shadow: 0 0 0 1.5px rgba(19,32,30,.06), 0 10px 24px rgba(20,45,40,.07);
+  font: 600 35px/1 -apple-system, "SF Pro Text", sans-serif; letter-spacing: -.01em; color: var(--title); }
+.pill img { height: 38px; }
+/* The app's icon beside the first headline, lifted off the stone by a faint shadow. */
+.appicon { position: absolute; z-index: 4; width: 290px; height: 290px; border-radius: 66px; overflow: hidden;
+  transform: rotate(6deg); box-shadow: 0 1px 3px rgba(20,45,40,.06), 0 14px 34px rgba(20,45,40,.1); }
+.appicon img { width: 100%; height: 100%; display: block; }
+.hl span { display: block; }
+.ph { position: absolute; z-index: 3; }
+.stone .ph { filter: drop-shadow(0 50px 70px rgba(20,45,40,.22)); }
+.ink .ph { filter: drop-shadow(0 60px 90px rgba(0,0,0,.55)); }
+</style>
+</head>
+<body>
+
+<section class="stone" id="p1">
+  <h1 class="hl"><span>Never miss</span><span>a prayer</span><span class="acc">again.</span></h1>
+  <div class="appicon" style="left:905px;top:395px"><img src="assets/icon.png"></div>
+  <div class="rows" style="top:752px"></div>
+  <img class="ph" src="composed/hero-home.png" style="width:1600px;left:-140px;top:1110px">
+</section>
+
+<section class="ink" id="p2">
+  <h1 class="hl"><span>Exact times,</span><span class="acc">wherever<br>you are.</span></h1>
+  <img class="ph" src="composed/prayer.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="stone" id="p3">
+  <h1 class="hl"><span>Read and</span><span class="acc">listen to<br>the Quran.</span></h1>
+  <img class="ph" src="composed/reader.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="ink" id="p4">
+  <h1 class="hl"><span>The 16 line</span><span class="acc">IndoPak Quran.</span></h1>
+  <img class="ph" src="composed/sixteen.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="stone" id="p5">
+  <h1 class="hl"><span>Find the Qibla</span><span class="acc">in seconds.</span></h1>
+  <img class="ph" src="composed/qibla.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="ink" id="p6">
+  <h1 class="hl"><span>Learn Salah,</span><span class="acc">step by step.</span></h1>
+  <img class="ph" src="composed/namaz.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="stone" id="p7">
+  <h1 class="hl"><span>Search</span><span class="acc">everything, instantly.</span></h1>
+  <img class="ph" src="composed/search.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="ink" id="p8">
+  <h1 class="hl"><span>Know the</span><span class="acc">99 Names<br>of Allah.</span></h1>
+  <img class="ph" src="composed/asma.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<section class="stone" id="p9">
+  <h1 class="hl"><span>Urdu or English,</span><span class="acc">light or dark.</span></h1>
+  <img class="ph" src="composed/modes.png" style="width:1560px;left:-120px;top:800px">
+</section>
+
+<script>
+const rows = [
+  [['clock.fill','Prayer Times'],['book.fill',"Qur'an"],['safari','Qibla'],['text.book.closed.fill','16 Line Quran'],['character.book.closed.fill','Translation'],['moon.zzz.fill','Sleep Timer']],
+  [['calendar','Hijri Calendar'],['sparkles',"Asma'ul Husna"],['figure.stand','Namaz'],['sun.max.fill','Ayah of the Day'],['bookmark.fill','Bookmarks'],['moon.stars.fill','Ramadan Calendar']],
+  [['photo.on.rectangle.angled','Ayah Picture'],['chart.bar.fill','Insights'],['hourglass','Ramadan & Eid countdown'],['gift.fill','Eid Card'],['slider.horizontal.3','Calculation Method'],['magnifyingglass','Search']],
+];
+document.querySelectorAll('.rows').forEach(box => rows.forEach((items, r) => {
+  const row = document.createElement('div');
+  row.className = 'row';
+  row.style.marginLeft = [-40, -300, -150][r] + 'px';
+  row.innerHTML = items.map(([sym, name]) => `<span class="pill"><img src="assets/symbols/${sym}.png">${name}</span>`).join('');
+  box.appendChild(row);
+}));
+if (location.hash) {
+  document.body.classList.add('one');
+  document.querySelector(location.hash).classList.add('on');
+}
+</script>
+</body>
+</html>

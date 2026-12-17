@@ -1,0 +1,325 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq App Store Screenshots</title>
+<!--
+  App Store screenshots for Rafeeq: a headline over a real screen in a drawn device frame.
+  Every screen in assets/ is the real app: iPhone shots from the iPhone itself, iPad and Mac
+  shots from the app running on the Mac (iPad mode and Mac mode), Watch shots from watchOS.
+  See README.md. Render with render.sh → out/. Open index.html#p1 to see one alone.
+-->
+<style>
+@font-face { font-family: "Nastaleeq"; src: url("../listing/fonts/NotoNastaliqUrdu.ttf"); }
+:root {
+  --stone: #F4F1E8; --title: #14201F; --muted: #66716E; --teal: #157E7B;
+  --ink: #0B1A19; --cream: #F6F4EE; --gold: #D2B46E; --ink-muted: rgba(246,244,238,.66);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #333; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+  display: flex; flex-wrap: wrap; gap: 60px; padding: 60px; -webkit-font-smoothing: antialiased; }
+body.one { padding: 0; gap: 0; background: none; }
+body.one section:not(.on) { display: none; }
+
+section { position: relative; overflow: hidden; flex: none; }
+.stone { background: var(--stone); color: var(--title); }
+.ink { background: var(--ink); color: var(--cream); }
+/* The icon's own eight-point star lattice, faint, only on the dark canvases. */
+.ink::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23D2B46E' stroke-width='1.6'%3E%3Crect x='28' y='28' width='64' height='64'/%3E%3Crect x='28' y='28' width='64' height='64' transform='rotate(45 60 60)'/%3E%3Cpath d='M0 0L14 14M120 0L106 14M0 120L14 106M120 120L106 106'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 150px 150px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.35) 45%, transparent 75%); }
+
+.copy { position: absolute; z-index: 4; }
+.hl { font-weight: 700; letter-spacing: -.032em; line-height: 1.02; }
+.hl span { display: block; }
+.stone .acc { color: var(--teal); } .ink .acc { color: var(--gold); }
+.sub { font-weight: 400; line-height: 1.32; letter-spacing: -.005em; }
+.stone .sub { color: var(--muted); } .ink .sub { color: var(--ink-muted); }
+.ur { font-family: "Nastaleeq"; font-weight: 400; }
+.saw { font-family: "Geeza Pro", serif; font-size: 1.5em; line-height: 0; vertical-align: -.14em; }
+
+.brand { display: flex; align-items: center; gap: 26px; }
+.brand img { border-radius: 24%; box-shadow: 0 12px 30px -10px rgba(0,0,0,.5); }
+.brand b { display: block; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.brand small { display: block; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; margin-top: 10px; }
+.stone .brand small { color: var(--muted); } .ink .brand small { color: var(--ink-muted); }
+
+/* ── Devices ─────────────────────────────────────────────── */
+/* iPhone 16 Pro: the screen's corners are about 15% of its width. */
+.iphone { position: absolute; z-index: 3; border-radius: calc(var(--w) * .172); padding: calc(var(--w) * .021);
+  width: var(--w); background: #0B0B0C;
+  box-shadow: 0 0 0 calc(var(--w) * .006) #5D5A55, 0 0 0 calc(var(--w) * .009) #26251F,
+              0 60px 120px -30px rgba(10,20,18,.45), 0 24px 40px -20px rgba(10,20,18,.35); }
+.ink .iphone { box-shadow: 0 0 0 calc(var(--w) * .006) #77736B, 0 0 0 calc(var(--w) * .009) #1C1B18,
+              0 80px 140px -30px rgba(0,0,0,.7); }
+.iphone img { display: block; width: 100%; border-radius: calc(var(--w) * .152); }
+.iphone::after { content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+  top: calc(var(--w) * .047); width: calc(var(--w) * .30); height: calc(var(--w) * .088);
+  border-radius: 999px; background: #000; }
+
+.ipad { position: absolute; z-index: 3; width: var(--w); padding: calc(var(--w) * .017);
+  border-radius: calc(var(--w) * .034); background: #0B0B0C;
+  box-shadow: 0 0 0 calc(var(--w) * .0025) #6A6760, 0 70px 140px -40px rgba(10,20,18,.5); }
+.ink .ipad { box-shadow: 0 0 0 calc(var(--w) * .0025) #77736B, 0 80px 160px -40px rgba(0,0,0,.75); }
+.ipad img { display: block; width: 100%; border-radius: calc(var(--w) * .018); }
+
+/* A Mac window, as the system draws it: rounded, with its shadow. */
+.mac { position: absolute; z-index: 3; width: var(--w); border-radius: calc(var(--w) * .0125); overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.14), 0 50px 110px -20px rgba(10,20,18,.45), 0 16px 34px -12px rgba(10,20,18,.3); }
+.ink .mac { box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 60px 130px -20px rgba(0,0,0,.75); }
+.mac img { display: block; width: 100%; }
+
+.watch { position: absolute; z-index: 3; width: var(--w); padding: calc(var(--w) * .075);
+  border-radius: calc(var(--w) * .27); background: #0A0A0A;
+  box-shadow: 0 0 0 calc(var(--w) * .016) #3B3A37, 0 40px 80px -20px rgba(0,0,0,.6); }
+.watch img { display: block; width: 100%; border-radius: calc(var(--w) * .17); }
+.watch::after { content: ""; position: absolute; right: calc(var(--w) * -.05); top: 26%;
+  width: calc(var(--w) * .05); height: 15%; border-radius: 0 8px 8px 0; background: #4A4844; }
+
+/* A part of the real screen lifted out of it, larger: its own pixels, never redrawn. */
+.lift { position: absolute; z-index: 5; background-repeat: no-repeat; overflow: hidden;
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06); }
+
+/* ── iPhone 6.9" · 1320 × 2868 ──────────────────────────── */
+.p { width: 1320px; height: 2868px; }
+.p .copy { left: 110px; right: 110px; top: 210px; }
+.p .hl { font-size: 124px; }
+.p .sub { font-size: 50px; margin-top: 44px; max-width: 1040px; }
+.p .iphone { --w: 1020px; left: 150px; top: 800px; }
+
+/* ── iPad 13" · 2752 × 2064 ─────────────────────────────── */
+.t { width: 2752px; height: 2064px; }
+.t .copy { left: 0; right: 0; top: 150px; text-align: center; }
+.t .hl { font-size: 124px; }
+.t .hl span { display: inline; }
+.t .sub { font-size: 52px; margin: 34px auto 0; max-width: 1700px; }
+.t .ipad { --w: 2160px; left: 296px; top: 520px; }
+
+/* ── Mac · 2880 × 1800 ──────────────────────────────────── */
+.m { width: 2880px; height: 1800px; }
+.m .copy { left: 0; right: 0; top: 130px; text-align: center; }
+.m .hl { font-size: 116px; }
+.m .hl span { display: inline; }
+.m .sub { font-size: 50px; margin: 30px auto 0; max-width: 1800px; }
+.m .mac { --w: 2000px; left: 440px; top: 420px; }
+
+/* ── Banner · 2400 × 1260 ───────────────────────────────── */
+.b { width: 2400px; height: 1260px; }
+</style>
+</head>
+<body>
+
+<!-- ═════════ iPhone ═════════ -->
+
+<!-- 1 · Hero -->
+<section class="p ink" id="p1">
+  <div class="copy">
+    <div class="brand"><img src="assets/icon.png" style="width:128px;height:128px"><div><b style="font-size:60px">Rafeeq</b><small style="font-size:24px">Quran &amp; Prayer Times</small></div></div>
+    <h1 class="hl" style="margin-top:96px"><span>Your daily</span><span class="acc">companion.</span></h1>
+    <p class="sub">Prayer times, the Quran and the Qibla in one calm app. Free, with no ads.</p>
+  </div>
+  <div class="iphone" style="--w:1000px;left:160px;top:1170px"><img src="assets/iphone/home.png"></div>
+  <!-- The Ramadan countdown, lifted out of the screen above. -->
+  <div class="lift" style="left:97px;top:1718px;width:1126px;height:357px;border-radius:76px;
+       background-image:url(assets/iphone/home.png);background-size:1198px auto;background-position:-36px -703px"></div>
+</section>
+
+<!-- 2 · Prayer times, light and dark -->
+<section class="p stone" id="p2">
+  <div class="copy">
+    <h1 class="hl"><span>Every prayer,</span><span class="acc">on time.</span></h1>
+    <p class="sub">Accurate times for your city, with an adhan reminder for each prayer.</p>
+  </div>
+  <div class="iphone" style="--w:860px;left:420px;top:820px"><img src="assets/iphone/prayer-dark.png"></div>
+  <div class="iphone" style="--w:900px;left:70px;top:990px;z-index:4"><img src="assets/iphone/prayer.png"></div>
+</section>
+
+<!-- 3 · Quran -->
+<section class="p ink" id="p3">
+  <div class="copy">
+    <h1 class="hl"><span>Read and listen</span><span class="acc">to the Quran.</span></h1>
+    <p class="sub">Every surah with English or Urdu translation, recited ayah by ayah.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/reader36.png"></div>
+</section>
+
+<!-- 4 · 16 line -->
+<section class="p stone" id="p4">
+  <div class="copy">
+    <h1 class="hl"><span>The 16 line</span><span class="acc">IndoPak Quran.</span></h1>
+    <p class="sub">Page by page, just as it is printed. Tap any ayah to hear it.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/sixteen3.png"></div>
+</section>
+
+<!-- 5 · Search -->
+<section class="p ink" id="p5">
+  <div class="copy">
+    <h1 class="hl"><span>Find anything</span><span class="acc">in seconds.</span></h1>
+    <p class="sub">Surahs, ayahs, prayer times and settings, all from one search.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/search-fajr.png"></div>
+</section>
+
+<!-- 6 · Qibla -->
+<section class="p stone" id="p6">
+  <div class="copy">
+    <h1 class="hl"><span>Face the Qibla,</span><span class="acc">anywhere.</span></h1>
+    <p class="sub">A live compass that tells you which way to turn.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/qibla.png"></div>
+</section>
+
+<!-- 7 · Namaz -->
+<section class="p ink" id="p7">
+  <div class="copy">
+    <h1 class="hl"><span>Learn Salah,</span><span class="acc">step by step.</span></h1>
+    <p class="sub">The rakats of every prayer, Wudu, Janaza and Eid, with their duas.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/namaz.png"></div>
+</section>
+
+<!-- 8 · Asma ul Husna -->
+<section class="p stone" id="p8">
+  <div class="copy">
+    <h1 class="hl"><span>The 99 Names</span><span class="acc">of Allah.</span></h1>
+    <p class="sub">Each with its meaning, and the names of the Prophet <span class="saw">ﷺ</span> too.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/asma.png"></div>
+</section>
+
+<!-- 9 · Urdu -->
+<section class="p ink" id="p9">
+  <div class="copy">
+    <h1 class="hl"><span>In English</span><span class="acc">and <span class="ur" style="display:inline;font-size:150px;line-height:0;vertical-align:-.04em">اردو</span>.</span></h1>
+    <p class="sub">The whole app in Urdu, written in Nastaliq.</p>
+  </div>
+  <div class="iphone"><img src="assets/iphone/home-urdu.png"></div>
+</section>
+
+<!-- ═════════ iPad ═════════ -->
+
+<section class="t ink" id="t1">
+  <div class="copy">
+    <div class="brand" style="justify-content:center"><img src="assets/icon.png" style="width:116px;height:116px"><div style="text-align:left"><b style="font-size:56px">Rafeeq</b><small style="font-size:22px">Quran &amp; Prayer Times</small></div></div>
+    <h1 class="hl" style="margin-top:56px"><span>Your daily </span><span class="acc">companion.</span></h1>
+    <p class="sub">Prayer times, the Quran and the Qibla in one calm app. Free, with no ads.</p>
+  </div>
+  <div class="ipad" style="top:700px"><img src="assets/ipad/home.png"></div>
+  <!-- The Ramadan countdown, lifted out of the screen. -->
+  <div class="lift" style="left:682px;top:1009px;width:1768px;height:193px;border-radius:42px;
+       background-image:url(assets/ipad/home.png);background-size:2212px auto;background-position:-423px -294px"></div>
+</section>
+
+<section class="t stone" id="t2">
+  <div class="copy">
+    <h1 class="hl"><span>The 16 line Quran, </span><span class="acc">open like a book.</span></h1>
+    <p class="sub">Two pages side by side, turned with a swipe or the arrow keys.</p>
+  </div>
+  <div class="ipad"><img src="assets/ipad/sixteen.png"></div>
+</section>
+
+<section class="t ink" id="t3">
+  <div class="copy">
+    <h1 class="hl"><span>Read and listen </span><span class="acc">to the Quran.</span></h1>
+    <p class="sub">Every surah with English or Urdu translation, recited ayah by ayah.</p>
+  </div>
+  <div class="ipad"><img src="assets/ipad/reader.png"></div>
+</section>
+
+<section class="t stone" id="t4">
+  <div class="copy">
+    <h1 class="hl"><span>Every prayer, </span><span class="acc">on time.</span></h1>
+    <p class="sub">Accurate times for your city, with an adhan reminder for each prayer.</p>
+  </div>
+  <div class="ipad"><img src="assets/ipad/prayer.png"></div>
+</section>
+
+<section class="t ink" id="t5">
+  <div class="copy">
+    <h1 class="hl"><span>The 99 Names </span><span class="acc">of Allah.</span></h1>
+    <p class="sub">Each with its meaning, and the names of the Prophet <span class="saw">ﷺ</span> too.</p>
+  </div>
+  <div class="ipad"><img src="assets/ipad/asma.png"></div>
+</section>
+
+<section class="t stone" id="t6">
+  <div class="copy">
+    <h1 class="hl"><span>The Hijri calendar, </span><span class="acc">at a glance.</span></h1>
+    <p class="sub">Today's Islamic date and the days ahead, from Shab-e-Barat to Eid.</p>
+  </div>
+  <div class="ipad"><img src="assets/ipad/hijri.png"></div>
+</section>
+
+<!-- ═════════ Mac ═════════ -->
+
+<section class="m ink" id="m1">
+  <div class="copy">
+    <div class="brand" style="justify-content:center"><img src="assets/icon.png" style="width:104px;height:104px"><div style="text-align:left"><b style="font-size:52px">Rafeeq</b><small style="font-size:20px">Quran &amp; Prayer Times</small></div></div>
+    <h1 class="hl" style="margin-top:44px"><span>Your daily companion, </span><span class="acc">now on the Mac.</span></h1>
+  </div>
+  <div class="mac" style="top:560px;--w:1980px;left:450px"><img src="assets/mac/home.png"></div>
+</section>
+
+<section class="m stone" id="m2">
+  <div class="copy">
+    <h1 class="hl"><span>The 16 line Quran, </span><span class="acc">open like a book.</span></h1>
+    <p class="sub">Two pages side by side. Turn them with the arrow keys.</p>
+  </div>
+  <div class="mac"><img src="assets/mac/sixteen.png"></div>
+</section>
+
+<section class="m ink" id="m3">
+  <div class="copy">
+    <h1 class="hl"><span>Read and listen </span><span class="acc">to the Quran.</span></h1>
+    <p class="sub">Every surah with English or Urdu translation, recited ayah by ayah.</p>
+  </div>
+  <div class="mac"><img src="assets/mac/reader.png"></div>
+</section>
+
+<section class="m stone" id="m4">
+  <div class="copy">
+    <h1 class="hl"><span>Every prayer, </span><span class="acc">on time.</span></h1>
+    <p class="sub">Accurate times for your city, with an adhan reminder for each prayer.</p>
+  </div>
+  <div class="mac"><img src="assets/mac/prayer.png"></div>
+</section>
+
+<section class="m ink" id="m5">
+  <div class="copy">
+    <h1 class="hl"><span>The 99 Names </span><span class="acc">of Allah.</span></h1>
+    <p class="sub">Each with its meaning, and the names of the Prophet <span class="saw">ﷺ</span> too.</p>
+  </div>
+  <div class="mac"><img src="assets/mac/asma.png"></div>
+</section>
+
+<section class="m stone" id="m6">
+  <div class="copy">
+    <h1 class="hl"><span>The Hijri calendar, </span><span class="acc">at a glance.</span></h1>
+    <p class="sub">Today's Islamic date and the days ahead, from Shab-e-Barat to Eid.</p>
+  </div>
+  <div class="mac"><img src="assets/mac/hijri.png"></div>
+</section>
+
+<!-- ═════════ Banner ═════════ -->
+
+<section class="b ink" id="banner">
+  <div class="copy" style="left:150px;top:250px;width:900px">
+    <div class="brand"><img src="assets/icon.png" style="width:112px;height:112px"><div><b style="font-size:54px">Rafeeq</b><small style="font-size:21px">Quran &amp; Prayer Times</small></div></div>
+    <h1 class="hl" style="font-size:104px;margin-top:70px"><span>Your daily</span><span class="acc">companion.</span></h1>
+    <p class="sub" style="font-size:40px;margin-top:36px">On iPhone, iPad, Mac and Apple Watch.</p>
+  </div>
+  <div class="mac" style="--w:1240px;left:1060px;top:190px"><img src="assets/mac/sixteen.png"></div>
+  <div class="iphone" style="--w:330px;left:1950px;top:470px;z-index:5"><img src="assets/iphone/home.png"></div>
+  <div class="watch" style="--w:230px;left:1700px;top:840px;z-index:6"><img src="assets/watch/qibla.png"></div>
+</section>
+
+<script>
+if (location.hash) {
+  document.body.classList.add('one');
+  document.querySelector(location.hash).classList.add('on');
+}
+</script>
+</body>
+</html>
