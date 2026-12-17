@@ -15,6 +15,9 @@ struct RafeeqApp: App {
         WatchSync.shared.start()
         // Lists stop where their content ends, with no rubber-band bounce past it.
         UIScrollView.appearance().bounces = false
+        #if DEBUG
+        ShotLaunch.apply()
+        #endif
         AppDirection.apply(RafeeqCore.Settings.shared.language)
         #if DEBUG && targetEnvironment(macCatalyst)
         DevDriver.start()

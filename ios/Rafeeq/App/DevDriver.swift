@@ -63,6 +63,17 @@ enum DevDriver {
         case "push":
             guard args.count >= 2, let route = route(args) else { return "push?" }
             nav.push(route)
+        case "front":
+            // The window active (coloured buttons, the sidebar's accent), as a user sees it.
+            if let app = (NSClassFromString("NSApplication") as? NSObject.Type)?.value(forKey: "sharedApplication") as? NSObject {
+                _ = app.perform(NSSelectorFromString("activateIgnoringOtherApps:"), with: true)
+            }
+            try? await Task.sleep(for: .milliseconds(500))
+        case "page":
+            // As the sidebar opens it: its own row picked, nothing under it.
+            guard args.count >= 2, let route = route(args) else { return "page?" }
+            nav.path.removeAll()
+            nav.open(route)
         case "pop": nav.pop()
         case "dismiss":
             window?.rootViewController?.dismiss(animated: false)
@@ -95,10 +106,11 @@ enum DevDriver {
         case "wait":
             try? await Task.sleep(for: .milliseconds(Int(args.count == 2 ? args[1] : "500") ?? 500))
         case "snap":
-            guard args.count == 2, let window else { return "snap?" }
+            // "snap <name> 2" for a Retina picture, as the store's screenshots need.
+            guard args.count >= 2, let window else { return "snap?" }
             try? await Task.sleep(for: .milliseconds(150))
             let format = UIGraphicsImageRendererFormat()
-            format.scale = 1
+            format.scale = args.count > 2 ? Double(args[2]) ?? 1 : 1
             let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
                 window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
                 // Sheets and alerts over it, each where it sits in the window.

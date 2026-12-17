@@ -184,6 +184,7 @@
 		47D7BB10DB3804BBDBC8C39F /* QuranSettingsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AF3211379DB2F547ED8BDC9 /* QuranSettingsScreen.swift */; };
 		47F21AFC7D61E2E47DCCB870 /* OnboardingOrbit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D26F8148CA851F85B0BBB78C /* OnboardingOrbit.swift */; };
 		47F32E726D95AB34A98E6C25 /* TabSpec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A2D16FBEC21E283033ADD6 /* TabSpec.swift */; };
+		47FD298B24C2E261F398E2F6 /* ShotLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FC98BBA0693B72C1A00355 /* ShotLaunch.swift */; };
 		487849C395AEF9B0C9177F3C /* HomeClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52AD5EB5C193E0804848429E /* HomeClock.swift */; };
 		490D99E247A2ACF0C4B12848 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = 741F887B1CD07B8E3F1DBAE9 /* InfoPlist.strings */; };
 		4952C6FC1F9FCBD7CA305C3B /* TodayRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D42087593E592BD93F34B783 /* TodayRow.swift */; };
@@ -327,6 +328,7 @@
 		8DBE8380E5DB0A0E7B7042F9 /* OnboardingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65FC6D36C5E7281FAD5191DE /* OnboardingPage.swift */; };
 		8DE8AC0BA8ECF730723810AB /* TimelineItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C584504CCA1EC78C5EDC75E /* TimelineItem.swift */; };
 		8F90F3F0D0B9B25D51122BBA /* PictureStylePicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C0DC210685405389FD150F2 /* PictureStylePicker.swift */; };
+		90D46704C6EE610A2ADB66C7 /* ShotLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7FC98BBA0693B72C1A00355 /* ShotLaunch.swift */; };
 		913490D12F4874A064328438 /* Features.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB2023E2121F0294F539C4F4 /* Features.swift */; };
 		925B6780AFEB6151E2A42FAB /* WatchConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC9B866BFA2E1A2BA1BE9B0E /* WatchConfig.swift */; };
 		92976A0415DDAA55A88946D1 /* AsmaCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72E0ED04D97B736166FE5C36 /* AsmaCard.swift */; };
@@ -924,6 +926,7 @@
 		F57674AA1666985A450424AC /* SettingsPageTitle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPageTitle.swift; sourceTree = "<group>"; };
 		F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReciterPhotoLinks.swift; sourceTree = "<group>"; };
 		F7B6C20BFA38C1416ED0E856 /* ReaderSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderSheet.swift; sourceTree = "<group>"; };
+		F7FC98BBA0693B72C1A00355 /* ShotLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShotLaunch.swift; sourceTree = "<group>"; };
 		F86A81EA8A2B06B6C80819F9 /* UserScrollWatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserScrollWatch.swift; sourceTree = "<group>"; };
 		F943ABC6CD85A0A523E44E8F /* QuranIndexRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranIndexRow.swift; sourceTree = "<group>"; };
 		FA2308CD6C4F10FA9D7B4F53 /* ExpandedPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandedPlayer.swift; sourceTree = "<group>"; };
@@ -1004,6 +1007,7 @@
 				F751B081129175B825AD2918 /* ReciterPhotoLinks.swift */,
 				FF01091A5A7DFABEBFB921D2 /* Reminders.swift */,
 				176F81D8E9F7E36C06906A6E /* RootView.swift */,
+				F7FC98BBA0693B72C1A00355 /* ShotLaunch.swift */,
 				4527856EC79A7B33C90DA9C0 /* WatchSync.swift */,
 			);
 			path = App;
@@ -2208,6 +2212,7 @@
 				60CA4F70A560E38FD114A7DE /* SheetLoad.swift in Sources */,
 				501CFC90D1691A42EA5BAC6E /* SheetOption.swift in Sources */,
 				0948E4C3A9A8C70DA2B891D0 /* SheetPickerList.swift in Sources */,
+				90D46704C6EE610A2ADB66C7 /* ShotLaunch.swift in Sources */,
 				5F43E543A43D062BE7A60305 /* SidebarShell.swift in Sources */,
 				939666573C643A7C12907035 /* SixteenLineIndexRow.swift in Sources */,
 				28ECD54B7127BABC2D8BD45D /* SixteenLineIndexScreen.swift in Sources */,
@@ -2478,6 +2483,7 @@
 				530E5CDB2F08DF6FF5071891 /* SheetLoad.swift in Sources */,
 				72C695EE31BB56E28EDB4A98 /* SheetOption.swift in Sources */,
 				665DEB7CA31DBC4C80622782 /* SheetPickerList.swift in Sources */,
+				47FD298B24C2E261F398E2F6 /* ShotLaunch.swift in Sources */,
 				154BAE3116012F366BD15CB8 /* SidebarShell.swift in Sources */,
 				F292C0F927A588F5E3C04FC0 /* SixteenLineIndexRow.swift in Sources */,
 				E66F33B85138106D42634A96 /* SixteenLineIndexScreen.swift in Sources */,
