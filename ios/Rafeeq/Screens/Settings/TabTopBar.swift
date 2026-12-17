@@ -18,13 +18,20 @@ struct TabTopBar: View {
     /// A back button to Home, on the leading side, with the small title in the middle; without it the small title is at the start.
     var back = false
     var buttons: [InlineBarButton] = []
+    /// The list's width on a wide screen (ReadableWidth), for the bar to line up with it.
+    var width: CGFloat = ReadableWidth.list
     let searchPrompt: String
     let query: String
     let search: () -> Void
 
     static let rowHeight: CGFloat = 52
 
+    @Environment(Navigator.self) private var nav
+    @State private var margin: CGFloat = 12
+
     var body: some View {
+        // With the sidebar there is no way back to Home here, as on Home itself.
+        let back = back && !nav.sidebar
         // How far the large title still is below the top row; the buttons sit level with it.
         let drop = collapsed || back ? 0 : max(0, titleMid - topInset - Self.rowHeight / 2)
         VStack(spacing: 8) {
@@ -50,7 +57,9 @@ struct TabTopBar: View {
                     .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
-        .padding(.horizontal, 16)
+        // In line with the list under it: its margin, and 4 more.
+        .padding(.horizontal, margin + 4)
+        .onGeometryChange(for: CGFloat.self) { readableMargin($0, width) } action: { margin = $0 }
         .padding(.bottom, collapsed ? 12 : 0)
         .background {
             if collapsed {

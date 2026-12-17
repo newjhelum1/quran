@@ -183,7 +183,7 @@ private struct NamazList<Content: View>: View {
             List(content: content)
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
-                .contentMargins(.horizontal, 12, for: .scrollContent)
+                .readableMargins()
         }
     }
 }
@@ -223,6 +223,7 @@ struct NamazScreen: View {
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .frame(maxWidth: ReadableWidth.list + 24)
             SegmentPager(selection: $page) { tab in
                 switch tab {
                 case .namaz: NamazList { dailyPrayers }

@@ -35,7 +35,7 @@ struct NativeOptionSheet: View {
                     }
                 }
             }
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             // Set on the list itself too: the sheet holds every row, so nothing scrolls or bounces.
             .scrollDisabled(true)
             .scrollBounceBehavior(.basedOnSize)

@@ -47,7 +47,7 @@ struct QuranAyahPickerScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("ayahNumberHint"))
         .keyboardType(.numberPad)
         .settingsPageTitle(tr("jumpToAyah"), large: false)

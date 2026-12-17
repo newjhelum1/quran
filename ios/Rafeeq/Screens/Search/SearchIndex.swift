@@ -124,7 +124,14 @@ func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
     ]
     // Rafeeq's own GitHub is not the Quran app's, as in Settings.
     if Brand.quran { return entries.filter { $0.title.en != "Contribute" } }
-    return entries
+    // The bottom bar's style and haptics are the iPhone's (and the iPad's tabs'): not on the Mac.
+    return entries.filter { entry in
+        switch entry.title.en {
+        case "Bottom bar": !isMac
+        case "Haptics": Haptics.available
+        default: true
+        }
+    }
 }
 
 /// The day's times that search can show.

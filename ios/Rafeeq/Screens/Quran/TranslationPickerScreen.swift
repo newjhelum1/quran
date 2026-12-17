@@ -57,7 +57,7 @@ struct TranslationPickerScreen: View {
                 ProgressView().frame(maxWidth: .infinity).listRowBackground(Color.clear)
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("searchTranslations"))
         .settingsPageTitle(tr("selectTranslation"), large: false)
         .task { await list.load() }

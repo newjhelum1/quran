@@ -50,14 +50,62 @@ enum Route: Hashable {
 final class Navigator {
     static let shared = Navigator()
 
-    var tab = Tab.home
+    /// The tab shown; choosing one leaves a sidebar page (on wide screens) for it.
+    var tab = Tab.home { didSet { root = nil } }
     var path: [Route] = []
+    /// On wide screens (iPad, Mac) the sidebar can open a page of Explore in place of a tab:
+    /// that page, with the screens pushed over it. Nil while a tab is shown.
+    var root: Route?
+    /// Whether the sidebar stands in for the tab bar (iPad and Mac, when the window is wide).
+    var sidebar = false
+    /// Asked from the menu (⌘F): Home's search field takes the typing.
+    var searchRequests = 0
     /// False until onboarding is finished; till then it stands in for the tabs.
     var onboarded = RafeeqCore.Settings.shared.flag(onboardingDone)
 
     enum Tab: Int, CaseIterable { case home, quran, qibla, settings }
 
     func push(_ route: Route) { path.append(route) }
+
+    /// A tab or a sidebar page, as the sidebar shows which one is open.
+    enum Place: Hashable {
+        case tab(Tab)
+        case page(Route)
+    }
+
+    var place: Place { root.map { .page($0) } ?? .tab(tab) }
+
+    /// Opens a tab or a sidebar page, from its start.
+    func go(_ place: Place) {
+        path.removeAll()
+        switch place {
+        case .tab(let tab):
+            self.tab = tab
+            root = nil
+        case .page(let route):
+            root = route
+        }
+    }
+
+    /// A page Explore opens: with the sidebar, as the sidebar's own page; else over the tab.
+    func open(_ route: Route) {
+        if sidebar, SidebarPage.all.contains(where: { $0.route == route }) {
+            go(.page(route))
+        } else {
+            push(route)
+        }
+    }
+
+    /// The window went narrow (Split View, Slide Over, a small Mac window): the tab bar comes
+    /// back, and a sidebar page stays open, pushed over Home.
+    func leaveSidebar() {
+        sidebar = false
+        if let root {
+            let rest = path
+            tab = .home
+            path = [root] + rest
+        }
+    }
 
     func pop() { if !path.isEmpty { path.removeLast() } }
 }

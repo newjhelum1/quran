@@ -34,7 +34,7 @@ struct PictureSurahPickerScreen: View {
                 .id(s.number)
             }
             .listStyle(.insetGrouped)
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .onChange(of: quran == nil) { proxy.scrollTo(current, anchor: .center) }
         }
         .settingsPageTitle(tr("chooseSurah"), large: false)

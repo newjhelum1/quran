@@ -36,7 +36,7 @@ struct SheetPickerList<Item: Hashable>: View {
                         }
                     }
                 }
-                .contentMargins(.horizontal, 12, for: .scrollContent)
+                .readableMargins()
                 .overlay {
                     if shown.isEmpty { ContentUnavailableView.search }
                 }

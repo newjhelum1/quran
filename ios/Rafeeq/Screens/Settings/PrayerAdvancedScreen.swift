@@ -21,7 +21,7 @@ struct PrayerAdvancedScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("advancedOptions"))
         .sheet(item: $sheet) { SettingSheetView(sheet: $0) }
     }

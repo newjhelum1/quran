@@ -38,7 +38,7 @@ struct QuranSectionPickerScreen: View {
                     }
                 }
             }
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .settingsPageTitle(tr(juz ? "chooseJuz" : "chooseSurah"), large: false)
             .task {
                 quran = try? await AppData.shared.quran()

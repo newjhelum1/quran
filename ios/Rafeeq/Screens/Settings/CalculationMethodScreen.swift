@@ -12,7 +12,7 @@ struct CalculationMethodScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("calculationMethod"), large: false)
     }
 }

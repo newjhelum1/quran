@@ -25,7 +25,7 @@ struct StoredValueScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .overlay {
             if loaded && entry == nil {
                 ContentUnavailableView("Key Deleted", systemImage: "tray", description: Text("This key is no longer stored."))

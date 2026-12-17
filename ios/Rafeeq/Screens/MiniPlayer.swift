@@ -41,6 +41,8 @@ struct MiniPlayerSlot: View {
     var show = true
     /// Over the tabs: a rounded card floating above the tab bar, glass on iOS 26.
     var floating = false
+    /// The widest the floating card runs: beside the sidebar it keeps a player's size.
+    var maxWidth: CGFloat = .infinity
     @State private var audio = QuranAudio.shared
     @Environment(\.palette) private var p
     @Environment(\.accessibilityReduceMotion) private var still
@@ -51,6 +53,8 @@ struct MiniPlayerSlot: View {
                 Group {
                     if floating {
                         MiniPlayer(place: place).floatingCard(p.card)
+                            .frame(maxWidth: maxWidth)
+                            .frame(maxWidth: .infinity)
                     } else {
                         MiniPlayer(place: place).background(p.card)
                     }

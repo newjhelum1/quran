@@ -122,7 +122,7 @@ struct FeedbackScreen: View {
             }
             .settingsFont(.body)
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .scrollDismissesKeyboard(.interactively)
         .settingsPageTitle(tr("feedback"))
         .toolbar {

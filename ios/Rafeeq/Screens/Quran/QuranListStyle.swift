@@ -7,7 +7,7 @@ struct QuranListStyle: ViewModifier {
         content
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .contentMargins(.top, 4, for: .scrollContent)
             .scrollDismissesKeyboard(.immediately)
     }

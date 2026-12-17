@@ -6,7 +6,10 @@ import SwiftUI
 enum Haptics {
     static let key = "haptics"
 
-    @MainActor static var on: Bool { RafeeqCore.Settings.shared.bool(key, default: true) }
+    @MainActor static var on: Bool { available && RafeeqCore.Settings.shared.bool(key, default: true) }
+
+    /// Only the iPhone taps back: the iPad and the Mac have no haptics, nor the setting.
+    @MainActor static var available: Bool { UIDevice.current.userInterfaceIdiom == .phone }
 
     @MainActor static func set(_ on: Bool) { RafeeqCore.Settings.shared.setBool(key, on) }
 }

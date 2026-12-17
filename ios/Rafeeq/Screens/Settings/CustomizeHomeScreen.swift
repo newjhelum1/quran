@@ -49,7 +49,7 @@ struct CustomizeHomeScreen: View {
                 Text(tr("homeExploreMin")).settingsFont(.footnote)
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("customizeHome"))
     }
 }

@@ -22,6 +22,7 @@ struct AsmaListScreen: View {
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .frame(maxWidth: ReadableWidth.board + 24)
             if let all = nabi ? store.nabi : store.allah {
                 SegmentPager(selection: $tab) { shown in
                     let names = shown == .all ? all : favourites.compactMap(store.find)

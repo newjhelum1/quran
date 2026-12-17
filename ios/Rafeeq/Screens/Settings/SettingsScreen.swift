@@ -40,7 +40,7 @@ struct SettingsScreen: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .scrollDismissesKeyboard(.immediately)
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
         .overlay(alignment: .top) {
@@ -83,14 +83,19 @@ struct SettingsScreen: View {
             Button { sheet = .theme } label: {
                 SettingsRowLabel(title: tr("appTheme"), icon: .symbol("circle.lefthalf.filled"), value: themeLabel(s.themeMode))
             }
-            Button { sheet = .tabBar } label: {
-                SettingsRowLabel(title: tr("tabBarStyle"), icon: .symbol("dock.rectangle"), value: tr(layout.tabIconsOnly ? "tabBarIconsOnly" : "tabBarLabels"))
+            // The Mac has the sidebar only, never the tab bar.
+            if !isMac {
+                Button { sheet = .tabBar } label: {
+                    SettingsRowLabel(title: tr("tabBarStyle"), icon: .symbol("dock.rectangle"), value: tr(layout.tabIconsOnly ? "tabBarIconsOnly" : "tabBarLabels"))
+                }
             }
             NavigationLink(value: Route.customizeHome) {
                 SettingsRowLabel(title: tr("customizeHome"), icon: .symbol("square.grid.2x2"))
             }
-            SettingsToggleRow(title: tr("haptics"), subtitle: tr("hapticsSubtitle"), icon: .symbol("iphone.radiowaves.left.and.right"),
-                              isOn: { Haptics.on }) { Haptics.set($0) }
+            if Haptics.available {
+                SettingsToggleRow(title: tr("haptics"), subtitle: tr("hapticsSubtitle"), icon: .symbol("iphone.radiowaves.left.and.right"),
+                                  isOn: { Haptics.on }) { Haptics.set($0) }
+            }
         } header: {
             SettingsSectionHeader(title: tr("general"))
         }

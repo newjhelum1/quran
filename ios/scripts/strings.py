@@ -37,6 +37,16 @@ def escape(s):
 # Strings only the iOS app has, added over the Android ones.
 IOS_ONLY = {
     "en": {"onboardingTagline": "Quran, Qiblah & Accurate Prayer Times",
+           "menuGo": "Go",
+           "sixteenLineNextPage": "Next page",
+           "sixteenLinePreviousPage": "Previous page",
+           "watchNeedsLocation": "Open Rafeeq on your iPhone once, or use this watch's location, to see the prayer times here.",
+           "watchUseLocation": "Use Watch Location",
+           "watchToday": "Today",
+           "watchNextPrayer": "Next Prayer",
+           "watchComplicationDescription": "The next prayer, its time and how long until it.",
+           "qiblaNoCompassHint": "This device has no compass. Face North, then turn towards the Kaaba on the dial.",
+           "releaseIosIntro": "Rafeeq's first release on iPhone, iPad, Mac and Apple Watch: the Quran with Urdu translation and the 16 line Mushaf, prayer times with Azan, the Qibla, the Hijri calendar, the 99 Names and more, in one ad-free app.",
            "reportMistakeSubtitle": "Something wrong in the Quran, a translation or the times? Email us",
            "timeUntilPrayer": "Time until %@",
            "advancedOptions": "Advanced Options",
@@ -92,6 +102,16 @@ IOS_ONLY = {
            "openInStore": "Open in the App Store",
            "ayahOf": "Ayah %@ of %@"},
     "ur": {"onboardingTagline": "قرآن، قبلہ اور نماز کے درست اوقات",
+           "menuGo": "جائیں",
+           "sixteenLineNextPage": "اگلا صفحہ",
+           "sixteenLinePreviousPage": "پچھلا صفحہ",
+           "watchNeedsLocation": "یہاں نماز کے اوقات دیکھنے کے لیے ایک بار آئی فون پر رفیق کھولیں، یا اس واچ کا مقام استعمال کریں۔",
+           "watchUseLocation": "واچ کا مقام استعمال کریں",
+           "watchToday": "آج",
+           "watchNextPrayer": "اگلی نماز",
+           "watchComplicationDescription": "اگلی نماز، اس کا وقت اور اس میں کتنا وقت باقی ہے۔",
+           "qiblaNoCompassHint": "اس ڈیوائس میں کمپاس نہیں ہے۔ شمال کی طرف رخ کریں، پھر ڈائل پر کعبہ کی طرف مڑ جائیں۔",
+           "releaseIosIntro": "آئی فون، آئی پیڈ، میک اور ایپل واچ پر رفیق کی پہلی ریلیز: اردو ترجمے کے ساتھ قرآن اور 16 سطری مصحف، اذان کے ساتھ نماز کے اوقات، قبلہ، ہجری کیلنڈر، اللہ کے 99 نام اور بہت کچھ، ایک ہی اشتہار سے پاک ایپ میں۔",
            "reportMistakeSubtitle": "قرآن، ترجمے یا اوقات میں کوئی غلطی؟ ہمیں ای میل کریں",
            "timeUntilPrayer": "%@ تک باقی وقت",
            "advancedOptions": "ایڈوانس آپشنز",
@@ -166,12 +186,40 @@ def write(folder, lang, strings):
     (target / "Localizable.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+# Why the app asks for each permission, shown in the system's prompt (InfoPlist.strings),
+# by the brand's name. App Review rejects an app whose prompts don't say what it is for.
+PERMISSIONS = {
+    "en": {
+        "NSLocationWhenInUseUsageDescription": "{app} uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.",
+        "NSLocationUsageDescription": "{app} uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.",
+        "NSPhotoLibraryAddUsageDescription": "{app} saves the ayah and name pictures you make to your photos when you choose Save Image.",
+    },
+    "ur": {
+        "NSLocationWhenInUseUsageDescription": "{app} آپ کے مقام سے وہاں کے نماز کے اوقات اور قبلہ کی سمت معلوم کرتی ہے۔ آپ کا مقام نہ ہمیں بھیجا جاتا ہے، نہ کسی سے شیئر کیا جاتا ہے۔",
+        "NSLocationUsageDescription": "{app} آپ کے مقام سے وہاں کے نماز کے اوقات اور قبلہ کی سمت معلوم کرتی ہے۔ آپ کا مقام نہ ہمیں بھیجا جاتا ہے، نہ کسی سے شیئر کیا جاتا ہے۔",
+        "NSPhotoLibraryAddUsageDescription": "جب آپ تصویر محفوظ کریں تو {app} آپ کی بنائی ہوئی آیت اور اسماء کی تصاویر آپ کی فوٹوز میں محفوظ کرتی ہے۔",
+    },
+}
+APP_NAMES = {"en": {"Rafeeq": "Rafeeq", "Quran": "Quran"}, "ur": {"Rafeeq": "رفیق", "Quran": "قرآن ایپ"}}
+
+
+def write_permissions(folder, lang, brand):
+    target = folder / f"{lang}.lproj"
+    target.mkdir(parents=True, exist_ok=True)
+    lines = ["/* Made by ios/scripts/strings.py; do not edit by hand. */", ""]
+    name = APP_NAMES[lang][brand]
+    lines += [f'"{k}" = "{escape(v.format(app=name))}";' for k, v in sorted(PERMISSIONS[lang].items())]
+    (target / "InfoPlist.strings").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 for folder, lang in (("values", "en"), ("values-ur", "ur")):
     strings = {}
     for name in ("strings.xml", "native_strings.xml"):
         read(RES / folder / name, strings)
     strings.update(IOS_ONLY[lang])
     write(OUT, lang, strings)
+    write_permissions(OUT, lang, "Rafeeq")
+    write_permissions(BRAND_OUT, lang, "Quran")
     read(BRAND_RES / folder / "brand_strings.xml", strings)
     write(BRAND_OUT, lang, strings)
     print(lang, len(strings))

@@ -1,0 +1,5 @@
+/* Made by ios/scripts/strings.py; do not edit by hand. */
+
+"NSLocationUsageDescription" = "Quran uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.";
+"NSLocationWhenInUseUsageDescription" = "Quran uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.";
+"NSPhotoLibraryAddUsageDescription" = "Quran saves the ayah and name pictures you make to your photos when you choose Save Image.";

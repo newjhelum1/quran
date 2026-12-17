@@ -50,7 +50,7 @@ struct StoredDataScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .overlay {
             if loaded && entries.isEmpty {
                 ContentUnavailableView("No Stored Data", systemImage: "tray", description: Text("The app has nothing in UserDefaults."))

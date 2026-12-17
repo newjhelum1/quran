@@ -23,6 +23,7 @@ struct SixteenLineIndexScreen: View {
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .frame(maxWidth: ReadableWidth.list + 24)
             if let quran, let text {
                 let query = IndexQuery(search, pageCount: quran.pageCount)
                 SegmentPager(selection: $tab) { shown in
@@ -43,7 +44,7 @@ struct SixteenLineIndexScreen: View {
                     }
                     .listStyle(.insetGrouped)
                     .listSectionSpacing(.compact)
-                    .contentMargins(.horizontal, 12, for: .scrollContent)
+                    .readableMargins()
                     .scrollDismissesKeyboard(.immediately)
                     .overlay {
                         if query.page == nil && count(shown, quran, text, query) == 0 {

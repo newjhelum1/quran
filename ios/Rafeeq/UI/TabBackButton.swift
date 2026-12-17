@@ -6,6 +6,9 @@ struct TabBackButton: View {
     @Environment(Navigator.self) private var nav
 
     var body: some View {
-        GlassIconButton(item: InlineBarButton(title: tr("back"), symbol: "chevron.backward") { nav.tab = .home })
+        // With the sidebar, Home is in it: no way back is needed.
+        if !nav.sidebar {
+            GlassIconButton(item: InlineBarButton(title: tr("back"), symbol: "chevron.backward") { nav.tab = .home })
+        }
     }
 }

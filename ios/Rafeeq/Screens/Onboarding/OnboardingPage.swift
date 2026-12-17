@@ -22,7 +22,7 @@ struct OnboardingPage<Content: View>: View {
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: 640)
         .frame(maxWidth: .infinity)

@@ -71,7 +71,7 @@ struct QuranSettingsScreen: View {
                 Text(tr("resetToDefaultSubtitle")).settingsFont(.footnote)
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("viewSettings"), large: false)
         .task { await list.load() }
         .confirmationDialog(tr("resetSettingsTitle"), isPresented: $askReset, titleVisibility: .visible) {

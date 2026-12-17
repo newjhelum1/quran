@@ -143,6 +143,7 @@ struct ReaderScreen: View {
     let juz: Int?
     @Environment(Navigator.self) private var nav
     @Environment(\.palette) private var p
+    @Environment(\.appLanguage) private var language
     @State private var reader = ReaderState.shared
     @State private var audio = QuranAudio.shared
     @State private var quran: QuranText?
@@ -204,7 +205,7 @@ struct ReaderScreen: View {
                             }
                         }
                         .padding(12)
-                        .frame(maxWidth: 760)
+                        .frame(maxWidth: ReadableWidth.reading)
                         .frame(maxWidth: .infinity)
                     }
                     .modifier(UserScrollWatch {
@@ -246,6 +247,7 @@ struct ReaderScreen: View {
         }
         .background(p.background)
         .navigationBarTitleDisplayMode(.inline)
+        .macTitle(ReaderTitle.title(quran, reader.section, urdu: language.rtl))
         .toolbar {
             ToolbarItem(placement: .principal) {
                 ReaderTitle(quran: quran, section: reader.section) { sheet = .section }

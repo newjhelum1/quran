@@ -28,7 +28,7 @@ struct PictureAyahPickerScreen: View {
                 .id(a.numberInSurah)
             }
             .listStyle(.insetGrouped)
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .onChange(of: quran == nil) { proxy.scrollTo(current.ayah, anchor: .center) }
         }
         .settingsPageTitle(tr("jumpToAyah"), large: false)

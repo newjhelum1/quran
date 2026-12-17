@@ -61,6 +61,6 @@ struct AsmaDetailPage: View {
         }
         .listStyle(.insetGrouped)
         .listSectionSpacing(.compact)
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
     }
 }

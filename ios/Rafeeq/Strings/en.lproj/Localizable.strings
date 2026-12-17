@@ -373,6 +373,7 @@
 "markAs" = "Mark as";
 "meccan" = "Meccan";
 "medinan" = "Medinan";
+"menuGo" = "Go";
 "moreFromSazen" = "More from Sazen";
 "moreOptions" = "More";
 "next" = "Next";
@@ -474,6 +475,7 @@
 "qiblaGuideLocation" = "Allow location, so the compass points to true north and the Qibla is worked out from where you are.";
 "qiblaGuideMetal" = "Keep away from metal, magnets and electronics: magnetic cases and car mounts, laptops, speakers and steel tables throw the compass off.";
 "qiblaGuideTurn" = "Turn slowly until the Kaaba reaches the mark at the top of the dial.";
+"qiblaNoCompassHint" = "This device has no compass. Face North, then turn towards the Kaaba on the dial.";
 "qiblaStyle" = "Compass style";
 "qiblaStyleHalo" = "Halo";
 "qiblaStyleHorizon" = "Horizon";
@@ -521,6 +523,7 @@
 "release200EnhancementsBody" = "• Your location is found faster, even indoors and with approximate location\n• Setting up Rafeeq no longer waits for your location\n• Paused recitation resumes where it stopped\n• All our apps in About, and a much smaller download";
 "release200FeaturesBody" = "• The Quran now reads in IndoPak script, as printed in Pakistan and India, with every zer, zabar, pesh, jazm and khari zabar clear\n• Tap any ayah in the 16 Line Quran to listen; the ayah being recited is highlighted and the page turns with it\n• Recitation keeps playing with the screen off, with controls on the lock screen\n• A new Qibla compass that turns smoothly, with a gentle tick as you turn and a firm one when you face the Qibla\n• The ruku sign now sits at the end of its ayah in the 16 Line Quran";
 "release200Intro" = "Rafeeq 2.0 is rebuilt from the ground up: smaller, quicker to open and smoother everywhere, with the same Rafeeq you know.";
+"releaseIosIntro" = "Rafeeq's first release on iPhone, iPad, Mac and Apple Watch: the Quran with Urdu translation and the 16 line Mushaf, prayer times with Azan, the Qibla, the Hijri calendar, the 99 Names and more, in one ad-free app.";
 "reminderOff" = "Reminder off";
 "reminderOn" = "Reminder on";
 "removeBookmark" = "Remove bookmark";
@@ -588,8 +591,10 @@
 "sixteenLineJuzRub" = "Quarter";
 "sixteenLineJuzSalasa" = "Third Quarter";
 "sixteenLineJuzStart" = "Start";
+"sixteenLineNextPage" = "Next page";
 "sixteenLineNoMatch" = "Nothing found for “%1$@”";
 "sixteenLinePageNumber" = "Page %1$@";
+"sixteenLinePreviousPage" = "Previous page";
 "sixteenLineQuran" = "16 Line Quran";
 "sixteenLineQuranSubtitle" = "Read 16 Line Tajweedi Quran";
 "sixteenLineSearchHint" = "Surah, juz or page number";
@@ -735,5 +740,10 @@
 "volumeNotification" = "Notification Volume";
 "volumeNotificationDesc" = "Standard notification volume level";
 "waitingForLocation" = "Waiting for location...";
+"watchComplicationDescription" = "The next prayer, its time and how long until it.";
+"watchNeedsLocation" = "Open Rafeeq on your iPhone once, or use this watch's location, to see the prayer times here.";
+"watchNextPrayer" = "Next Prayer";
+"watchToday" = "Today";
+"watchUseLocation" = "Use Watch Location";
 "website" = "Website";
 "websiteSubtitle" = "Our official website";

@@ -29,7 +29,7 @@ struct AsmaGrid: View {
                     }
                 }
                 .padding(12)
-                .frame(maxWidth: 760)
+                .frame(maxWidth: ReadableWidth.board)
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.immediately)

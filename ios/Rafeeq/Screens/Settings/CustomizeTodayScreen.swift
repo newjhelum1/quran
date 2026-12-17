@@ -28,7 +28,7 @@ struct CustomizeTodayScreen: View {
                 SettingsSectionHeader(title: tr("customizeTodayMore"))
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("customizeToday"))
     }
 }

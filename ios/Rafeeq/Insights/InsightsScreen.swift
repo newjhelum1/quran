@@ -17,6 +17,7 @@ struct InsightsScreen: View {
             .labelsHidden()
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
+            .frame(maxWidth: ReadableWidth.list + 24)
             SegmentPager(selection: $metric) { shown in
                 List {
                     InsightsTodaySection(metric: shown)
@@ -26,7 +27,7 @@ struct InsightsScreen: View {
                 }
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
-                .contentMargins(.horizontal, 12, for: .scrollContent)
+                .readableMargins()
                 .contentMargins(.top, 4, for: .scrollContent)
             }
         }

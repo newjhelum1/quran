@@ -45,7 +45,7 @@ struct PendingNotificationsScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .overlay {
             if loaded && items.isEmpty {
                 ContentUnavailableView("No Pending Notifications", systemImage: "bell.slash")

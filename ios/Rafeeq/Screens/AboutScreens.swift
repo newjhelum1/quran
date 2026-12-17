@@ -20,19 +20,16 @@ struct VersionScreen: View {
 
     var body: some View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        // The Quran app has its own history: only its version and what it holds, not Rafeeq's releases.
-        let earlier = Brand.quran ? [] : Release.earlier
-        let sections = Brand.quran ? [] : [
-            ("versionDetailsFeatures", "release200FeaturesBody"),
-            ("versionDetailsDesign", "release200DesignBody"),
-            ("versionDetailsEnhancements", "release200EnhancementsBody"),
-            ("versionDetailsBugFixes", "release200BugFixesBody"),
-        ]
+        // The iOS apps start at 1.0 with their own history: only the version and what the app
+        // holds, not the Android app's releases.
+        let earlier: [Release] = []
+        let sections: [(String, String)] = []
+        let intro = Brand.quran ? "release200Intro" : "releaseIosIntro"
         List {
             Section {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(version).font(.title2.bold()).monospacedDigit()
-                    Text(tr("release200Intro")).settingsFont(.subheadline).foregroundStyle(Color.secondary)
+                    Text(tr(intro)).settingsFont(.subheadline).foregroundStyle(Color.secondary)
                 }
                 .padding(.vertical, 4)
             }
@@ -63,7 +60,7 @@ struct VersionScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("version"))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -125,7 +122,7 @@ struct LicencesScreen: View {
                 Text(tr("licensesIntro")).settingsFont(.footnote).textCase(nil)
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("licenses"))
     }
 }
@@ -153,7 +150,7 @@ struct LicenceDetailScreen: View {
             }
             .environment(\.layoutDirection, .leftToRight)
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .navigationTitle(licence.name)
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -49,6 +49,9 @@ struct QuranHeader: View {
             }
         }
         .padding(.horizontal, 12)
+        // Lined up with the lists under it on a wide screen.
+        .frame(maxWidth: ReadableWidth.list + 24)
+        .frame(maxWidth: .infinity)
         .animation(.smooth(duration: 0.25), value: collapsed)
     }
 }
