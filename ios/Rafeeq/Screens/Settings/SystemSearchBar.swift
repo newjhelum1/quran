@@ -11,6 +11,10 @@ struct SystemSearchBar: UIViewRepresentable {
     let placeholder: String
     let urdu: Bool
 
+    /// How far it is pulled out to the sides, for its field to line up with the title above:
+    /// the iPhone's bar keeps a margin of its own, the Mac's none.
+    static let pullOut: CGFloat = isMac ? 0 : -8
+
     func makeUIView(context: Context) -> UISearchBar {
         let bar = UISearchBar()
         bar.searchBarStyle = .minimal
@@ -19,6 +23,19 @@ struct SystemSearchBar: UIViewRepresentable {
         bar.returnKeyType = .search
         bar.delegate = context.coordinator
         bar.searchTextField.adjustsFontForContentSizeCategory = true
+        // The Mac's blue focus ring around the field: the cursor shows where typing goes.
+        bar.searchTextField.focusEffect = nil
+        // Nothing behind the field.
+        bar.backgroundImage = UIImage()
+        #if targetEnvironment(macCatalyst)
+        // The Mac's own field has a shadow under it: a plain rounded field instead, as on the iPhone.
+        let field = bar.searchTextField
+        field.borderStyle = .none
+        field.backgroundColor = .tertiarySystemFill
+        field.layer.cornerRadius = 10
+        field.layer.cornerCurve = .continuous
+        field.clipsToBounds = true
+        #endif
         return bar
     }
 

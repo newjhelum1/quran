@@ -26,7 +26,7 @@ struct SettingsHeader: View {
                 .padding(.top, TabTopBar.rowHeight)
             // The system bar keeps its own side margin; pulled out so its field lines up with the title.
             SystemSearchBar(text: $query, active: $searching, placeholder: tr("settingsSearchHint"), urdu: language == .urdu)
-                .padding(.horizontal, -8)
+                .padding(.horizontal, SystemSearchBar.pullOut)
         }
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)

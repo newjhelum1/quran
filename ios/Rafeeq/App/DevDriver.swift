@@ -68,6 +68,10 @@ enum DevDriver {
             window?.rootViewController?.dismiss(animated: false)
             try? await Task.sleep(for: .milliseconds(400))
         case "root": nav.path.removeAll()
+        case "search": nav.searchRequests += 1
+        case "dumpsearch":
+            guard let bar = window.flatMap({ find(UISearchBar.self, in: $0) }) else { return "no bar" }
+            return dump(bar, 0)
         case "turn":
             guard args.count == 2, let page = Int(args[1]) else { return "turn?" }
             SixteenLineJump.shared.turn = page
@@ -164,6 +168,19 @@ enum DevDriver {
         case "feedback": return .feedback
         default: return nil
         }
+    }
+
+    private static func find<T: UIView>(_ type: T.Type, in view: UIView) -> T? {
+        if let view = view as? T { return view }
+        for sub in view.subviews { if let found = find(type, in: sub) { return found } }
+        return nil
+    }
+
+    private static func dump(_ view: UIView, _ depth: Int) -> String {
+        let l = view.layer
+        var line = String(repeating: "  ", count: depth) + "\(type(of: view)) \(view.frame) bg \(view.backgroundColor.map { "\($0)" } ?? "nil") shadow \(l.shadowOpacity) r \(l.shadowRadius) border \(l.borderWidth) hidden \(view.isHidden) alpha \(view.alpha)"
+        if let image = view as? UIImageView { line += " image \(image.image.map { "\($0.size)" } ?? "nil")" }
+        return ([line] + view.subviews.map { dump($0, depth + 1) }).joined(separator: "\n")
     }
 }
 #endif

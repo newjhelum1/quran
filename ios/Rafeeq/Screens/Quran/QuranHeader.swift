@@ -37,7 +37,7 @@ struct QuranHeader: View {
                 .clipped()
             // The system bar keeps its own side margin; pulled out so its field lines up with the title.
             SystemSearchBar(text: $query, active: $searching, placeholder: tr("quranTabSearchHint"), urdu: language == .urdu)
-                .padding(.horizontal, -8)
+                .padding(.horizontal, SystemSearchBar.pullOut)
             if !searching {
                 Picker(selection: $page) {
                     ForEach(QuranPage.allCases) { Text(tr($0.labelKey)).tag($0) }

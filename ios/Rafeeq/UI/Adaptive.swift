@@ -53,9 +53,9 @@ extension View {
 enum ReadableWidth {
     /// Settings-like lists and pickers.
     static let list: CGFloat = 820
-    /// Home, the names and the calendar: cards and grids, filling all but the widest windows,
+    /// Home (and its search), the names and the calendar: cards and grids, wider than a list,
     /// their grids taking more columns as the room grows.
-    static let board: CGFloat = 1600
+    static let board: CGFloat = 1180
     /// The Qur'an's text: lines short enough to read.
     static let reading: CGFloat = 860
 }
