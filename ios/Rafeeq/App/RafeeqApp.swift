@@ -15,6 +15,9 @@ struct RafeeqApp: App {
         // Lists stop where their content ends, with no rubber-band bounce past it.
         UIScrollView.appearance().bounces = false
         AppDirection.apply(RafeeqCore.Settings.shared.language)
+        #if DEBUG && targetEnvironment(macCatalyst)
+        DevDriver.start()
+        #endif
     }
 
     @Environment(\.scenePhase) private var phase
@@ -23,7 +26,9 @@ struct RafeeqApp: App {
         WindowGroup {
             RootView()
                 .environment(Features.shared)
+                .onAppear { MacWindow.configure() }
         }
+        .commands { AppCommands() }
         // Top the prayer reminders up whenever the app comes forward.
         .onChange(of: phase, initial: true) {
             Insights.shared.setActive(phase == .active)

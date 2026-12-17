@@ -183,7 +183,7 @@ private struct NamazList<Content: View>: View {
             List(content: content)
                 .listStyle(.insetGrouped)
                 .listSectionSpacing(.compact)
-                .contentMargins(.horizontal, 12, for: .scrollContent)
+                .readableMargins()
         }
     }
 }

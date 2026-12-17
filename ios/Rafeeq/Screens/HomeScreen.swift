@@ -64,7 +64,7 @@ struct HomeScreen: View {
             }
             .listStyle(.insetGrouped)
             .listSectionSpacing(.compact)
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .scrollDismissesKeyboard(.immediately)
             .task(id: query) { await search.find(query, asmaUnNabi: features.asmaUnNabi) }
             .animation(.smooth(duration: 0.4), value: countdown == nil)
@@ -73,6 +73,7 @@ struct HomeScreen: View {
                 // Insights always at hand; the pinned search goes back up to the field, wherever the list is.
                 TabTopBar(title: tr("appTitle"), collapsed: inlineTitle, titleMid: titleMid, topInset: topInset,
                           buttons: [InlineBarButton(title: tr("insights"), symbol: "chart.bar.xaxis", action: openInsights)],
+                          width: ReadableWidth.board,
                           searchPrompt: tr("search"), query: query) {
                     withAnimation { proxy.scrollTo(listTop, anchor: .top) }
                     searching = true
@@ -87,13 +88,15 @@ struct HomeScreen: View {
         // Once: keep the countdown on Home, or hide it (Customize Home brings it back).
         .countdownTip(showing: countdown != nil && nav.tab == .home && nav.path.isEmpty)
         .task { await clock.run() }
+        // ⌘F, from the menu or an iPad's keyboard.
+        .onChange(of: nav.searchRequests) { searching = true }
     }
 
     private let dailyAyahID = "dailyAyah"
 
     private func correctHijri() { sheet = .hijriCorrection }
 
-    private func openInsights() { nav.push(.insights) }
+    private func openInsights() { nav.open(.insights) }
 
     /// What a search result's action can use: sheets open here, links in the browser.
     private var searchGo: SearchGo {

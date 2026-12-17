@@ -24,13 +24,18 @@ struct SixteenLineScreen: View {
     @State private var text: QuranText?
     @State private var failed = false
     @State private var page = max(1, RafeeqCore.Settings.shared.int(sixteenLineLastPage) ?? 1)
+    /// A wide window (iPad on its side, the Mac) shows two pages open side by side, as a book.
+    @State private var spread = false
+    @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
         let urdu = language.rtl
         VStack(spacing: 0) {
             Group {
                 if let quran, let text {
-                    MushafPager(quran: quran, englishNames: text.surahs.map(\.englishName), page: $page)
+                    MushafPager(quran: quran, englishNames: text.surahs.map(\.englishName), page: $page, spread: spread)
+                        // Made afresh as the window turns wide or narrow: the spine moves.
+                        .id(spread)
                 } else if failed {
                     ContentUnavailableView(tr("legalRetry"), systemImage: "exclamationmark.triangle")
                 } else {
@@ -39,6 +44,10 @@ struct SixteenLineScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .clipped()
+            .onGeometryChange(for: Bool.self) { geo in
+                // Two pages when each still gets most of a page's own width.
+                geo.size.width >= 900 && geo.size.width > geo.size.height * 1.2
+            } action: { spread = $0 }
             // The player sits under the page while something is recited.
             MiniPlayerSlot(place: .elsewhere, floating: true)
         }
@@ -75,6 +84,7 @@ struct SixteenLineScreen: View {
                 }
             }
         }
+        .macTitle(macTitle(urdu))
         .onChange(of: page) { RafeeqCore.Settings.shared.setInt(sixteenLineLastPage, page) }
         .task {
             do {
@@ -88,11 +98,22 @@ struct SixteenLineScreen: View {
     }
 }
 
+extension SixteenLineScreen {
+    /// The Mac's toolbar shows the surah and page as the window's title.
+    fileprivate func macTitle(_ urdu: Bool) -> String {
+        guard let quran, let text else { return tr("sixteenLineQuran") }
+        let surah = quran.surahForPage(page)
+        return "\(urdu ? SurahNames.urdu[surah] : text.surah(surah).englishName) · \(tr("sixteenLinePageNumber", localNumber(page)))"
+    }
+}
+
 /// The pages, turned with the system's page curl around a spine on the right.
 private struct MushafPager: UIViewControllerRepresentable {
     let quran: SixteenLineQuran
     let englishNames: [String]
     @Binding var page: Int
+    /// Two pages, the spine in the middle: the earlier page on the right, as in a printed mushaf.
+    let spread: Bool
     @Environment(\.palette) private var p
     @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var still
@@ -102,12 +123,13 @@ private struct MushafPager: UIViewControllerRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIViewController(context: Context) -> UIPageViewController {
+        let spine: UIPageViewController.SpineLocation = spread ? .mid : .max
         let pager = UIPageViewController(
             transitionStyle: still ? .scroll : .pageCurl,
             navigationOrientation: .horizontal,
-            options: still ? nil : [.spineLocation: NSNumber(value: UIPageViewController.SpineLocation.max.rawValue)]
+            options: still ? nil : [.spineLocation: NSNumber(value: spine.rawValue)]
         )
-        pager.isDoubleSided = false
+        pager.isDoubleSided = spread && !still
         pager.dataSource = context.coordinator
         pager.delegate = context.coordinator
         pager.view.backgroundColor = UIColor(p.background)
@@ -116,7 +138,7 @@ private struct MushafPager: UIViewControllerRepresentable {
             pager.view.removeGestureRecognizer(gesture)
         }
         context.coordinator.pager = pager
-        pager.setViewControllers([context.coordinator.controller(page)], direction: .forward, animated: false)
+        pager.setViewControllers(context.coordinator.controllers(page), direction: .forward, animated: false)
         return pager
     }
 
@@ -159,7 +181,7 @@ private struct MushafPager: UIViewControllerRepresentable {
 
         init(_ parent: MushafPager) {
             self.parent = parent
-            current = parent.page
+            current = parent.spread && parent.page % 2 == 0 ? parent.page - 1 : parent.page
             followed = parent.playingKey
         }
 
@@ -170,17 +192,55 @@ private struct MushafPager: UIViewControllerRepresentable {
             return controller
         }
 
+        /// Two pages turn as one sheet of a book, with the curl: one controller each.
+        private var curlSpread: Bool { parent.spread && !parent.still }
+        /// Two pages slide as one, without the curl (Reduce Motion): one controller holds both.
+        private var pairs: Bool { parent.spread && parent.still }
+        /// How many pages one turn moves.
+        private var step: Int { pairs ? 2 : 1 }
+
+        /// The right page of the spread a page is in: the odd one.
+        private func right(_ page: Int) -> Int { page % 2 == 1 ? page : page - 1 }
+
+        /// The left page facing [right]; 0 (empty) after a last odd page.
+        private func left(_ right: Int) -> Int { right + 1 > parent.quran.pageCount ? 0 : right + 1 }
+
+        /// What the pager shows for [page]: the page, or its spread ([left, right] with the curl).
+        func controllers(_ page: Int) -> [UIViewController] {
+            if curlSpread { return [controller(left(right(page))), controller(right(page))] }
+            return [controller(pairs ? right(page) : page)]
+        }
+
         private func content(_ page: Int) -> AnyView {
-            let line = highlight.flatMap { $0.page == page ? $0.line : nil }
+            guard pairs else { return single(page) }
+            // Left then right, whatever the language's direction.
             return AnyView(
-                ZoomablePage(onZoom: { [weak self] in self?.setZoomed($0) }) {
-                    SixteenLinePage(
-                        quran: self.parent.quran,
-                        page: page,
-                        englishNames: self.parent.englishNames,
-                        highlightLine: line,
-                        playing: self.parent.playingKey
-                    ) { [weak self] key in self?.tap(key) }
+                HStack(spacing: 0) {
+                    single(left(page))
+                    single(page)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            )
+        }
+
+        private func single(_ page: Int) -> AnyView {
+            guard page > 0 else { return AnyView(Color.clear) }
+            let line = highlight.flatMap { $0.page == page ? $0.line : nil }
+            // In a spread each page leans on the spine (the right page on its left edge); alone
+            // it sits in the middle. In Urdu "leading" is the right.
+            let towardLeft = (page % 2 == 1) != parent.language.rtl
+            let alignment: Alignment = parent.spread ? (towardLeft ? .leading : .trailing) : .center
+            return AnyView(
+                PageFit(alignment: alignment) {
+                    ZoomablePage(onZoom: { [weak self] in self?.setZoomed($0) }) {
+                        SixteenLinePage(
+                            quran: self.parent.quran,
+                            page: page,
+                            englishNames: self.parent.englishNames,
+                            highlightLine: line,
+                            playing: self.parent.playingKey
+                        ) { [weak self] key in self?.tap(key) }
+                    }
                 }
                 .id(page)
                 .environment(\.palette, parent.p)
@@ -197,12 +257,14 @@ private struct MushafPager: UIViewControllerRepresentable {
         }
 
         func show(_ page: Int, animated: Bool) {
+            // In a spread the open pages are known by the right one.
+            let page = parent.spread ? right(page) : page
             guard let pager, page != current || !animated else { return }
             // The pager runs backwards: the next page is "before", coming from the left.
             let forward = page < current
             current = page
             parent.page = page
-            pager.setViewControllers([controller(page)], direction: forward ? .forward : .reverse, animated: animated && !parent.still)
+            pager.setViewControllers(controllers(page), direction: forward ? .forward : .reverse, animated: animated && !parent.still)
         }
 
         private func tap(_ key: Int) {
@@ -222,25 +284,30 @@ private struct MushafPager: UIViewControllerRepresentable {
         }
 
         func pageViewController(_ pager: UIPageViewController, viewControllerBefore controller: UIViewController) -> UIViewController? {
-            guard let page = (controller as? PageController)?.page, page < parent.quran.pageCount else { return nil }
-            return self.controller(page + 1)
+            guard let page = (controller as? PageController)?.page, page > 0, page + step <= parent.quran.pageCount else { return nil }
+            return self.controller(page + step)
         }
 
         func pageViewController(_ pager: UIPageViewController, viewControllerAfter controller: UIViewController) -> UIViewController? {
-            guard let page = (controller as? PageController)?.page, page > 1 else { return nil }
-            return self.controller(page - 1)
+            guard let page = (controller as? PageController)?.page else { return nil }
+            // After an empty last page comes the odd page it faces.
+            if page == 0 { return self.controller(parent.quran.pageCount) }
+            guard page - step >= 1 else { return nil }
+            return self.controller(page - step)
         }
 
         func pageViewController(_ pager: UIPageViewController, didFinishAnimating finished: Bool, previousViewControllers: [UIViewController], transitionCompleted completed: Bool) {
-            guard completed, let page = (pager.viewControllers?.first as? PageController)?.page else { return }
+            // The page open: in a spread the right one, the earlier of the two.
+            let open = (pager.viewControllers ?? []).compactMap { ($0 as? PageController)?.page }.filter { $0 > 0 }
+            guard completed, let page = open.min() else { return }
             current = page
             if highlight?.page != page { highlight = nil }
             parent.page = page
         }
 
         func pageViewController(_ pager: UIPageViewController, spineLocationFor orientation: UIInterfaceOrientation) -> UIPageViewController.SpineLocation {
-            pager.isDoubleSided = false
-            return parent.still ? .none : .max
+            pager.isDoubleSided = curlSpread
+            return parent.still ? .none : parent.spread ? .mid : .max
         }
     }
 }
@@ -268,6 +335,21 @@ private final class PageController: UIViewController {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(host.view)
         host.didMove(toParent: self)
+    }
+}
+
+/// A page at most as wide as a printed one for its height, so a wide window doesn't stretch its
+/// lines apart; on a phone it fills the width as before.
+private struct PageFit<Content: View>: View {
+    let alignment: Alignment
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        GeometryReader { geo in
+            content()
+                .frame(width: min(geo.size.width, geo.size.height * 0.72), height: geo.size.height)
+                .frame(width: geo.size.width, height: geo.size.height, alignment: alignment)
+        }
     }
 }
 

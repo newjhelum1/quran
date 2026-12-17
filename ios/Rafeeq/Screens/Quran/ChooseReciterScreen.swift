@@ -44,7 +44,7 @@ struct ChooseReciterScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("search"))
         .settingsPageTitle(tr("chooseReciter"), large: false)
     }

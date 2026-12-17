@@ -39,7 +39,7 @@ struct NotificationEditorScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr(key.labelKey))
         .modifier(NotificationPermissionWatch())
         .sheet(item: $sheet) { SettingSheetView(sheet: $0) }

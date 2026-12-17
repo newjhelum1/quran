@@ -4,6 +4,7 @@ import SwiftUI
 /// The app: the theme and language from the settings, the tabs, and the screens pushed over them.
 struct RootView: View {
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var nav = Navigator.shared
 
     var body: some View {
@@ -13,23 +14,17 @@ struct RootView: View {
         let palette = dark ? Palette.dark : Palette.light
         let language = settings.language
 
-        NavigationStack(path: $nav.path) {
-            Group {
-                if nav.onboarded {
-                    AppShell().transition(.opacity)
-                } else {
-                    OnboardingScreen {
-                        withAnimation(Motion.easeOut(Motion.page)) { nav.onboarded = true }
-                    }
-                    .transition(.opacity)
-                }
+        // A wide window (iPad, Mac) has the sidebar; a narrow one the tabs.
+        let wide = sizeClass == .regular && nav.onboarded
+        Group {
+            if wide {
+                SidebarShell(destination: destination, systemBar: systemBar)
+            } else {
+                stack(palette)
             }
-                .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: Route.self) { route in
-                    destination(route)
-                        .toolbar(systemBar(route) ? .visible : .hidden, for: .navigationBar)
-                        .background(palette.background.ignoresSafeArea())
-                }
+        }
+        .onChange(of: wide, initial: true) {
+            if wide { nav.sidebar = true } else if nav.sidebar { nav.leaveSidebar() }
         }
         // Built afresh in a new language: the lists and the tab bar are UIKit underneath and
         // keep their old direction (right to left) otherwise.
@@ -47,8 +42,7 @@ struct RootView: View {
         // The ayah of the day's notification: back to Home, which scrolls to the ayah.
         .onChange(of: DailyAyah.shared.requests) {
             guard nav.onboarded else { return }
-            nav.path.removeAll()
-            nav.tab = .home
+            nav.go(.tab(.home))
         }
         .environment(nav)
         .environment(\.palette, palette)
@@ -60,9 +54,34 @@ struct RootView: View {
         .task(priority: .background) { await AppData.shared.warmUp() }
     }
 
+    /// The tabs (or onboarding) with the screens pushed over them: the iPhone's, and a narrow window's.
+    private func stack(_ palette: Palette) -> some View {
+        @Bindable var nav = nav
+        return NavigationStack(path: $nav.path) {
+            Group {
+                if nav.onboarded {
+                    AppShell().transition(.opacity)
+                } else {
+                    OnboardingScreen {
+                        withAnimation(Motion.easeOut(Motion.page)) { nav.onboarded = true }
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Route.self) { route in
+                destination(route)
+                    .toolbar(systemBar(route) ? .visible : .hidden, for: .navigationBar)
+                    .background(palette.background.ignoresSafeArea())
+            }
+        }
+    }
+
     /// Whether the screen on top shows the mini player itself.
     private var ownsPlayer: Bool {
-        guard nav.onboarded, let top = nav.path.last else { return true }
+        guard nav.onboarded else { return true }
+        // With the sidebar no tab places it: a page it opened does as a pushed one.
+        guard let top = nav.path.last ?? (nav.sidebar ? nav.root ?? .prayerTimes : nil) else { return true }
         switch top {
         // The reciters too: from there the player would only lead back into this flow.
         case .quranReader, .ayahFocus, .sixteenLine, .chooseReciter: return true

@@ -43,7 +43,7 @@ struct SixteenLineIndexScreen: View {
                     }
                     .listStyle(.insetGrouped)
                     .listSectionSpacing(.compact)
-                    .contentMargins(.horizontal, 12, for: .scrollContent)
+                    .readableMargins()
                     .scrollDismissesKeyboard(.immediately)
                     .overlay {
                         if query.page == nil && count(shown, quran, text, query) == 0 {

@@ -54,7 +54,7 @@ struct NotificationSettingsScreen: View {
                 SettingsSectionHeader(title: tr("notifTimesTitle"))
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(tr("notification"))
         .confirmationDialog(tr("notifAllOffTitle"), isPresented: $confirmOff, titleVisibility: .visible) {
             Button(tr("notifAllOffConfirm"), role: .destructive) {

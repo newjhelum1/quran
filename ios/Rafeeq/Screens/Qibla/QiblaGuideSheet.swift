@@ -27,7 +27,7 @@ struct QiblaGuideSheet: View {
                     SettingsSectionHeader(title: tr("qiblaGuideFind"))
                 }
             }
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .navigationTitle(tr("qiblaGuide"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -83,7 +83,7 @@ struct NativeLocationSheet: View {
                     Text(tr("manualLocationDescription")).settingsFont(.footnote)
                 }
             }
-            .contentMargins(.horizontal, 12, for: .scrollContent)
+            .readableMargins()
             .navigationTitle(tr("location"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -77,7 +77,7 @@ struct DeveloperScreen: View {
                 Text("Turn a flag off to see its screen or note again the next time the app opens.")
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .navigationTitle("Developer")
         .navigationBarTitleDisplayMode(.large)
         // Runs again each time the screen comes back, after a delete or a test.

@@ -94,7 +94,7 @@ struct AyahPictureScreen: View {
                         }
                         .listStyle(.insetGrouped)
                         .listSectionSpacing(.compact)
-                        .contentMargins(.horizontal, 12, for: .scrollContent)
+                        .readableMargins()
                         .contentMargins(.top, 0, for: .scrollContent)
                         // The list runs under a soft edge rather than a hard cut below the picture.
                         .mask {

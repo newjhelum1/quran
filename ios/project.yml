@@ -21,9 +21,15 @@ settings:
     SWIFT_VERSION: "6.0"
     DEVELOPMENT_TEAM: 57F97C6YKT
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "2.0.2"
+    MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    TARGETED_DEVICE_FAMILY: "1"
+    # iPhone, iPad and the Mac (Mac Catalyst, "Optimize for Mac": 6), one App Store record for all;
+    # set on each target too, where XcodeGen would put its own "1,2".
+    TARGETED_DEVICE_FAMILY: "1,2,6"
+    SUPPORTS_MACCATALYST: YES
+    SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+    # The Mac app keeps the iPhone app's bundle ID, so it is the same App Store app (universal purchase).
+    DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
 
@@ -113,7 +119,12 @@ targets:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
           - com.sazen.rafeeq.quran.prayertimes.qiblah.reminders
+        # The prompts' texts, in English and Urdu, are in Strings/*/InfoPlist.strings (scripts/strings.py).
         NSLocationWhenInUseUsageDescription: $(LOCATION_USAGE)
+        NSLocationUsageDescription: $(LOCATION_USAGE)
+        # The share sheet's Save Image puts the ayah and name pictures in Photos.
+        NSPhotoLibraryAddUsageDescription: $(PHOTOS_USAGE)
+        LSApplicationCategoryType: public.app-category.lifestyle
         UIAppFonts:
           - NotoNastaliqUrdu.ttf
           - PDMSSaleemQuran.ttf
@@ -125,12 +136,23 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        # The iPad turns every way and runs beside other apps (Split View, Slide Over, Stage Manager).
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.sazen.rafeeq.quran.prayertimes.qiblah
         APP_DISPLAY_NAME: Rafeeq
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        # The Mac app runs sandboxed, with the network and location only.
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Rafeeq/RafeeqMac.entitlements
         LAUNCH_COLOR: LaunchBackground
-        LOCATION_USAGE: Rafeeq uses your location to work out prayer times and the Qibla direction on your phone.
+        LOCATION_USAGE: Rafeeq uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.
+        PHOTOS_USAGE: Rafeeq saves the ayah and name pictures you make to your photos when you choose Save Image.
         # The Star Tile icon (store/icons/rafeeq-star.html, rendered by scripts/rafeeq_icon.sh), light and dark.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: NO
@@ -138,6 +160,8 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.sazen.rafeeq.quran.prayertimes.qiblah.debug
           APP_DISPLAY_NAME: R-Debug
+          # Debug builds on the Mac may also use /tmp/rafeeq-dev (App/DevDriver.swift).
+          "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Rafeeq/RafeeqMacDebug.entitlements
     postBuildScripts:
       # Firebase is on in Release builds only, as on Android: its config is not in git
       # (a copy is in the release keystore folder), and Debug builds go without it.
@@ -252,7 +276,12 @@ targets:
           - fetch
         BGTaskSchedulerPermittedIdentifiers:
           - com.sazen.rafeeq.quran.prayertimes.qiblah.reminders
+        # The prompts' texts, in English and Urdu, are in Strings/*/InfoPlist.strings (scripts/strings.py).
         NSLocationWhenInUseUsageDescription: $(LOCATION_USAGE)
+        NSLocationUsageDescription: $(LOCATION_USAGE)
+        # The share sheet's Save Image puts the ayah and name pictures in Photos.
+        NSPhotoLibraryAddUsageDescription: $(PHOTOS_USAGE)
+        LSApplicationCategoryType: public.app-category.lifestyle
         UIAppFonts:
           - NotoNastaliqUrdu.ttf
           - PDMSSaleemQuran.ttf
@@ -264,16 +293,27 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+        # The iPad turns every way and runs beside other apps (Split View, Slide Over, Stage Manager).
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bvoir.quran.qibla.prayer.times.indopak.hijri.calendar.namaz
         APP_DISPLAY_NAME: Quran
+        TARGETED_DEVICE_FAMILY: "1,2,6"
+        # The Mac app runs sandboxed, with the network and location only.
+        "CODE_SIGN_ENTITLEMENTS[sdk=macosx*]": Rafeeq/RafeeqMac.entitlements
         MARKETING_VERSION: "1.0.0"
         CURRENT_PROJECT_VERSION: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIconQuran
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) QURAN
         LAUNCH_COLOR: QuranLaunchBackground
-        LOCATION_USAGE: Quran uses your location to work out prayer times and the Qibla direction on your phone.
+        LOCATION_USAGE: Quran uses your location to work out the prayer times and the Qibla direction where you are. It is not sent to us or shared with anyone.
+        PHOTOS_USAGE: Quran saves the ayah and name pictures you make to your photos when you choose Save Image.
         GENERATE_INFOPLIST_FILE: NO
       configs:
         Debug:

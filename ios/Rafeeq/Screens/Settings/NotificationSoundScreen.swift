@@ -17,7 +17,7 @@ struct NotificationSoundScreen: View {
                 }
             }
         }
-        .contentMargins(.horizontal, 12, for: .scrollContent)
+        .readableMargins()
         .settingsPageTitle(soundTitle(language.rtl), large: false)
     }
 }

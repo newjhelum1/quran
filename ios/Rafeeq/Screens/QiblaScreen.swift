@@ -144,7 +144,8 @@ struct QiblaScreen: View {
                 .padding(.top, 8)
             Group {
                 if !CompassHeading.available {
-                    Unsupported()
+                    // The Mac and some iPads: the direction drawn from North, held still.
+                    if let location { StillCompass(location: location) } else { Unsupported() }
                 } else if let location {
                     LiveCompass(location: location, style: style)
                 } else {
@@ -165,6 +166,34 @@ struct QiblaScreen: View {
 private struct Unsupported: View {
     var body: some View {
         ContentUnavailableView(tr("compassNotSupported"), systemImage: "location.north.line")
+    }
+}
+
+/// No compass here (the Mac, some iPads): the dial as if facing North, the Qibla marked on
+/// it, its bearing, and how to face it.
+private struct StillCompass: View {
+    let location: UserLocation
+
+    var body: some View {
+        let bearing = qiblaDirection(Coordinates(location.latitude, location.longitude))
+        GeometryReader { geo in
+            let diameter = min(min(max(geo.size.width - 40, 200), 360), min(max(geo.size.height - 140, 180), 360))
+            VStack(spacing: 0) {
+                HaloDial(size: diameter, heading: 0, bearing: bearing, facing: false)
+                Text(tr("qiblaBearingFromNorth", localNumber(Int(bearing.rounded()))))
+                    .settingsFont(.title2)
+                    .fontWeight(.medium)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 20)
+                Text(tr("qiblaNoCompassHint"))
+                    .settingsFont(.subheadline)
+                    .foregroundStyle(Color.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 6)
+                    .padding(.horizontal, 24)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }
 
