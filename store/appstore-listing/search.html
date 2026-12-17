@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq App Store Search Results Asset</title>
+<!--
+  The App Store search results asset (3840x2560): the header's five phones (header.html), all one
+  size, evenly spaced and cut by the bottom edge, under the first screenshot's headline.
+  Render with render.sh.
+-->
+<style>
+@font-face { font-family: "SFR"; src: url("/System/Library/Fonts/SFNSRounded.ttf"); font-weight: 100 1000; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 3840px; height: 2560px; overflow: hidden; }
+section { position: relative; width: 3840px; height: 2560px; overflow: hidden; color: #13201E;
+  background: radial-gradient(70% 80% at 50% 25%, #FBF9F3 0%, #F5F2E9 45%, #E7E2D3 100%); }
+.hl { position: absolute; left: 0; right: 0; top: 290px; text-align: center; font-family: "SFR", -apple-system, sans-serif;
+  font-size: 250px; font-weight: 820; letter-spacing: -.035em; line-height: 1; }
+.hl .acc { color: #127C78; }
+.row { position: absolute; left: 50%; top: 800px; transform: translateX(-50%); display: flex; gap: 56px; }
+/* The box is the phone itself (1510x3040 inside each 2048x3072 frame image, at 265,30). */
+.ph { position: relative; width: 900px; height: 1812px; flex: none; }
+.ph img { position: absolute; width: 1221px; left: -158px; top: -18px; filter: drop-shadow(0 34px 50px rgba(20,45,40,.22)); }
+</style>
+</head>
+<body>
+<section>
+  <h1 class="hl">Never miss a prayer <span class="acc">again.</span></h1>
+  <div class="row">
+    <div class="ph"><img src="composed/qibla.png"></div>
+    <div class="ph"><img src="composed/reader.png"></div>
+    <div class="ph"><img src="composed/prayer.png"></div>
+    <div class="ph"><img src="composed/sixteen.png"></div>
+    <div class="ph"><img src="composed/namaz.png"></div>
+  </div>
+</section>
+</body>
+</html>

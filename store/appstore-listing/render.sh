@@ -1,7 +1,7 @@
 #!/bin/sh
 # Renders iphone.html (iPhone) and index.html (the rest) into out/: the App Store screenshots for iPhone (6.9", 1320x2868),
 # iPad (13", 2752x2064), Mac (2880x1800), the Watch's own captures, a 2400x1260 banner and
-# the 3840x1646 product page header (header.html).
+# the 3840x1646 product page header (header.html) and the 3840x2560 search results asset (search.html).
 # Needs Google Chrome.
 set -e
 cd "$(dirname "$0")"
@@ -20,6 +20,8 @@ for i in 1 2 3 4 5 6; do shoot "m$i" 2880 1800 "mac/0$i.png"; done
 shoot banner 2400 1260 banner.png
 # The product page header: five phones in a row, 3840x1646.
 shoot header 3840 1646 header.png header.html
+# The search results asset: the same phones under the headline, 3840x2560.
+shoot search 3840 2560 search.png search.html
 # The Watch shots are the watch's own screen, as Apple asks: no frame, no words.
 cp assets/watch/next.png out/watch/01.png
 cp assets/watch/today.png out/watch/02.png
