@@ -209,8 +209,8 @@ section { padding-block: clamp(56px, 8vw, 112px); scroll-margin-top: 70px; }
 .roll { position: relative; overflow: hidden; padding-block: 34px 30px; }
 .roll-track { display: flex; align-items: flex-end; gap: clamp(14px, 1.6vw, 24px); width: max-content; animation: roll var(--roll, 80s) linear infinite; will-change: transform; backface-visibility: hidden; }
 .roll-rev .roll-track { animation-direction: reverse; }
-.roll-phone img { width: clamp(108px, 10.5vw, 168px); height: auto; filter: drop-shadow(0 14px 18px rgba(20, 40, 38, .2)); }
-.roll-mac img { width: clamp(250px, 24vw, 400px); height: auto; border-radius: clamp(6px, .7vw, 10px); box-shadow: 0 0 0 1px rgba(32, 38, 36, .1), 0 20px 40px -22px var(--shadow); }
+.roll-phone img { width: clamp(108px, 10.5vw, 168px); height: auto; }
+.roll-mac img { width: clamp(250px, 24vw, 400px); height: auto; border-radius: clamp(6px, .7vw, 10px); box-shadow: 0 0 0 1px rgba(32, 38, 36, .1); }
 /* Each row's name: small spaced capitals and a short rule, above the row on the left. */
 .roll-tag { position: absolute; z-index: 2; left: 9%; top: 0; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
 .roll-tag::after { content: ""; width: 36px; height: 1px; background: currentColor; opacity: .5; }
