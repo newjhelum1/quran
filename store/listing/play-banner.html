@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Rafeeq Play feature graphic</title>
+<!--
+  Google Play's feature graphic (1024x500), in the App Store banner's look
+  (../appstore-listing/index.html#banner): the dark ink canvas with the icon's star lattice, the
+  icon and name, the gold "companion." headline, and three Android phones from the website, all
+  of them inside the edges (80px at the sides, 40px above and below).
+  Render with render.sh (out/feature-graphic.png).
+-->
+<style>
+@font-face { font-family: "GS"; src: url("fonts/GoogleSans.ttf"); font-weight: 100 900; }
+@font-face { font-family: "Nastaleeq"; src: url("fonts/NotoNastaliqUrdu.ttf"); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1024px; height: 500px; overflow: hidden; font-family: "GS", sans-serif; }
+section { position: relative; width: 1024px; height: 500px; overflow: hidden; color: #F6F4EE;
+  background: radial-gradient(80% 110% at 78% 40%, #123331 0%, #0B1A19 62%); }
+section::before { content: ""; position: absolute; inset: 0; opacity: .08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23D2B46E' stroke-width='1.6'%3E%3Crect x='28' y='28' width='64' height='64'/%3E%3Crect x='28' y='28' width='64' height='64' transform='rotate(45 60 60)'/%3E%3Cpath d='M0 0L14 14M120 0L106 14M0 120L14 106M120 120L106 106'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.4) 50%, transparent 85%); }
+.copy { position: absolute; left: 80px; top: 90px; width: 470px; z-index: 3; }
+.brand { display: flex; align-items: center; gap: 16px; }
+.brand img { width: 68px; height: 68px; border-radius: 24%; box-shadow: 0 10px 24px -8px rgba(0,0,0,.6); }
+.brand b { display: block; font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+.brand small { display: block; margin-top: 8px; font-size: 12.5px; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(246,244,238,.66); }
+h1 { margin-top: 40px; font-size: 64px; font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+h1 span { display: block; } h1 .acc { color: #D2B46E; }
+p { margin-top: 20px; font-size: 21px; line-height: 1.4; color: rgba(246,244,238,.72); }
+p b { color: #F6F4EE; font-weight: 600; }
+.ph { position: absolute; z-index: 2; filter: drop-shadow(0 26px 34px rgba(0,0,0,.55)); }
+.ph.front { width: 206px; left: 668px; top: 40px; z-index: 3; }
+.ph.left { width: 168px; left: 566px; top: 104px; transform: rotate(-7deg); }
+.ph.right { width: 168px; left: 756px; top: 104px; transform: rotate(7deg); }
+</style>
+</head>
+<body>
+<section>
+  <div class="copy">
+    <div class="brand"><img src="../appstore-listing/assets/icon.png"><div><b>Rafeeq</b><small>Quran &amp; Prayer Times</small></div></div>
+    <h1><span>Your daily</span><span class="acc">companion.</span></h1>
+    <p>The Quran, prayer times and Qibla<br>in <b>English</b> and <b>Urdu</b>. Free, no ads.</p>
+  </div>
+  <img class="ph left" src="../../website/public/img/phones/reader-dark.webp">
+  <img class="ph right" src="../../website/public/img/phones/qibla-light.webp">
+  <img class="ph front" src="../../website/public/img/phones/home-light.webp">
+</section>
+</body>
+</html>

@@ -43,8 +43,8 @@ android {
         minSdk = 24
         targetSdk = 36
         // Above the Flutter app's last release (1.2.23+52); 53 and 54 were 2.0.0.
-        versionCode = 56
-        versionName = "2.0.2"
+        versionCode = 57
+        versionName = "2.1.0"
         manifestPlaceholders["appName"] = "Rafeeq"
     }
 
@@ -67,7 +67,7 @@ android {
         create("rafeeq") {
             dimension = "brand"
             buildConfigField("boolean", "QURAN", "false")
-            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher_ramadan"
+            manifestPlaceholders["appIcon"] = "@mipmap/ic_launcher"
         }
         create("quran") {
             dimension = "brand"

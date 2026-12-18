@@ -17,12 +17,17 @@ for mode in full fg bg mono day night; do
 done
 
 res=$root/android/app/src/quran/res
-mkdir -p $res/mipmap-xxxhdpi $res/drawable-nodpi
-# The launcher icon: legacy (before Android 8) and the adaptive layers, as Rafeeq's (xxxhdpi only).
-magick $tmp/full.png -resize 192x192 $res/mipmap-xxxhdpi/ic_launcher.png
-magick $tmp/fg.png -resize 432x432 $res/mipmap-xxxhdpi/ic_launcher_foreground.png
-magick $tmp/bg.png -resize 432x432 $res/mipmap-xxxhdpi/ic_launcher_background.png
-magick $tmp/mono.png -resize 432x432 $res/mipmap-xxxhdpi/ic_launcher_monochrome.png
+mkdir -p $res/drawable-nodpi
+# The launcher icon at every density, as Rafeeq's, so none of Rafeeq's (src/main) shows through:
+# legacy (before Android 8, 48dp) and the adaptive layers (108dp).
+for d in mdpi:1 hdpi:1.5 xhdpi:2 xxhdpi:3 xxxhdpi:4; do
+  dir=$res/mipmap-${d%%:*}; k=${d#*:}
+  mkdir -p $dir
+  magick $tmp/full.png -resize $((48 * k))x$((48 * k)) $dir/ic_launcher.png
+  magick $tmp/fg.png -resize $((108 * k))x$((108 * k)) $dir/ic_launcher_foreground.png
+  magick $tmp/bg.png -resize $((108 * k))x$((108 * k)) $dir/ic_launcher_background.png
+  magick $tmp/mono.png -resize $((108 * k))x$((108 * k)) $dir/ic_launcher_monochrome.png
+done
 # The logo in Onboarding and dialogs: one picture for light, dark and Ramadan.
 for name in logo logo_light logo_ramadan logo_ramadan_light; do
   magick $tmp/full.png -resize 256x256 -quality 90 $res/drawable-nodpi/$name.webp
