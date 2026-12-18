@@ -25,9 +25,9 @@ PRAYER TIMES & AZAN
 
 HOLY QURAN (AL QURAN)
 • The complete Quran Majeed, all 114 surahs and 30 juz (para), in clear Arabic
-• Urdu translation and English translation under every ayah, also offline
-• Listen to famous qaris ayah by ayah; recitation keeps playing with the screen off, with a sleep timer
-• Bookmarks, and the Quran opens where you stopped reading
+• Urdu translation and English translation under every ayah, with transliteration, also offline
+• Quran recitation by famous qaris, including Mishary Alafasy, Sudais and Husary, ayah by ayah; it keeps playing with the screen off, with a sleep timer
+• Bookmarks, an ayah of the day, and the Quran opens where you stopped reading
 • Find any surah or ayah by name or number, like 36 or 2:255
 • Turn any ayah into a beautiful picture to share
 
@@ -55,6 +55,8 @@ AND MORE
 • Choose what Home shows
 
 PRIVATE AND FREE
-No account, no ads. Your location stays on your phone and is only used for prayer times and the Qibla; you can also pick your city by hand.
+No account, no ads. Your location stays on your phone and is only used for prayer times and the Qibla; you can also pick your city by hand. Recitations and translations come from online Quran services. To fix crashes and see which features people use, Rafeeq uses Firebase Analytics and Crashlytics; the privacy policy explains exactly what is collected.
+
+Credits: the 16 line Quran text and font are QuranWBW's IndoPak, used with their permission. Page layout is from QUL by Tarteel.
 
 Rafeeq is free and open source, made by Team Sazen. Questions or ideas: support@teamsazen.com
