@@ -82,3 +82,18 @@ if (hasIO && !reduce) {
   addEventListener('scroll', drift, { passive: true });
   drift();
 }
+
+// A download for a store the app is not on yet opens the Coming soon popup (Base.astro).
+const soon = document.getElementById('coming-soon');
+if (soon) {
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-soon]');
+    if (!link) return;
+    e.preventDefault();
+    const [device, store] = link.dataset.soon.split('|');
+    soon.querySelector('[data-soon-where]').textContent = ` to the ${store}, for ${device}`;
+    soon.showModal();
+  });
+  // A click on the dimmed page around the card closes it too.
+  soon.addEventListener('click', (e) => { if (e.target === soon) soon.close(); });
+}

@@ -1,12 +1,12 @@
 ---
-// quran.bvoir.com's home page: the Quran app by bVoir, on Android. Its real screens (light and
-// dark, captured on a Pixel, in brands/quran/website/public/img/screens), what each part does,
-// and the Google Play download. Same parts and motion as Rafeeq's page, in the app's blue.
+// quran.bvoir.com's home page: the Quran app by bVoir, on iPhone, iPad, the Mac and Android. Its
+// real screens (light and dark, from an iPhone and a Pixel, in brands/quran/website/public/img),
+// what each part does, and the downloads. Same parts and motion as Rafeeq's page, in the app's blue.
 import Base from '../../layouts/Base.astro';
 import StoreButtons from '../StoreButtons.astro';
 import Logo from '../Logo.astro';
-import { icons, star, playSvg, downSvg } from '../../data/icons';
-import { site } from '../../data/site';
+import { icons, star, playSvg, appStoreSvg, downSvg } from '../../data/icons';
+import { site, downloads } from '../../data/site';
 
 // A phone screen from the app (framed, 480 px wide).
 const phone = (name: string) => `/img/screens/${name}.webp`;
@@ -17,15 +17,16 @@ const marquee: [string, string][] = [
   ['Free', 'مفت'], ['No ads', 'کوئی اشتہار نہیں'], ['English & Urdu', 'انگریزی اور اردو'],
 ];
 
-// Two rows of screens rolling by, light above and dark below, the lower one the other way.
-const order = ['home', 'reader', 'prayer', 'sixteen', 'qibla', 'surahs', 'hijri', 'asma', 'namaz', 'ayah', 'search', 'settings'];
+// Two rows of screens rolling by, the iPhone above and Android below the other way, light and
+// dark in turn.
+const mix = (names: string[]) => names.map((n, i) => `${n}-${i % 2 ? 'dark' : 'light'}`);
 const rows = [
-  { theme: 'light', speed: 30, names: order },
-  { theme: 'dark', speed: 24, names: [...order.slice(6), ...order.slice(0, 6)] },
+  { tag: 'iPhone', speed: 30, src: (n: string) => `/img/gallery/ios/${n}.webp`, names: mix(['home', 'reader', 'prayer', 'sixteen', 'qibla', 'quran', 'hijri', 'asma', 'namaz', 'search', 'settings']) },
+  { tag: 'Android', speed: 24, src: phone, names: mix(['hijri', 'asma', 'namaz', 'ayah', 'search', 'settings', 'home', 'reader', 'prayer', 'sixteen', 'qibla', 'surahs']) },
 ];
 const label: Record<string, string> = {
   home: 'Home', reader: 'a surah with its translation', prayer: 'prayer times', sixteen: 'the 16 Line mushaf', qibla: 'the Qibla compass',
-  surahs: 'the list of surahs', hijri: 'the Hijri calendar', asma: 'the names of Allah', namaz: 'the Namaz guide', ayah: 'an ayah picture',
+  surahs: 'the list of surahs', quran: 'the list of surahs', hijri: 'the Hijri calendar', asma: 'the names of Allah', namaz: 'the Namaz guide', ayah: 'an ayah picture',
   search: 'search', settings: 'Settings',
 };
 
@@ -59,7 +60,7 @@ const features: [keyof typeof icons, string, string][] = [
       <div class="hero-copy">
         <p class="tag"><Logo size="34px" class="tag-logo" eager />Qur’an · Prayer times · Qibla</p>
         <h1>The Quran,<br><span class="hl">always with you.</span></h1>
-        <p class="lead">The Holy Qur’an with translations and recitations, the 16 Line IndoPak mushaf, accurate prayer times and the Qibla, in one calm, free app for Android. In English and Urdu.</p>
+        <p class="lead">The Holy Qur’an with translations and recitations, the 16 Line IndoPak mushaf, accurate prayer times and the Qibla, in one calm, free app for iPhone, iPad, the Mac and Android. In English and Urdu.</p>
         <StoreButtons class="hero-dl" />
         <ul class="ticks"><li>Free</li><li>No ads</li><li>No account</li><li>English & Urdu</li></ul>
       </div>
@@ -79,14 +80,14 @@ const features: [keyof typeof icons, string, string][] = [
       <div class="head head-center">
         <p class="eyebrow">Inside the app</p>
         <h2>Every screen,<br>light and dark.</h2>
-        <p class="sub">The app as it really looks on an Android phone.</p>
+        <p class="sub">The app as it really looks on the iPhone and on Android.</p>
       </div>
     </div>
     <div class="rolls" aria-label={`Screens of ${site.fullName}`}>
       {rows.map((row, r) => (
         <div class:list={['roll', 'roll-phone', { 'roll-rev': r === 1 }]} data-speed={row.speed}>
-          <span class="roll-tag">{row.theme === 'light' ? 'Light' : 'Dark'}</span>
-          <div class="roll-track">{[0, 1].map((copy) => row.names.map((n) => <img src={phone(`${n}-${row.theme}`)} width="480" height="966" alt={copy ? '' : `${label[n]}, ${row.theme}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
+          <span class="roll-tag">{row.tag}</span>
+          <div class="roll-track">{[0, 1].map((copy) => row.names.map((n) => <img src={row.src(n)} width="480" height="966" alt={copy ? '' : `${site.name} on ${row.tag === 'iPhone' ? 'the iPhone' : 'Android'}: ${label[n.replace(/-(light|dark)$/, '')]}, ${n.endsWith('dark') ? 'dark' : 'light'}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
         </div>
       ))}
     </div>
@@ -153,15 +154,17 @@ const features: [keyof typeof icons, string, string][] = [
         <Logo size="clamp(84px, 9vw, 112px)" class="final-logo" />
         <p class="eyebrow">Download</p>
         <h2>Take the Quran<br>with you.</h2>
-        <p class="sub">Free on Google Play, with no ads and no account. By {site.studioName}.</p>
+        <p class="sub">Free on every device, with no ads and no account. By {site.studioName}.</p>
       </div>
-      <div class="dl-cards dl-one">
-        <a class="dl-card" data-store="android" href={site.playStoreUrl} rel="noopener">
-          <span class="dl-card-icon" set:html={playSvg} />
-          <span class="dl-card-title">{site.name} for Android</span>
-          <span class="dl-card-note">Android 7 or later</span>
-          <span class="dl-card-btn"><span set:html={downSvg} />Download on Google Play</span>
-        </a>
+      <div class="dl-cards">
+        {downloads.map((d) => (
+          <a class="dl-card" data-store={d.key} data-soon={d.soon ? `${d.title}|${d.store}` : undefined} href={d.href} rel="noopener">
+            <span class="dl-card-icon" set:html={d.key === 'android' ? playSvg : appStoreSvg} />
+            <span class="dl-card-title">{site.name} for {d.title}</span>
+            <span class="dl-card-note">{d.note}</span>
+            <span class="dl-card-btn"><span set:html={downSvg} />{d.soon ? 'Coming soon' : `Download on ${d.key === 'android' ? '' : 'the '}${d.store}`}</span>
+          </a>
+        ))}
       </div>
       <p class="final-ar" lang="ar" dir="rtl">رَبَّنَا تَقَبَّلْ مِنَّا</p>
     </div>

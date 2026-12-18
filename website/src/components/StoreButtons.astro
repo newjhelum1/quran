@@ -2,21 +2,16 @@
 // The download buttons, the same for every visitor: iPhone & iPad and the Mac on the App Store,
 // Android on Google Play: light cards with the store's own icon, the store on top, the device
 // big below it and a teal download arrow.
-import { site } from '../data/site';
+import { site, downloads } from '../data/site';
 import { appStoreSvg, playSvg, downSvg } from '../data/icons';
 interface Props { class?: string }
 const { class: className } = Astro.props;
-const downloads = [
-  { key: 'ios', icon: appStoreSvg, title: 'iPhone & iPad', store: 'App Store', href: site.appStoreUrl },
-  { key: 'mac', icon: appStoreSvg, title: 'Mac', store: 'Mac App Store', href: site.appStoreUrl },
-  { key: 'android', icon: playSvg, title: 'Android', store: 'Google Play', href: site.playStoreUrl },
-].filter((d) => d.href); // the Quran app is on Google Play only
 ---
 <div class:list={['dl-row', className]}>
   {downloads.map((d) => (
-    <a class="dl-btn" data-store={d.key} href={d.href} rel="noopener" aria-label={`Download ${site.name} for ${d.title}, free on ${d.store}`}>
-      <span class="dl-icon" set:html={d.icon} />
-      <span class="dl-text"><small>Free on {d.store}</small><b>{d.title}</b></span>
+    <a class="dl-btn" data-store={d.key} data-soon={d.soon ? `${d.title}|${d.store}` : undefined} href={d.href} rel="noopener" aria-label={d.soon ? `${site.name} for ${d.title}, coming soon to the ${d.store}` : `Download ${site.name} for ${d.title}, free on ${d.store}`}>
+      <span class="dl-icon" set:html={d.key === 'android' ? playSvg : appStoreSvg} />
+      <span class="dl-text"><small>{d.soon ? 'Soon on' : 'Free on'} {d.store}</small><b>{d.title}</b></span>
       <span class="dl-arrow" set:html={downSvg} />
     </a>
   ))}

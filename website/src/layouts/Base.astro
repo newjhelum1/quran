@@ -93,6 +93,16 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
       <slot />
     </main>
     <Footer />
+    <!-- Coming soon: what a download for a store the app is not on yet opens (site.live). -->
+    <dialog id="coming-soon" class="soon" aria-labelledby="soon-title">
+      <form method="dialog">
+        <Logo size="72px" class="soon-logo" />
+        <p class="eyebrow">Coming soon</p>
+        <h2 id="soon-title">{site.name} is on its way<span data-soon-where></span>.</h2>
+        <p class="soon-text">It is not on this store yet. We will put the link here as soon as it is live, in shaa Allah.</p>
+        <button class="soon-btn" value="close" autofocus>Okay</button>
+      </form>
+    </dialog>
     <script>
       import '../scripts/site.js';
     </script>

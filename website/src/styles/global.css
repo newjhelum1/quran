@@ -485,8 +485,20 @@ html[data-brand="quran"] .hero::before { background: radial-gradient(closest-sid
 .qscene .q-back { width: clamp(165px, 17vw, 240px); left: 4%; bottom: 9%; z-index: 1; transform: rotate(-6deg); }
 .qscene .q-side { width: clamp(165px, 17vw, 240px); right: 4%; bottom: 5%; z-index: 1; transform: rotate(6deg); }
 .row-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.dl-one { grid-template-columns: minmax(0, 420px); justify-content: center; }
 @media (max-width: 1000px) {
   .row-flip .scene { order: 2; }
   .qstage { min-height: clamp(380px, 100vw, 520px); }
 }
+
+/* ---------- Coming soon popup ---------- */
+.soon { width: min(440px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--r-card); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .45); text-align: center; }
+.soon::backdrop { background: rgba(10, 16, 20, .42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.soon form { display: grid; justify-items: center; gap: 10px; padding: clamp(28px, 4vw, 40px); }
+.soon .soon-logo { margin-bottom: 6px; }
+.soon .eyebrow { margin: 0; }
+.soon h2 { margin: 0; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.2; letter-spacing: -.01em; }
+.soon-text { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.55; }
+.soon-btn { margin-top: 12px; height: 48px; padding: 0 34px; border: 0; border-radius: 14px; background: var(--ink); color: var(--on-ink); font: inherit; font-weight: 700; font-size: 15.5px; cursor: pointer; }
+.soon-btn:hover { background: var(--ink-hover); }
+.soon[open] { animation: soon-in .45s var(--ease) both; }
+@keyframes soon-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }

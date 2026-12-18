@@ -8,7 +8,7 @@ import Screen from '../Screen.astro';
 import StoreButtons from '../StoreButtons.astro';
 import Logo from '../Logo.astro';
 import { icons, star, appStoreSvg, playSvg, downSvg } from '../../data/icons';
-import { site } from '../../data/site';
+import { site, downloads } from '../../data/site';
 
 // The highlights rolling by under the hero: each in English, then in Urdu.
 const marquee: [string, string][] = [
@@ -85,11 +85,6 @@ const past = `M${x0} ${y0} A${rx} ${ry} 0 0 1 ${sx} ${sy}`;
 const future = `M${sx} ${sy} A${rx} ${ry} 0 0 1 ${x1} ${y1}`;
 const dots = prayers.slice(0, 4).map((p) => at(p.f));
 
-const downloads = [
-  { key: 'ios', icon: appStoreSvg, title: 'iPhone & iPad', store: 'App Store', note: 'iOS and iPadOS 17 or later, with the Apple Watch app', href: site.appStoreUrl },
-  { key: 'mac', icon: appStoreSvg, title: 'Mac', store: 'Mac App Store', note: 'macOS 14 Sonoma or later', href: site.appStoreUrl },
-  { key: 'android', icon: playSvg, title: 'Android', store: 'Google Play', note: 'Android 7 or later', href: site.playStoreUrl },
-];
 ---
 
 <Base>
@@ -305,11 +300,11 @@ const downloads = [
       </div>
       <div class="dl-cards">
         {downloads.map((d) => (
-          <a class="dl-card" data-store={d.key} href={d.href} rel="noopener">
-            <span class="dl-card-icon" set:html={d.icon} />
+          <a class="dl-card" data-store={d.key} data-soon={d.soon ? `${d.title}|${d.store}` : undefined} href={d.href} rel="noopener">
+            <span class="dl-card-icon" set:html={d.key === 'android' ? playSvg : appStoreSvg} />
             <span class="dl-card-title">Rafeeq for {d.title}</span>
             <span class="dl-card-note">{d.note}</span>
-            <span class="dl-card-btn"><span set:html={downSvg} />Download on {d.key === 'android' ? '' : 'the '}{d.store}</span>
+            <span class="dl-card-btn"><span set:html={downSvg} />{d.soon ? 'Coming soon' : `Download on ${d.key === 'android' ? '' : 'the '}${d.store}`}</span>
           </a>
         ))}
       </div>
