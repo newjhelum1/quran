@@ -1,0 +1,169 @@
+---
+// quran.bvoir.com's home page: the Quran app by bVoir, on Android. Its real screens (light and
+// dark, captured on a Pixel, in brands/quran/website/public/img/screens), what each part does,
+// and the Google Play download. Same parts and motion as Rafeeq's page, in the app's blue.
+import Base from '../../layouts/Base.astro';
+import StoreButtons from '../StoreButtons.astro';
+import Logo from '../Logo.astro';
+import { icons, star, playSvg, downSvg } from '../../data/icons';
+import { site } from '../../data/site';
+
+// A phone screen from the app (framed, 480 px wide).
+const phone = (name: string) => `/img/screens/${name}.webp`;
+
+const marquee: [string, string][] = [
+  ['Qur’an', 'قرآن مجید'], ['16 Line mushaf', 'سولہ سطری قرآن'], ['Prayer times', 'نماز کے اوقات'], ['Qibla', 'قبلہ'],
+  ['Hijri calendar', 'ہجری کیلنڈر'], ['Namaz guide', 'نماز کا طریقہ'], ['Names of Allah', 'اسمائے حسنیٰ'],
+  ['Free', 'مفت'], ['No ads', 'کوئی اشتہار نہیں'], ['English & Urdu', 'انگریزی اور اردو'],
+];
+
+// Two rows of screens rolling by, light above and dark below, the lower one the other way.
+const order = ['home', 'reader', 'prayer', 'sixteen', 'qibla', 'surahs', 'hijri', 'asma', 'namaz', 'ayah', 'search', 'settings'];
+const rows = [
+  { theme: 'light', speed: 30, names: order },
+  { theme: 'dark', speed: 24, names: [...order.slice(6), ...order.slice(0, 6)] },
+];
+const label: Record<string, string> = {
+  home: 'Home', reader: 'a surah with its translation', prayer: 'prayer times', sixteen: 'the 16 Line mushaf', qibla: 'the Qibla compass',
+  surahs: 'the list of surahs', hijri: 'the Hijri calendar', asma: 'the names of Allah', namaz: 'the Namaz guide', ayah: 'an ayah picture',
+  search: 'search', settings: 'Settings',
+};
+
+const quranPoints: [keyof typeof icons, string, string][] = [
+  ['mushaf', 'Arabic with translation', 'Every ayah in clear Arabic, with an English or Urdu translation under it.'],
+  ['play', 'Renowned reciters', 'Choose your qari and keep listening with the screen off.'],
+  ['bookmark', 'Bookmarks and your place', 'Mark an ayah, and open the Qur’an where you stopped.'],
+  ['ayah', 'Ayah pictures', 'Turn any ayah into a clean picture to save or share.'],
+];
+
+const prayerPoints: [keyof typeof icons, string, string][] = [
+  ['bell', 'Adhan on time', 'The full adhan or a gentle reminder for every prayer, set one by one.'],
+  ['clock', 'Your city’s times', 'Worked out on your phone for wherever you are, with the method your mosque follows.'],
+  ['compass', 'Live Qibla compass', 'Points to the Kaaba in Makkah and tells you how far to turn.'],
+  ['namaz', 'Namaz guide', 'Every position of the prayer, step by step, with its recitation.'],
+];
+
+const features: [keyof typeof icons, string, string][] = [
+  ['mushaf', '16 Line IndoPak', 'The mushaf as it is printed in Pakistan and India, page by page.'],
+  ['hijri', 'Hijri calendar', 'Today’s Islamic date beside the Gregorian one, with the days ahead.'],
+  ['names', 'Names of Allah', 'All 99 names with their meanings, and the names of the Prophet ﷺ.'],
+  ['search', 'Search everything', 'Surahs, ayahs, settings and every screen, from one search field.'],
+  ['language', 'English & Urdu', 'The whole app in either language, with translations to match.'],
+  ['theme', 'Light & dark', 'Calm and bright by day, deep and quiet at night.'],
+];
+---
+
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="tag"><Logo size="34px" class="tag-logo" eager />Qur’an · Prayer times · Qibla</p>
+        <h1>The Quran,<br><span class="hl">always with you.</span></h1>
+        <p class="lead">The Holy Qur’an with translations and recitations, the 16 Line IndoPak mushaf, accurate prayer times and the Qibla, in one calm, free app for Android. In English and Urdu.</p>
+        <StoreButtons class="hero-dl" />
+        <ul class="ticks"><li>Free</li><li>No ads</li><li>No account</li><li>English & Urdu</li></ul>
+      </div>
+      <div class="qstage" aria-label={`${site.fullName} on Android phones`}>
+        <img class="shot q-left" src={phone('prayer-dark')} width="480" height="966" alt="Today’s prayer times, in dark mode" fetchpriority="high" />
+        <img class="shot q-mid" src={phone('home-light')} width="480" height="966" alt="The Quran app’s home screen: the next prayer on the day’s sky and every feature" fetchpriority="high" />
+        <img class="shot q-right" src={phone('qibla-light')} width="480" height="966" alt="The Qibla compass" fetchpriority="high" />
+      </div>
+    </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">{[...marquee, ...marquee].map(([en, ur]) => (<><span class="mq-en">{en}</span><span class="mq-ur" lang="ur">{ur}</span><i class="mq-star" set:html={`<svg viewBox="0 0 52 52">${star}</svg>`} /></>))}</div>
+    </div>
+  </section>
+
+  <section id="screens" class="inside">
+    <div class="wrap">
+      <div class="head head-center">
+        <p class="eyebrow">Inside the app</p>
+        <h2>Every screen,<br>light and dark.</h2>
+        <p class="sub">The app as it really looks on an Android phone. Hover a row to hold it still.</p>
+      </div>
+    </div>
+    <div class="rolls" aria-label={`Screens of ${site.fullName}`}>
+      {rows.map((row, r) => (
+        <div class:list={['roll', 'roll-phone', { 'roll-rev': r === 1 }]} data-speed={row.speed}>
+          <span class="roll-tag">{row.theme === 'light' ? 'Light' : 'Dark'}</span>
+          <div class="roll-track">{[0, 1].map((copy) => row.names.map((n) => <img src={phone(`${n}-${row.theme}`)} width="480" height="966" alt={copy ? '' : `${label[n]}, ${row.theme}`} aria-hidden={copy ? 'true' : undefined} loading="lazy" decoding="async" />))}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="quran">
+    <div class="wrap row-grid">
+      <div class="row-copy">
+        <p class="eyebrow">The Qur’an</p>
+        <h2>Read it, hear it,<br>keep your place.</h2>
+        <p class="sub">All 114 surahs in Arabic with an English or Urdu translation, recited by renowned qaris. Read the 16 Line IndoPak mushaf as it is printed in Pakistan and India, page by page.</p>
+        <ul class="points">
+          {quranPoints.map(([icon, title, text]) => <li><span class="ico" set:html={icons[icon]} /><div><b>{title}</b><span>{text}</span></div></li>)}
+        </ul>
+      </div>
+      <div class="scene qscene" data-drift>
+        <img class="shot q-back" src={phone('surahs-light')} width="480" height="966" alt="The list of surahs" loading="lazy" decoding="async" />
+        <img class="shot q-front" src={phone('sixteen-light')} width="480" height="966" alt="A page of the 16 Line IndoPak mushaf" loading="lazy" decoding="async" />
+        <img class="shot q-side" src={phone('reader-dark')} width="480" height="966" alt="Al-Baqara in the reader, Arabic with its translation, in dark mode" loading="lazy" decoding="async" />
+      </div>
+    </div>
+  </section>
+
+  <section id="prayer">
+    <div class="wrap row-grid row-flip">
+      <div class="scene qscene" data-drift>
+        <img class="shot q-back" src={phone('namaz-light')} width="480" height="966" alt="The Namaz guide" loading="lazy" decoding="async" />
+        <img class="shot q-front" src={phone('prayer-light')} width="480" height="966" alt="Today’s prayer times with their reminders" loading="lazy" decoding="async" />
+        <img class="shot q-side" src={phone('qibla-dark')} width="480" height="966" alt="The Qibla compass, in dark mode" loading="lazy" decoding="async" />
+      </div>
+      <div class="row-copy">
+        <p class="eyebrow">Prayer & Qibla</p>
+        <h2>Your day,<br>from Fajr to Isha.</h2>
+        <p class="sub">Accurate times for wherever you are, the adhan when each prayer begins, and the Qibla whenever you need it.</p>
+        <ul class="points">
+          {prayerPoints.map(([icon, title, text]) => <li><span class="ico" set:html={icons[icon]} /><div><b>{title}</b><span>{text}</span></div></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="adv" id="features">
+    <div class="wrap">
+      <div class="head">
+        <p class="eyebrow">Everything in the app</p>
+        <h2>One calm app<br>for every day.</h2>
+        <p class="sub">Simple, quiet and built around your deen.</p>
+      </div>
+      <div class="adv-list">
+        {features.map(([icon, title, text]) => (
+          <article>
+            <span class="ico" set:html={icons[icon]} />
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <div class="head head-center">
+        <Logo size="clamp(84px, 9vw, 112px)" class="final-logo" />
+        <p class="eyebrow">Download</p>
+        <h2>Take the Quran<br>with you.</h2>
+        <p class="sub">Free on Google Play, with no ads and no account. By {site.studioName}.</p>
+      </div>
+      <div class="dl-cards dl-one">
+        <a class="dl-card" data-store="android" href={site.playStoreUrl} rel="noopener">
+          <span class="dl-card-icon" set:html={playSvg} />
+          <span class="dl-card-title">{site.name} for Android</span>
+          <span class="dl-card-note">Android 7 or later</span>
+          <span class="dl-card-btn"><span set:html={downSvg} />Download on Google Play</span>
+        </a>
+      </div>
+      <p class="final-ar" lang="ar" dir="rtl">رَبَّنَا تَقَبَّلْ مِنَّا</p>
+    </div>
+  </section>
+</Base>

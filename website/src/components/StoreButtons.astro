@@ -10,11 +10,11 @@ const downloads = [
   { key: 'ios', icon: appStoreSvg, title: 'iPhone & iPad', store: 'App Store', href: site.appStoreUrl },
   { key: 'mac', icon: appStoreSvg, title: 'Mac', store: 'Mac App Store', href: site.appStoreUrl },
   { key: 'android', icon: playSvg, title: 'Android', store: 'Google Play', href: site.playStoreUrl },
-];
+].filter((d) => d.href); // the Quran app is on Google Play only
 ---
 <div class:list={['dl-row', className]}>
   {downloads.map((d) => (
-    <a class="dl-btn" data-store={d.key} href={d.href} rel="noopener" aria-label={`Download Rafeeq for ${d.title}, free on ${d.store}`}>
+    <a class="dl-btn" data-store={d.key} href={d.href} rel="noopener" aria-label={`Download ${site.name} for ${d.title}, free on ${d.store}`}>
       <span class="dl-icon" set:html={d.icon} />
       <span class="dl-text"><small>Free on {d.store}</small><b>{d.title}</b></span>
       <span class="dl-arrow" set:html={downSvg} />

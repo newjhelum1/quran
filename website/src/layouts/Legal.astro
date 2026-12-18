@@ -1,20 +1,20 @@
 ---
 // Privacy and terms in the Sazen legal layout: big title, contents list, readable column.
 import Base from './Base.astro';
-import content from '../../../android/app/src/main/assets/legal.json';
+import { legal } from '../data/legal';
 import { site } from '../data/site';
 interface Props { kind: 'privacy' | 'terms' }
 const { kind } = Astro.props;
-const document = content[kind].en;
+const document = legal(kind);
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const extra = kind === 'privacy' ? 'Service provider policies' : 'License and branding';
 const [first, ...rest] = document.title.split(' ');
 ---
-<Base title={document.title} description={`${document.title} for the Rafeeq app and website.`}>
+<Base title={document.title} description={`${document.title} for the ${site.fullName} app and website.`}>
   <div class="legal">
     <div class="wrap">
       <header class="legal-hero">
-        <a class="back" href="/">← Back to Rafeeq</a>
+        <a class="back" href="/">← Back to {site.name}</a>
         <h1>{first}<br><span class="ghost">{rest.join(' ')}</span></h1>
         <p class="updated">{document.updated}</p>
         <nav class="doc-tabs" aria-label="Legal documents">
@@ -45,9 +45,9 @@ const [first, ...rest] = document.title.split(' ');
                 <li><a href="https://shorebird.dev/privacy">Shorebird Privacy Policy</a></li>
               </ul>
             ) : (
-              <p><a href={`${site.githubUrl}/blob/main/LICENSE`}>MIT License</a> · <a href={`${site.githubUrl}/blob/main/BRANDING.md`}>Branding policy</a></p>
+              <p><a href="https://github.com/teamsazen/Rafeeq/blob/main/LICENSE">MIT License</a> · <a href="https://github.com/teamsazen/Rafeeq/blob/main/BRANDING.md">Branding policy</a></p>
             )}
-            <p>Questions about Rafeeq? Email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+            <p>Questions about {site.name}? Email {site.emails.map((e, i) => <>{i > 0 && ' or '}<a href={`mailto:${e}`}>{e}</a></>)}.</p>
           </section>
         </div>
       </div>

@@ -4,19 +4,20 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Logo from '../components/Logo.astro';
 import { site } from '../data/site';
+import { quran } from '../data/brand';
 
 interface Props {
   title?: string;
   description?: string;
 }
 const { title, description = site.description } = Astro.props;
-const fullTitle = title ? `${title} · Rafeeq` : `Rafeeq · ${site.tagline}`;
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
 // Pages build to /path.html (build.format 'file') but Cloudflare serves them at /path.
 const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/', Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-brand={quran ? 'quran' : 'rafeeq'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -24,16 +25,16 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#FBF8F1" />
+    <meta name="theme-color" content={site.themeColor} />
     <!-- Google shows a favicon only at a multiple of 48 px, so the PNGs come first. -->
     <link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png" />
     <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {!quran && <link rel="icon" href="/favicon.svg" type="image/svg+xml" />}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="google-play-app" content="app-id=com.satechdev.rafeeqapp" />
+    <meta name="google-play-app" content={`app-id=${site.playId}`} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Rafeeq" />
+    <meta property="og:site_name" content={site.fullName} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -44,14 +45,14 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'MobileApplication',
-      name: 'Rafeeq',
-      operatingSystem: 'Android, iOS, iPadOS, macOS, watchOS',
+      name: site.fullName,
+      operatingSystem: site.platforms,
       applicationCategory: 'LifestyleApplication',
       inLanguage: ['en', 'ur'],
       description: site.description,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       downloadUrl: site.playStoreUrl,
-      publisher: { '@type': 'Organization', name: 'Sazen', url: site.studioUrl },
+      publisher: { '@type': 'Organization', name: site.studioName, url: site.studioUrl },
     })} />
     <!-- Before first paint: the splash, on the first page of a visit only. -->
     <script is:inline>
@@ -83,7 +84,7 @@ const canonical = new URL(Astro.url.pathname.replace(/(\/index)?\.html$/, '') ||
   <body>
     <div class="splash" aria-hidden="true">
       <div class="splash-mark"><Logo size="96px" eager /></div>
-      <p class="splash-name">Rafeeq</p>
+      <p class="splash-name">{site.name}</p>
       <span class="splash-bar"><i></i></span>
     </div>
     <a class="skip" href="#main">Skip to content</a>

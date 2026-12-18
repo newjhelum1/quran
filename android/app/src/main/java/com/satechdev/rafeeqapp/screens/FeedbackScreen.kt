@@ -115,9 +115,9 @@ fun FeedbackScreen() {
     fun send(app: MailApp?) {
         val subject = "${if (BuildConfig.QURAN) "Quran" else "Rafeeq"}: ${kind.subject}"
         val body = "${message.trim()}\n\n\n— ${DeviceInfo.block(if (Settings.language.rtl) "Urdu" else "English")}\n"
-        val uri = Uri.parse("mailto:${Links.SUPPORT_EMAIL}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
+        val uri = Uri.parse("mailto:${Links.FEEDBACK_EMAILS.joinToString(",")}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}")
         val intent = Intent(Intent.ACTION_SENDTO, uri)
-            .putExtra(Intent.EXTRA_EMAIL, arrayOf(Links.SUPPORT_EMAIL))
+            .putExtra(Intent.EXTRA_EMAIL, Links.FEEDBACK_EMAILS.toTypedArray())
             .putExtra(Intent.EXTRA_SUBJECT, subject)
             .putExtra(Intent.EXTRA_TEXT, body)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -126,7 +126,7 @@ fun FeedbackScreen() {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Toast.show(Links.SUPPORT_EMAIL)
+            Toast.show(Links.FEEDBACK_EMAILS.joinToString(", "))
         }
     }
 
@@ -193,7 +193,7 @@ fun FeedbackScreen() {
                     .pressable({
                         if (ready) {
                             focus.clearFocus()
-                            showSendWithSheet(context.mailApps(), Links.SUPPORT_EMAIL) { send(it) }
+                            showSendWithSheet(context.mailApps(), Links.FEEDBACK_EMAILS.joinToString(", ")) { send(it) }
                         }
                     }, scale = .97f)
                     .clip(RoundedCornerShape(14.dp)).background(button),

@@ -450,3 +450,42 @@ html.lenis, html.lenis body { height: auto; }
 /* The hero's entrance waits behind the splash, so it plays as the splash lifts. */
 :root.splash-on:not(.splash-out) .hero, :root.splash-on:not(.splash-out) .hero *:not(.marquee-track) { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .splash-mark, .splash-bar i { animation: none; } .splash-bar i { width: 100%; } }
+
+/* ---------- The Quran app's site (quran.bvoir.com, BRAND=quran): the app's royal blue ---------- */
+html[data-brand="quran"] {
+  --bg: #F5F7FD;
+  --surface: #FFFFFF;
+  --sunken: #E9EEF8;
+  --ink: #141B2D;
+  --muted: #4A5672;
+  --line: #DCE3F1;
+  --accent: #2F5BD8;
+  --accent-edge: #1E3A8A;
+  --accent-soft: #E3EAFB;
+  --gold: #B8963F;
+  --deep: #12245E;
+  --deep-hi: #2F5BD8;
+  --deep-gold: #E2C887;
+  --ink-hover: #2A3350;
+  --glass: rgba(255, 255, 255, .8);
+  --glass-line: rgba(20, 27, 45, .08);
+  --shadow: rgba(20, 30, 70, .22);
+}
+html[data-brand="quran"] .hero::before { background: radial-gradient(closest-side, rgba(47, 91, 216, .12), transparent); }
+/* Three phones in the hero, the home screen in front. */
+.qstage { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: clamp(420px, 44vw, 620px); }
+.qstage .q-mid { position: relative; width: clamp(200px, 21vw, 300px); z-index: 2; animation: rise 1.4s .1s var(--ease) both; }
+.qstage .q-left, .qstage .q-right { position: absolute; width: clamp(160px, 17vw, 245px); bottom: 6%; z-index: 1; }
+.qstage .q-left { left: 4%; transform: rotate(-7deg); animation: step-l 1.3s .55s var(--ease) both; }
+.qstage .q-right { right: 4%; transform: rotate(7deg); animation: step-r 1.3s .7s var(--ease) both; }
+/* Three phones beside each part's text. */
+.qscene { display: flex; justify-content: center; align-items: flex-end; min-height: clamp(440px, 44vw, 620px); }
+.qscene .q-front { position: relative; width: clamp(200px, 21vw, 290px); z-index: 2; }
+.qscene .q-back { width: clamp(165px, 17vw, 240px); left: 4%; bottom: 9%; z-index: 1; transform: rotate(-6deg); }
+.qscene .q-side { width: clamp(165px, 17vw, 240px); right: 4%; bottom: 5%; z-index: 1; transform: rotate(6deg); }
+.row-flip { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.dl-one { grid-template-columns: minmax(0, 420px); justify-content: center; }
+@media (max-width: 1000px) {
+  .row-flip .scene { order: 2; }
+  .qstage { min-height: clamp(380px, 100vw, 520px); }
+}

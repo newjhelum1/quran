@@ -3,35 +3,39 @@
 // layout of the privacy and terms pages. The App Store and Google Play link here as Support.
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+import { quran } from '../data/brand';
 
-const mail = `mailto:${site.email}?subject=${encodeURIComponent('Rafeeq support')}`;
+const name = site.name;
+const mails = site.emails.map((e) => `<a href="mailto:${e}?subject=${encodeURIComponent(`${name} support`)}">${e}</a>`).join(' or ');
+
+const mail = `mailto:${site.emails.join(',')}?subject=${encodeURIComponent(`${name} support`)}`;
 const sections = [
   {
     title: 'Contact us',
     body: [
-      `Email <a href="${mail}">${site.email}</a> and we will get back to you, usually within a few days. Tell us your device (for example iPhone, iPad, Mac, Apple Watch or an Android phone), the app version from Settings, and what happened. A screenshot helps.`,
+      `Email ${mails} and we will get back to you, usually within a few days. Tell us your device (${quran ? 'your phone’s model' : 'for example iPhone, iPad, Mac, Apple Watch or an Android phone'}), the app version from Settings, and what happened. A screenshot helps.`,
       'You can also send feedback from inside the app, in Settings.',
     ],
   },
   {
     title: 'Prayer times look wrong',
     body: [
-      'Check that the right city is set. Rafeeq uses your location to find it; you can also pick a city by hand.',
+      `Check that the right city is set. ${name} uses your location to find it; you can also pick a city by hand.`,
       'Choose the calculation method your mosque follows in Settings. Different methods can move Fajr and Isha by several minutes.',
     ],
   },
   {
     title: 'I don’t hear the Adhan or reminders',
     body: [
-      'Turn on the reminders in Rafeeq’s Settings, and allow notifications for Rafeeq in your phone’s settings.',
-      'On iPhone, make sure a Focus or Do Not Disturb is not silencing Rafeeq. Open the app now and then so it can top up the reminders for the coming days.',
+      `Turn on the reminders in ${name}’s Settings, and allow notifications for ${name} in your phone’s settings.`,
+      quran ? 'Make sure Do Not Disturb or battery saving is not silencing the app or stopping it in the background.' : 'On iPhone, make sure a Focus or Do Not Disturb is not silencing Rafeeq. Open the app now and then so it can top up the reminders for the coming days.',
     ],
   },
   {
     title: 'The Qibla compass points the wrong way',
     body: [
       'Hold the phone flat and away from magnets, metal and other electronics. If the compass asks for calibration, move the phone in a figure eight.',
-      'Make sure location is allowed for Rafeeq, so it knows where you are.',
+      `Make sure location is allowed for ${name}, so it knows where you are.`,
     ],
   },
   {
@@ -44,33 +48,33 @@ const sections = [
   {
     title: 'Language and theme',
     body: [
-      'Rafeeq is in English and Urdu, in light or dark. Change them in Settings.',
+      `${name} is in English and Urdu, in light or dark. Change them in Settings.`,
     ],
   },
-  {
+  ...(quran ? [] : [{
     title: 'iPad, Mac and Apple Watch',
     body: [
       'One download covers iPhone, iPad and Mac. To add Rafeeq to your Apple Watch, open the Watch app on your iPhone and install it from the list of available apps. The watch shows the next prayer, today’s times and the Qibla, in step with your iPhone.',
     ],
-  },
+  }]),
   {
     title: 'Your data and privacy',
     body: [
-      `Rafeeq needs no account. Your location stays on your device and is only used for prayer times and the Qibla. Your bookmarks and settings are kept on your device; deleting the app removes them. Read the <a href="${site.privacyUrl}">Privacy Policy</a> and the <a href="${site.termsUrl}">Terms</a>.`,
+      `${name} needs no account. Your location stays on your device and is only used for prayer times and the Qibla. Your bookmarks and settings are kept on your device; deleting the app removes them. Read the <a href="${site.privacyUrl}">Privacy Policy</a> and the <a href="${site.termsUrl}">Terms</a>.`,
     ],
   },
 ];
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
-<Base title="Support" description="Help with Rafeeq: contact the team and find answers about prayer times, reminders, the Qibla and the Quran.">
+<Base title="Support" description={`Help with ${name}: contact the team and find answers about prayer times, reminders, the Qibla and the Quran.`}>
   <div class="legal">
     <div class="wrap">
       <header class="legal-hero">
-        <a class="back" href="/">← Back to Rafeeq</a>
-        <h1>Rafeeq<br><span class="ghost">Support</span></h1>
+        <a class="back" href="/">← Back to {name}</a>
+        <h1>{name}<br><span class="ghost">Support</span></h1>
         <p class="updated">Questions, problems or ideas: we read every email.</p>
         <nav class="doc-tabs" aria-label="Help">
-          <a href={mail}>Email {site.email}</a>
+          {site.emails.map((e) => <a href={`mailto:${e}?subject=${encodeURIComponent(`${name} support`)}`}>Email {e}</a>)}
         </nav>
       </header>
       <div class="legal-grid">

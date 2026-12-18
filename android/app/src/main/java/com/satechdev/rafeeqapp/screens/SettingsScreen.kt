@@ -70,11 +70,15 @@ object Links {
     val PLAY_STORE = if (BuildConfig.QURAN) QURAN_STORE else "https://play.google.com/store/apps/details?id=com.satechdev.rafeeqapp"
     /** Rafeeq's alone: the Quran app shows no Contribute. */
     const val REPOSITORY = "https://github.com/teamsazen/Rafeeq"
-    val PRIVACY = "https://rafeeq.teamsazen.com/privacy"
-    val TERMS = "https://rafeeq.teamsazen.com/terms"
+    /** The brand's own site: rafeeq.teamsazen.com, or quran.bvoir.com for the Quran app. */
+    private val SITE = if (BuildConfig.QURAN) "https://quran.bvoir.com" else "https://rafeeq.teamsazen.com"
+    val PRIVACY = "$SITE/privacy"
+    val TERMS = "$SITE/terms"
     /** The page that sends each phone to its store; what Share this app shares. The Quran app has its Play listing. */
     val DOWNLOAD = if (BuildConfig.QURAN) QURAN_STORE else "https://rafeeq.teamsazen.com/download"
     val SUPPORT_EMAIL = "support@teamsazen.com"
+    /** Where feedback goes: the Quran app's to bVoir and to us. */
+    val FEEDBACK_EMAILS = if (BuildConfig.QURAN) listOf("infoBvoir@gmail.com", SUPPORT_EMAIL) else listOf(SUPPORT_EMAIL)
 }
 
 private class Row(val icon: Glyph, val title: String, val subtitle: String?, @DrawableRes val mark: Int? = null, val markColors: Boolean = false, val markTint: Color? = null, val switch: Boolean? = null, val onClick: () -> Unit)

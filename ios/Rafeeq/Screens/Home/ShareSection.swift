@@ -6,7 +6,7 @@ struct ShareSection: View {
     var body: some View {
         let hadith = tr("homeHadithText")
         let source = tr("homeHadithSource")
-        let text = "\(hadith)\n\n\(source)\n\n\(tr("shareThisApp")): https://rafeeq.teamsazen.com"
+        let text = "\(hadith)\n\n\(source)\n\n\(tr("shareThisApp")): \(Links.website)"
         Section {
             VStack(alignment: .leading, spacing: 12) {
                 Text(tr("homeAdFreeMessage"))

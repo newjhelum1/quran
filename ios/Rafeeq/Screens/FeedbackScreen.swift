@@ -140,14 +140,14 @@ struct FeedbackScreen: View {
             }
             if apps.isEmpty {
                 Button(tr("copyEmail")) {
-                    UIPasteboard.general.string = Links.supportEmail
+                    UIPasteboard.general.string = Links.feedbackEmails.joined(separator: ", ")
                     copied += 1
-                    Toast.show(Links.supportEmail)
+                    Toast.show(Links.feedbackEmails.joined(separator: ", "))
                 }
             }
             Button(tr("cancel"), role: .cancel) {}
         } message: {
-            Text(apps.isEmpty ? tr("feedbackNoMailApp", Links.supportEmail) : tr("feedbackSendWithSubtitle", Links.supportEmail))
+            Text(apps.isEmpty ? tr("feedbackNoMailApp", Links.feedbackEmails.joined(separator: ", ")) : tr("feedbackSendWithSubtitle", Links.feedbackEmails.joined(separator: ", ")))
         }
         .haptic(.success, trigger: copied)
         .sheet(isPresented: $composing) {
@@ -177,7 +177,7 @@ struct FeedbackScreen: View {
             c.scheme = "googlegmail"
             c.host = "co"
             c.queryItems = [
-                URLQueryItem(name: "to", value: Links.supportEmail),
+                URLQueryItem(name: "to", value: Links.feedbackEmails.joined(separator: ",")),
                 URLQueryItem(name: "subject", value: subject),
                 URLQueryItem(name: "body", value: emailBody),
             ]
@@ -207,7 +207,7 @@ private struct MailComposer: UIViewControllerRepresentable {
 
     func makeUIViewController(context: Context) -> MFMailComposeViewController {
         let vc = MFMailComposeViewController()
-        vc.setToRecipients([Links.supportEmail])
+        vc.setToRecipients(Links.feedbackEmails)
         vc.setSubject(subject)
         vc.setMessageBody(body, isHTML: false)
         vc.mailComposeDelegate = context.coordinator

@@ -311,9 +311,10 @@ private func surahNameAndAyah(_ q: String, _ quran: QuranText?) -> QuranNumberQu
 /// The links the app opens outside itself.
 enum Links {
     static let repository = "https://github.com/teamsazen/Rafeeq"
-    static let privacy = "https://rafeeq.teamsazen.com/privacy"
-    static let terms = "https://rafeeq.teamsazen.com/terms"
-    static let website = "https://rafeeq.teamsazen.com"
+    /// The brand's own site: rafeeq.teamsazen.com, or quran.bvoir.com for the Quran app.
+    static let website = Brand.quran ? "https://quran.bvoir.com" : "https://rafeeq.teamsazen.com"
+    static let privacy = "\(website)/privacy"
+    static let terms = "\(website)/terms"
     /// The page that sends each phone to its store; what Share this app shares.
     static let download = Brand.quran ? quranStore : "https://rafeeq.teamsazen.com/download"
     /// The Quran app on Google Play: what it shares until it is on the App Store too.
@@ -322,6 +323,8 @@ enum Links {
     /// Who made the app, whose website Settings opens: Sazen for Rafeeq, bVoir for the Quran app.
     static let maker = Brand.quran ? "https://www.bvoir.com" : sazen
     static let supportEmail = "support@teamsazen.com"
+    /// Where feedback goes: the Quran app's to bVoir and to us.
+    static let feedbackEmails = Brand.quran ? ["infoBvoir@gmail.com", supportEmail] : [supportEmail]
     /// Rafeeq on the App Store (iPhone, iPad and Mac); the Quran app has no App Store page yet.
     static let appStore: String? = Brand.quran ? nil : "https://apps.apple.com/app/id6848578331"
     static var store: String { appStore ?? download }

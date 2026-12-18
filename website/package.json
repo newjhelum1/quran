@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:quran": "BRAND=quran astro build && node scripts/brand.mjs quran",
     "preview": "astro preview",
     "deploy": "astro build && wrangler pages deploy dist --project-name rafeeq --branch main",
     "images": "node scripts/images.mjs"
