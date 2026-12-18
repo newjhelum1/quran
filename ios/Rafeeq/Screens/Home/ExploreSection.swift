@@ -17,11 +17,12 @@ struct ExploreSection: View {
                     ExploreTile(label: tr(exploreTitleKey(item.id)), icon: item.icon) { open(item.id) }
                 }
             }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
             .onGeometryChange(for: Int.self) { geo in
                 sizeClass == .regular ? min(6, max(2, Int((geo.size.width + 10) / 210))) : 2
             } action: { count = $0 }
+            // The row's own modifiers come last, or the list wraps the tiles in a card of its own.
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
         } header: {
             HomeSectionHeader(title: tr("homeExplore"), edit: customize)
         }
