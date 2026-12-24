@@ -41,7 +41,7 @@ struct BookmarkDetail: View {
                 }
                 .haptic(.impact(weight: .light), trigger: removed)
                 action(tr("share"), "square.and.arrow.up") {
-                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah, asma: nil, nabi: false))
+                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah, asma: nil))
                 }
                 action(tr("read"), "chevron.forward") {
                     nav.push(.quranReader(surah: ayah.surahNumber, ayah: ayah.numberInSurah, juz: nil))

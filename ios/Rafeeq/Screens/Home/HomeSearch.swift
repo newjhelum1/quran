@@ -7,14 +7,14 @@ import SwiftUI
 @MainActor @Observable final class HomeSearch {
     private(set) var quran: QuranText?
     private(set) var texts: QuranSearch.Texts?
-    private var names: (allah: [AsmaName], nabi: [AsmaName])?
+    private var names: [AsmaName]?
     private var loaded = false
     private(set) var sections: [ResultSection] = []
     /// The query the sections are for; nil until the first search is done.
     private(set) var resultsFor: String?
 
     /// Searches for [query] after a short pause, loading the Quran and the names the first time.
-    func find(_ query: String, asmaUnNabi: Bool) async {
+    func find(_ query: String) async {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty else {
             sections = []
@@ -30,11 +30,11 @@ import SwiftUI
             loaded = true
             if Task.isCancelled { return }
         }
-        let entries = appEntries(asmaUnNabi: asmaUnNabi)
-        let allah = names?.allah ?? [], nabi = asmaUnNabi ? (names?.nabi ?? []) : []
+        let entries = appEntries()
+        let allah = names ?? []
         let quran = quran, texts = texts
         let found = await Task.detached(priority: .userInitiated) {
-            searchEverything(query, entries, quran, texts, allah, nabi)
+            searchEverything(query, entries, quran, texts, allah)
         }.value
         if Task.isCancelled { return }
         sections = found

@@ -47,8 +47,6 @@
 "asmaulhusnaExplanation" = "وضاحت";
 "asmaulhusnaMeaning" = "معنی";
 "asmaulhusnaSubtitle" = "اللہ کے 99 نام";
-"asmaunnabi" = "اسماء النبی ﷺ";
-"asmaunnabiPicture" = "اسماء النبی کی تصویر";
 "asrCalculationMethod" = "عصر کے حساب کا طریقہ";
 "asrMethodHanafi" = "حنفی";
 "asrMethodStandard" = "شافعی، مالکی، حنبلی";
@@ -181,7 +179,6 @@
 "exit" = "باہر نکلیں";
 "exitApp" = "ایپ سے باہر نکلیں؟";
 "exitAppConfirmation" = "کیا آپ واقعی رفیق سے باہر نکلنا چاہتے ہیں؟";
-"exploreAsmaUnNabi" = "اسماء النبی";
 "failedToLoadTranslations" = "ترجمے لوڈ کرنے میں ناکامی";
 "fastingProgress" = "روزے کی پیشرفت";
 "fastingStatus" = "روزہ کی حالت";
@@ -222,7 +219,7 @@
 "firstNoteBegin" = "شروع کریں";
 "firstNoteDua" = "اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔";
 "firstNoteDuaEnglish" = "If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.";
-"firstNoteMessage" = "رفیق کو بڑی احتیاط سے تیار کیا گیا ہے: قرآن اور اس کے تراجم، نماز کے اوقات، اللہ ﷻ اور نبی ﷺ کے نام، اور بہت کچھ۔ پھر بھی ہم سے، یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے، کوئی غلطی رہ گئی ہو سکتی ہے۔ اگر آپ کو کہیں کوئی غلطی نظر آئے تو ہمیں ضرور بتائیں، ہم ان شاء اللہ جلد از جلد اسے درست کریں گے۔";
+"firstNoteMessage" = "رفیق کو بڑی احتیاط سے تیار کیا گیا ہے: قرآن اور اس کے تراجم، نماز کے اوقات، اللہ ﷻ کے نام، اور بہت کچھ۔ پھر بھی ہم سے، یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے، کوئی غلطی رہ گئی ہو سکتی ہے۔ اگر آپ کو کہیں کوئی غلطی نظر آئے تو ہمیں ضرور بتائیں، ہم ان شاء اللہ جلد از جلد اسے درست کریں گے۔";
 "firstNoteTitle" = "شروع کرنے سے پہلے ایک گزارش";
 "followAlong" = "تلاوت کے ساتھ چلیں";
 "fridayCard" = "جمعہ کارڈ";
@@ -277,7 +274,6 @@
 "homeNoon" = "نصف النہار";
 "homePrayerCard" = "نماز کارڈ";
 "homePrayerCardSubtitle" = "اگلی نماز تک وقت، آج کی پانچوں نمازوں کے ساتھ";
-"homeProphetsNames" = "نبی ﷺ";
 "homeSahih" = "صحیح";
 "homeShareNow" = "ابھی شیئر کریں";
 "homeShareRafeeq" = "رفیق شیئر کریں";

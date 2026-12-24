@@ -19,7 +19,7 @@ struct AppCommands: Commands {
             Button(tr("sixteenLineQuran")) { open(.sixteenLine) }.keyboardShortcut("5")
             Button(tr("homeCalendar")) { open(.hijriCalendar) }.keyboardShortcut("6")
             Button(tr("dailyPrayerLabel")) { open(.namaz(tab: 0)) }.keyboardShortcut("7")
-            Button(tr("asmaulhusna")) { open(.asmaList(nabi: false)) }.keyboardShortcut("8")
+            Button(tr("asmaulhusna")) { open(.asmaList) }.keyboardShortcut("8")
             Divider()
             Button(tr("search")) {
                 go(.tab(.home))

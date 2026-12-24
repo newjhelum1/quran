@@ -3,11 +3,10 @@ import SwiftUI
 /// Settings › Customize Home: a switch for each part of Home. The dates at the top always
 /// show; Explore keeps at least three items.
 struct CustomizeHomeScreen: View {
-    @Environment(Features.self) private var features
 
     var body: some View {
         let layout = HomeLayout.shared
-        let explore = exploreCatalog(asmaUnNabi: features.asmaUnNabi)
+        let explore = exploreCatalog()
         let ids = explore.map(\.id)
         List {
             Section {

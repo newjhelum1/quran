@@ -7,7 +7,6 @@ import SwiftUI
 /// countdown shows on Home only.
 struct SettingsScreen: View {
     @Environment(Navigator.self) private var nav
-    @Environment(Features.self) private var features
     @Environment(\.openURL) private var openURL
     @State private var sheet: SettingSheet?
     /// The sheets drawn the iOS way (location and theme, so far).
@@ -36,7 +35,7 @@ struct SettingsScreen: View {
                 appInfoSection
                 MoreFromSazenSection()
             } else {
-                SettingsSearchResults(query: query, asmaUnNabi: features.asmaUnNabi, go: searchGo)
+                SettingsSearchResults(query: query, go: searchGo)
             }
         }
         .listStyle(.insetGrouped)

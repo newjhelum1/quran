@@ -49,7 +49,7 @@ ISLAMIC CALENDAR & RAMADAN
 • Ramadan and Eid countdown on Home
 
 AND MORE
-• Asma ul Husna: the 99 Names of Allah with their meanings, and the names of the Prophet ﷺ
+• Asma ul Husna: the 99 Names of Allah with their meanings
 • One search for everything: prayer times, surahs, ayahs, every feature and setting
 • English or Urdu (in Nastaleeq), light or dark mode
 • Choose what Home shows

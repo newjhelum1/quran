@@ -20,7 +20,7 @@
     <string name="shareThisAppSubtitle">Share this app with friends and family</string>
     <string name="termsAndConditionsSubtitle">Using this app and its content</string>
     <string name="updateDownloadedMessage">A new version of the app has been downloaded and is ready to be installed.</string>
-    <string name="firstNoteMessage">This app has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ and the Prophet ﷺ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.</string>
+    <string name="firstNoteMessage">This app has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.</string>
     <string name="feedbackPlaceholder">Tell us what you found, or what you would like to see in the app</string>
     <string name="release200Intro">The Quran with Urdu translation and the 16 line Mushaf, prayer times with Azan, the Qibla, the Hijri calendar, the 99 Names and more, in one ad-free app.</string>
     <!-- After the name "Quran", so the name is not said twice. -->

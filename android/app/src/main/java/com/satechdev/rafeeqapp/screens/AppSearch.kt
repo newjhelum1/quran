@@ -169,8 +169,7 @@ private fun appEntries(): List<AppEntry> = listOfNotNull(
     AppEntry(Both("Complete Namaz Guide", "مکمل نماز گائیڈ"), Both("Namaz", "نماز"), Glyph.MenuBook, "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { push(Route.NamazGuide) },
     AppEntry(Both("Wudu", "وضو"), Both("Namaz", "نماز"), Glyph.MenuBook, "wudu wuzu ablution وضو") { push(Route.Wudu) },
     AppEntry(Both("Islamic calendar", "اسلامی کیلنڈر"), Both("Explore", "دریافت کریں"), Glyph.IslamicCalendar, "calendar hijri islamic date month کیلنڈر ہجری") { push(Route.HijriCalendar) },
-    AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 اسماء الحسنی اللہ") { push(Route.AsmaList(nabi = false)) },
-    if (Features.asmaUnNabi) AppEntry(Both("Asma un Nabi", "اسماء النبی"), Both("99 names of the Prophet ﷺ", "نبی ﷺ کے 99 نام"), Glyph.MuhammadSolid, "asma un nabi asmaul prophet muhammad names 99 اسماء النبی نبی") { push(Route.AsmaList(nabi = true)) } else null,
+    AppEntry(Both("Asma ul Husna", "اسماء الحسنیٰ"), Both("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), Glyph.AllahSolid, "asma ul husna asmaul allah names 99 اسماء الحسنی اللہ") { push(Route.AsmaList) },
     AppEntry(Both("Ayah picture", "آیت کی تصویر"), Both("Explore", "دریافت کریں"), Glyph.PhotoOnRectangle, "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن") { push(Route.AyahPicture()) },
     AppEntry(Both("16 Line Quran", "16 سطری قرآن"), Both("Explore", "دریافت کریں"), Glyph.QuranBookSolid, "16 line quran hafizi mushaf page sixteen سطری") { push(Route.SixteenLine) },
     AppEntry(Both("Prayer Times & More", "نماز کے اوقات اور مزید"), Both("Prayer", "نماز"), Glyph.AccessTime, "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar اوقات") { push(Route.PrayerTimes) },
@@ -480,13 +479,12 @@ private fun SearchContent(onClose: () -> Unit) {
     var query by SearchUi::query
     var quran by remember { mutableStateOf(QuranStore.cached) }
     var texts by remember { mutableStateOf(QuranSearch.texts) }
-    var allah by remember { mutableStateOf(AsmaStore.cached(false)) }
-    var nabi by remember { mutableStateOf(AsmaStore.cached(true)) }
+    var allah by remember { mutableStateOf(AsmaStore.cached()) }
     var sections by remember { mutableStateOf<List<ResultSection>>(emptyList()) }
     /** The query [sections] belong to; until the new ones arrive the old ones stay. */
     var resultsFor by remember { mutableStateOf<String?>(null) }
     val go = remember { SearchGo(nav, scope, switchTheme, context) { keyboard?.hide(); SearchUi.instant = true; SearchUi.open = false } }
-    val entries = remember(Features.asmaUnNabi) { appEntries() }
+    val entries = remember { appEntries() }
 
     LaunchedEffect(Unit) {
         delay(120)
@@ -495,18 +493,17 @@ private fun SearchContent(onClose: () -> Unit) {
             runCatching { focus.requestFocus() }
             keyboard?.show()
         }
-        if (allah == null) allah = AsmaStore.get(context, false)
-        if (nabi == null && Features.asmaUnNabi) nabi = AsmaStore.get(context, true)
+        if (allah == null) allah = AsmaStore.get(context)
         val q = quran ?: QuranStore.get(context).also { quran = it }
         if (texts == null) {
             QuranSearch.load(context, q)
             texts = QuranSearch.texts
         }
     }
-    LaunchedEffect(query, quran, texts, allah, nabi) {
+    LaunchedEffect(query, quran, texts, allah) {
         if (query.isBlank()) { sections = emptyList(); resultsFor = null; return@LaunchedEffect }
         if (resultsFor != null) delay(60)
-        sections = withContext(Dispatchers.Default) { search(query, entries, quran, texts, allah.orEmpty(), if (Features.asmaUnNabi) nabi.orEmpty() else emptyList()) }
+        sections = withContext(Dispatchers.Default) { search(query, entries, quran, texts, allah.orEmpty()) }
         resultsFor = query
     }
     // A sheet (theme, language…) opened from a result closes the keyboard.
@@ -638,7 +635,7 @@ private fun Heading(text: String, count: String? = null) {
 
 // ---------- Finding ----------
 
-private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, texts: QuranSearch.Texts?, allah: List<AsmaName>, nabi: List<AsmaName>): List<ResultSection> {
+private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, texts: QuranSearch.Texts?, allah: List<AsmaName>): List<ResultSection> {
     val q = query.trim()
     val numbers = QuranNumberQuery.parse(q) ?: surahNameAndAyah(q, quran)
     val number = numbers?.takeIf { it.second == null && it.kind == QuranNumberQuery.Kind.Any }?.first
@@ -672,7 +669,6 @@ private fun search(query: String, entries: List<AppEntry>, quran: QuranText?, te
     // Allah's and the Prophet's names (by name, meaning or a lone number).
     if (q.isNotBlank() && (numbers == null || number != null)) {
         AsmaSearch.search(allah, q).let { if (it.isNotEmpty()) out += ResultSection(Both("Asma ul Husna ﷻ", "اسماء الحسنیٰ ﷻ"), it.take(6).map { n -> Hit.Name(n) }, it.size) }
-        AsmaSearch.search(nabi, q).let { if (it.isNotEmpty()) out += ResultSection(Both("Asma un Nabi ﷺ", "اسماء النبی ﷺ"), it.take(6).map { n -> Hit.Name(n) }, it.size) }
     }
 
     if (featureSection != null) {
@@ -823,7 +819,7 @@ private fun HitRow(hit: Hit, query: String, quran: QuranText?, texts: QuranSearc
         }
         is Hit.Name -> {
             val n = hit.name
-            IconRow(if (n.nabi) Glyph.MuhammadSolid else Glyph.AllahSolid, n.transliteration, n.meaning(urdu), localNumber(n.number)) {
+            IconRow(Glyph.AllahSolid, n.transliteration, n.meaning(urdu), localNumber(n.number)) {
                 AsmaFocus.ref = n.ref
                 go.push(Route.AsmaDetail(listOf(n.ref), 0, "search-${n.ref}"))
             }

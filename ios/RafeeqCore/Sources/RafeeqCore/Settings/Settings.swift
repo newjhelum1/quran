@@ -211,7 +211,7 @@ public final class Settings {
         defaults.set(bookmarks.map(\.key), forKey: k(Self.bookmarksKey))
     }
 
-    // MARK: - Asma ul Husna / Asma un Nabi
+    // MARK: - Asma ul Husna
 
     public func isAsmaFavourite(_ ref: String) -> Bool { asmaFavourites.contains(ref) }
 

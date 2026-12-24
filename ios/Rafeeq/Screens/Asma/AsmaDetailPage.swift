@@ -15,7 +15,7 @@ struct AsmaDetailPage: View {
         List {
             Section {
                 VStack(spacing: 6) {
-                    Text("\(asmaTitle(nabi: item.nabi)) · \(localNumber(item.number))")
+                    Text("\(tr("asmaulhusna")) · \(localNumber(item.number))")
                         .settingsFont(.footnote)
                         .bold()
                         .foregroundStyle(p.accent)

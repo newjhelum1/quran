@@ -3,12 +3,11 @@ import SwiftUI
 /// Explore: what the app holds, two to a row, as Customize Home leaves them.
 struct ExploreSection: View {
     @Environment(Navigator.self) private var nav
-    @Environment(Features.self) private var features
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var count = 2
 
     var body: some View {
-        let items = exploreCatalog(asmaUnNabi: features.asmaUnNabi).filter { HomeLayout.shared.shows($0.id) }
+        let items = exploreCatalog().filter { HomeLayout.shared.shows($0.id) }
         Section {
             // Two to a row on a phone; on wider screens as many as fit, up to six.
             let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
@@ -42,9 +41,8 @@ func exploreRoute(_ id: String) -> Route? {
     case "prayerTimes": .prayerTimes
     case "dailyPrayerLabel": .namaz(tab: 0)
     case "homeCalendar": .hijriCalendar
-    case "homeAllahsNames": .asmaList(nabi: false)
-    case "homeProphetsNames": .asmaList(nabi: true)
-    case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false)
+    case "homeAllahsNames": .asmaList
+    case "homeAyahPicture": .ayahPicture(surah: nil, ayah: nil, asma: nil)
     default: .sixteenLine
     }
 }

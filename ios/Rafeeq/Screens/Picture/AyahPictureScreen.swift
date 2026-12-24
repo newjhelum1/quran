@@ -23,7 +23,6 @@ private let shareText = Brand.quran
 /// picture is laid out the way its translation reads (right to left for Urdu and the like).
 struct AyahPictureScreen: View {
     let asmaNumber: Int?
-    let nabi: Bool
     @Environment(\.appLanguage) private var language
     @State private var pick = PicturePick.shared
     @State private var indoPak = IndoPakStore.shared
@@ -41,21 +40,20 @@ struct AyahPictureScreen: View {
     @AppStorage("pictureStyle") private var style = PictureStyle.paper
     @AppStorage("pictureRatio") private var ratio = PictureRatio.square
 
-    init(surah: Int?, ayah: Int?, asma: Int?, nabi: Bool) {
+    init(surah: Int?, ayah: Int?, asma: Int?) {
         asmaNumber = asma
-        self.nabi = nabi
         _surah = State(initialValue: surah ?? 1)
         _ayahNumber = State(initialValue: ayah ?? 1)
     }
 
     var body: some View {
-        let asma = asmaNumber.flatMap { n in (nabi ? asmaStore.nabi : asmaStore.allah)?.first { $0.number == n } }
+        let asma = asmaNumber.flatMap { n in asmaStore.allah?.first { $0.number == n } }
         let edition = editionId ?? RafeeqCore.Settings.shared.quranView.translationEditionId
         let ayah: Ayah? = quran.map { q in
             let ayahs = q.surah(min(max(surah, 1), 114)).ayahs
             return ayahs.first { $0.numberInSurah == ayahNumber } ?? ayahs[0]
         }
-        let title = tr(asmaNumber == nil ? "homeAyahPicture" : nabi ? "asmaunnabiPicture" : "asmaPicture")
+        let title = tr(asmaNumber == nil ? "homeAyahPicture" : "asmaPicture")
         let card = pictureCard(asma: asma, ayah: ayah, edition: edition)
         Group {
             if let card {
@@ -162,8 +160,8 @@ struct AyahPictureScreen: View {
                 translation: [asma.meaning(urdu: useUrdu), asma.description(urdu: useUrdu)].filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.joined(separator: "\n\n"),
                 translationRtl: useUrdu,
                 reference: useUrdu
-                    ? "\(asma.nabi ? "اسماء النبی ﷺ" : "اسماء الحسنیٰ") \(localDigits(String(asma.number), urdu: true))"
-                    : "\(asma.nabi ? "Asma un Nabi ﷺ" : "Asma'ul Husna") \(asma.number)",
+                    ? "اسماء الحسنیٰ \(localDigits(String(asma.number), urdu: true))"
+                    : "Asma'ul Husna \(asma.number)",
                 showArabic: showArabic,
                 showTranslation: showTranslation,
                 loading: false,

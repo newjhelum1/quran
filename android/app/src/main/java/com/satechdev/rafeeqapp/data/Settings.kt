@@ -160,7 +160,7 @@ object Settings {
         prefs.edit().putString(k(BOOKMARKS), PrefsList.encode(bookmarks.map { it.key })).apply()
     }
 
-    // --- Asma ul Husna / Asma un Nabi ---
+    // --- Asma ul Husna ---
 
     fun isAsmaFavourite(ref: String) = ref in asmaFavourites
 

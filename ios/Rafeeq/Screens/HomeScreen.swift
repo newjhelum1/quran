@@ -66,7 +66,7 @@ struct HomeScreen: View {
             .listSectionSpacing(.compact)
             .readableMargins(ReadableWidth.board)
             .scrollDismissesKeyboard(.immediately)
-            .task(id: query) { await search.find(query, asmaUnNabi: features.asmaUnNabi) }
+            .task(id: query) { await search.find(query) }
             .animation(.smooth(duration: 0.4), value: countdown == nil)
             .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { topInset = $0 }
             .overlay(alignment: .top) {

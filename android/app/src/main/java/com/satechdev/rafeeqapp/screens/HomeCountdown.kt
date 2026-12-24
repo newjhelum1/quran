@@ -54,6 +54,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -395,27 +396,30 @@ fun CountdownStripBar(state: Countdown.State, modifier: Modifier = Modifier) {
  */
 @Composable
 fun RollingText(text: String, style: TextStyle, still: Boolean) {
-    Row {
-        text.forEachIndexed { i, ch ->
-            // Keyed from the end, so the seconds stay the seconds when the days get shorter.
-            key(text.length - i) {
-                AnimatedContent(
-                    ch,
-                    transitionSpec = {
-                        // No clipping, so the numbers' glow is never cut into a box while rolling.
-                        (
-                            if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                            else (
-                                slideInVertically(spring(dampingRatio = .62f, stiffness = 900f)) { -it * 3 / 4 } +
-                                    fadeIn(tween(160)) + scaleIn(tween(220), initialScale = .7f)
-                                ) togetherWith (
-                                slideOutVertically(tween(200, easing = AppMotion.easeOut)) { it * 3 / 4 } +
-                                    fadeOut(tween(140)) + scaleOut(tween(200), targetScale = .7f)
-                                )
-                            ).using(SizeTransform(clip = false))
-                    },
-                    label = "digit",
-                ) { Txt(it.toString(), style, maxLines = 1) }
+    // Digits run left to right in Urdu too.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row {
+            text.forEachIndexed { i, ch ->
+                // Keyed from the end, so the seconds stay the seconds when the days get shorter.
+                key(text.length - i) {
+                    AnimatedContent(
+                        ch,
+                        transitionSpec = {
+                            // No clipping, so the numbers' glow is never cut into a box while rolling.
+                            (
+                                if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                                else (
+                                    slideInVertically(spring(dampingRatio = .62f, stiffness = 900f)) { -it * 3 / 4 } +
+                                        fadeIn(tween(160)) + scaleIn(tween(220), initialScale = .7f)
+                                    ) togetherWith (
+                                    slideOutVertically(tween(200, easing = AppMotion.easeOut)) { it * 3 / 4 } +
+                                        fadeOut(tween(140)) + scaleOut(tween(200), targetScale = .7f)
+                                    )
+                                ).using(SizeTransform(clip = false))
+                        },
+                        label = "digit",
+                    ) { Txt(it.toString(), style, maxLines = 1) }
+                }
             }
         }
     }

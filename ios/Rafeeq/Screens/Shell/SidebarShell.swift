@@ -6,9 +6,8 @@ struct SidebarPage: Identifiable {
     let route: Route
     let icon: TabIcon
 
-    /// All of them, Asma'un Nabi only while it is switched on.
     @MainActor static var all: [SidebarPage] {
-        var pages = exploreCatalog(asmaUnNabi: Features.shared.asmaUnNabi).compactMap { item -> SidebarPage? in
+        var pages = exploreCatalog().compactMap { item -> SidebarPage? in
             guard let route = exploreRoute(item.id) else { return nil }
             let icon: TabIcon = switch item.icon {
             case .symbol(let name): .symbol(name)

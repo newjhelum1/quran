@@ -1,6 +1,6 @@
 import Foundation
 
-/// One of Allah's 99 names or the Prophet's ﷺ, from asma_ul_husna.json and asma_un_nabi.json.
+/// One of Allah's 99 names, from asma_ul_husna.json.
 public struct AsmaName: Hashable, Sendable {
     public let number: Int
     public let name: String
@@ -8,27 +8,23 @@ public struct AsmaName: Hashable, Sendable {
     public let meaning: String
     public let desc: String
     public let urduMeaning: String
-    public let nabi: Bool
 
-    public init(number: Int, name: String, transliteration: String, meaning: String, desc: String, urduMeaning: String, nabi: Bool = false) {
+    public init(number: Int, name: String, transliteration: String, meaning: String, desc: String, urduMeaning: String) {
         self.number = number
         self.name = name
         self.transliteration = transliteration
         self.meaning = meaning
         self.desc = desc
         self.urduMeaning = urduMeaning
-        self.nabi = nabi
     }
 
-    /// Favourites and routes refer to a name by this: "a12", "n5".
-    public var ref: String { Self.ref(nabi: nabi, number: number) }
-
-    public static func ref(nabi: Bool, number: Int) -> String { "\(nabi ? "n" : "a")\(number)" }
+    /// Favourites and routes refer to a name by this: "a12".
+    public var ref: String { "a\(number)" }
 
     public func meaning(urdu: Bool) -> String { urdu && !urduMeaning.isEmpty ? urduMeaning : meaning }
 
-    /// Reads one of the names files.
-    public static func load(from url: URL, nabi: Bool) throws -> [AsmaName] {
+    /// Reads the names file.
+    public static func load(from url: URL) throws -> [AsmaName] {
         struct Raw: Decodable {
             let number: Int
             let name: String
@@ -38,7 +34,7 @@ public struct AsmaName: Hashable, Sendable {
             let urduMeaning: String
         }
         return try JSONDecoder().decode([Raw].self, from: Data(contentsOf: url)).map {
-            AsmaName(number: $0.number, name: $0.name, transliteration: $0.transliteration, meaning: $0.meaning, desc: $0.desc, urduMeaning: $0.urduMeaning, nabi: nabi)
+            AsmaName(number: $0.number, name: $0.name, transliteration: $0.transliteration, meaning: $0.meaning, desc: $0.desc, urduMeaning: $0.urduMeaning)
         }
     }
 }

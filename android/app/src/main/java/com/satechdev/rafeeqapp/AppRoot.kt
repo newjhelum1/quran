@@ -156,7 +156,7 @@ sealed interface Route {
     data object QuranSettings : Route { override val key = "quran-settings" }
     data object AyahFocus : Route { override val key = "ayah-focus" }
     data object HijriCalendar : Route { override val key = "hijri-calendar" }
-    data class AsmaList(val nabi: Boolean) : Route { override val key = "asma-list-$nabi" }
+    data object AsmaList : Route { override val key = "asma-list" }
     // Each tab its own key, so opening Eid from search is not restored to the last tab seen.
     data class Namaz(val tab: Int = 0) : Route { override val key = "namaz-$tab" }
     data object Licences : Route { override val key = "licences" }
@@ -176,7 +176,7 @@ sealed interface Route {
     data object ChooseReciter : Route { override val key = "choose-reciter" }
     /** [forPicture]: the choice is for the Ayah Picture, not the reader's setting. */
     data class TranslationPicker(val forPicture: Boolean = false) : Route { override val key = "translation-picker-$forPicture" }
-    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null, val nabi: Boolean = false) : Route { override val key = "ayah-picture-$surah-$ayah-$asma-$nabi" }
+    data class AyahPicture(val surah: Int? = null, val ayah: Int? = null, val asma: Int? = null) : Route { override val key = "ayah-picture-$surah-$ayah-$asma" }
     data object PictureSurahPicker : Route { override val key = "picture-surah" }
     data object PictureAyahPicker : Route { override val key = "picture-ayah" }
     data object SixteenLine : Route { override val key = "sixteen-line" }
@@ -406,7 +406,7 @@ fun AppRoot() {
                                         Route.QuranSettings -> QuranSettingsScreen()
                                         Route.AyahFocus -> AyahFocusScreen()
                                         Route.HijriCalendar -> HijriCalendarScreen()
-                                        is Route.AsmaList -> AsmaListScreen(route.nabi)
+                                        Route.AsmaList -> AsmaListScreen()
                                         is Route.Namaz -> NamazScreen(route.tab)
                                         Route.Licences -> LicencesScreen()
                                         is Route.LicenceDetail -> LicenceDetailScreen(route.index)

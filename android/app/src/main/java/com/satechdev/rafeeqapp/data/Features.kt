@@ -24,16 +24,10 @@ import com.google.firebase.remoteconfig.remoteConfigSettings
  * Debug builds have no Firebase, so there everything is on for testing.
  */
 object Features {
-    /** Remote Config key: true shows the Prophet's ﷺ 99 names. */
-    const val ASMA_UN_NABI = "asma_un_nabi_enabled"
-
     /** Remote Config key: JSON for the Home countdown to Ramadan and the Eids (data/Countdown.kt). */
     const val HOME_COUNTDOWN = "home_countdown"
 
     private const val PREFS = "features"
-
-    /** Show the Prophet's ﷺ 99 names. On by default; set false in the console to hide them. */
-    var asmaUnNabi by mutableStateOf(true); private set
 
     /** The countdown's settings; empty means every default (all on). */
     var homeCountdown by mutableStateOf(""); private set
@@ -42,7 +36,6 @@ object Features {
         val app = context.applicationContext
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val debug = (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        asmaUnNabi = debug || prefs.getBoolean(ASMA_UN_NABI, true)
         homeCountdown = prefs.getString(HOME_COUNTDOWN, "") ?: ""
         if (debug || FirebaseApp.getApps(app).isEmpty()) return
 
@@ -50,14 +43,12 @@ object Features {
         runCatching {
             val config = FirebaseRemoteConfig.getInstance()
             config.setConfigSettingsAsync(remoteConfigSettings { minimumFetchIntervalInSeconds = 3600 })
-            config.setDefaultsAsync(mapOf(ASMA_UN_NABI to true, HOME_COUNTDOWN to ""))
+            config.setDefaultsAsync(mapOf(HOME_COUNTDOWN to ""))
             fun apply() {
                 runCatching {
-                    val on = config.getBoolean(ASMA_UN_NABI)
                     val countdown = config.getString(HOME_COUNTDOWN)
-                    asmaUnNabi = on
                     homeCountdown = countdown
-                    prefs.edit().putBoolean(ASMA_UN_NABI, on).putString(HOME_COUNTDOWN, countdown).apply()
+                    prefs.edit().putString(HOME_COUNTDOWN, countdown).apply()
                 }
             }
             // Only a successful fetch changes anything; offline, the stored value stays.
@@ -65,7 +56,7 @@ object Features {
             // Changes made in the console reach open apps without a restart.
             config.addOnConfigUpdateListener(object : ConfigUpdateListener {
                 override fun onUpdate(update: ConfigUpdate) {
-                    if (update.updatedKeys.any { it == ASMA_UN_NABI || it == HOME_COUNTDOWN }) config.activate().addOnSuccessListener { apply() }
+                    if (update.updatedKeys.any { it == HOME_COUNTDOWN }) config.activate().addOnSuccessListener { apply() }
                 }
                 override fun onError(error: FirebaseRemoteConfigException) = Unit
             })

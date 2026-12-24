@@ -53,7 +53,7 @@ struct HomeHitRow: View {
                 ) { go.push(.quranReader(surah: surah.number, ayah: ayah.numberInSurah, juz: nil)) }
             }
         case .name(let n):
-            HomeHitButton(icon: n.nabi ? .muhammadSolid : .allahSolid, title: n.transliteration, subtitle: n.meaning(urdu: urdu), trailing: localNumber(n.number)) {
+            HomeHitButton(icon: .allahSolid, title: n.transliteration, subtitle: n.meaning(urdu: urdu), trailing: localNumber(n.number)) {
                 go.push(.asmaDetail(refs: [n.ref], index: 0))
             }
         case .verse(let index, let field):

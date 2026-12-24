@@ -50,7 +50,7 @@ struct AyahCard: View {
                 .haptic(trigger: bookmarked) { _, now in now ? .impact(weight: .medium) : .impact(weight: .light) }
                 .contentTransition(.symbolEffect(.replace))
                 action(tr("share"), "square.and.arrow.up", p.subtitle) {
-                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah, asma: nil, nabi: false))
+                    nav.push(.ayahPicture(surah: ayah.surahNumber, ayah: ayah.numberInSurah, asma: nil))
                 }
             }
             QuranArabic(ayah: ayah, size: view.arabicFontSize, color: p.title)

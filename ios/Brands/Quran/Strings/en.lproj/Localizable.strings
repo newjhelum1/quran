@@ -47,8 +47,6 @@
 "asmaulhusnaExplanation" = "Explanation";
 "asmaulhusnaMeaning" = "Meaning";
 "asmaulhusnaSubtitle" = "99 Names of Allah";
-"asmaunnabi" = "Asma un Nabi ﷺ";
-"asmaunnabiPicture" = "Asma un Nabi Picture";
 "asrCalculationMethod" = "Asr Calculation Method";
 "asrMethodHanafi" = "Hanafi";
 "asrMethodStandard" = "Shafi'i, Maliki, Hanbali";
@@ -181,7 +179,6 @@
 "exit" = "Exit";
 "exitApp" = "Exit App?";
 "exitAppConfirmation" = "Are you sure you want to exit?";
-"exploreAsmaUnNabi" = "Asma'un Nabi";
 "failedToLoadTranslations" = "Failed to load translations";
 "fastingProgress" = "Fasting Progress";
 "fastingStatus" = "Fasting Status";
@@ -222,7 +219,7 @@
 "firstNoteBegin" = "Begin";
 "firstNoteDua" = "اس کی تیاری میں ہم سے یا ہمارے استعمال کیے گئے ذرائع اور ٹولز سے کہیں بھی کوئی غلطی ہوئی ہو تو اللہ تعالیٰ معاف فرمائے۔ کوئی غلطی جان بوجھ کر نہیں کی گئی۔";
 "firstNoteDuaEnglish" = "If any mistake was made, by us or by the sources and tools we used, we hope Allah forgives it. None was ever intended.";
-"firstNoteMessage" = "This app has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ and the Prophet ﷺ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.";
+"firstNoteMessage" = "This app has been prepared with great care: the Quran and its translations, prayer times, the names of Allah ﷻ, and more. Still, a mistake may have slipped in, from us or from the sources and tools we used. If you notice anything wrong, please let us know and we will correct it as soon as we can, InshaAllah.";
 "firstNoteTitle" = "A note before you begin";
 "followAlong" = "Follow Along";
 "fridayCard" = "Friday Card";
@@ -277,7 +274,6 @@
 "homeNoon" = "Noon";
 "homePrayerCard" = "Prayer card";
 "homePrayerCardSubtitle" = "Time until the next prayer, with today's five prayers";
-"homeProphetsNames" = "Prophet ﷺ";
 "homeSahih" = "Sahih";
 "homeShareNow" = "Share Now";
 "homeShareRafeeq" = "Share this app";

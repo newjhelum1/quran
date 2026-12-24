@@ -12,7 +12,7 @@ actor AppData {
     private var sixteenLine: SixteenLineQuran?
     private var indoPak: [Int: String]?
     private var searchTexts: QuranSearch.Texts?
-    private var names: (allah: [AsmaName], nabi: [AsmaName])?
+    private var names: [AsmaName]?
 
     private init() {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -48,13 +48,10 @@ actor AppData {
         return loaded
     }
 
-    /// Allah's 99 names and the Prophet's ﷺ.
-    func asma() throws -> (allah: [AsmaName], nabi: [AsmaName]) {
+    /// Allah's 99 names.
+    func asma() throws -> [AsmaName] {
         if let names { return names }
-        let loaded = (
-            try AsmaName.load(from: assets.appendingPathComponent("asma_ul_husna.json"), nabi: false),
-            try AsmaName.load(from: assets.appendingPathComponent("asma_un_nabi.json"), nabi: true)
-        )
+        let loaded = try AsmaName.load(from: assets.appendingPathComponent("asma_ul_husna.json"))
         names = loaded
         return loaded
     }

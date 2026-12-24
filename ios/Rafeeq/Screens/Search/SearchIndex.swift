@@ -38,7 +38,7 @@ struct AppEntry: Sendable {
 
 /// Everything in the app a person might look for. Add every new feature here.
 @MainActor
-func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
+func appEntries() -> [AppEntry] {
     let tab = Bi("Tab", "ٹیب"), namaz = Bi("Namaz", "نماز"), explore = Bi("Explore", "دریافت کریں")
     let general = Bi("Settings › General", "ترتیبات › عمومی"), prayer = Bi("Settings › Prayer", "ترتیبات › نماز")
     let quran = Bi("Settings › Qur'an", "ترتیبات › قرآن"), quranTab = Bi("Qur'an", "قرآن"), support = Bi("Settings › Support", "ترتیبات › مدد")
@@ -62,13 +62,8 @@ func appEntries(asmaUnNabi: Bool) -> [AppEntry] {
         AppEntry(title: Bi("Complete Namaz Guide", "مکمل نماز گائیڈ"), place: namaz, icon: .menuBook, keys: "namaz guide how to pray method tashahhud darood sana نماز کا طریقہ") { $0.push(.namazGuide) },
         AppEntry(title: Bi("Wudu", "وضو"), place: namaz, icon: .menuBook, keys: "wudu wuzu ablution وضو") { $0.push(.wudu) },
         AppEntry(title: Bi("Islamic calendar", "اسلامی کیلنڈر"), place: explore, icon: .islamicCalendar, keys: "calendar hijri islamic date month کیلنڈر ہجری") { $0.push(.hijriCalendar) },
-        AppEntry(title: Bi("Asma ul Husna", "اسماء الحسنیٰ"), place: Bi("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), icon: .allahSolid, keys: "asma ul husna asmaul allah names 99 اسماء الحسنی اللہ") { $0.push(.asmaList(nabi: false)) },
-    ]
-    if asmaUnNabi {
-        entries.append(AppEntry(title: Bi("Asma un Nabi", "اسماء النبی"), place: Bi("99 names of the Prophet ﷺ", "نبی ﷺ کے 99 نام"), icon: .muhammadSolid, keys: "asma un nabi asmaul prophet muhammad names 99 اسماء النبی نبی") { $0.push(.asmaList(nabi: true)) })
-    }
-    entries += [
-        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن") { $0.push(.ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false)) },
+        AppEntry(title: Bi("Asma ul Husna", "اسماء الحسنیٰ"), place: Bi("99 names of Allah ﷻ", "اللہ ﷻ کے 99 نام"), icon: .allahSolid, keys: "asma ul husna asmaul allah names 99 اسماء الحسنی اللہ") { $0.push(.asmaList) },
+        AppEntry(title: Bi("Ayah picture", "آیت کی تصویر"), place: explore, icon: .photoOnRectangle, keys: "ayah picture image photo share wallpaper quran verse card آیت تصویر قرآن") { $0.push(.ayahPicture(surah: nil, ayah: nil, asma: nil)) },
         AppEntry(title: Bi("16 Line Quran", "16 سطری قرآن"), place: explore, icon: .quranBookSolid, keys: "16 line quran hafizi mushaf page sixteen سطری") { $0.push(.sixteenLine) },
         AppEntry(title: Bi("Prayer Times & More", "نماز کے اوقات اور مزید"), place: Bi("Prayer", "نماز"), icon: .accessTime, keys: "prayer times timings schedule namaz waqt sunrise noon sunset tahajjud suhoor iftar اوقات") { $0.push(.prayerTimes) },
         AppEntry(title: Bi("Bottom bar", "نیچے کی پٹی"), place: general, icon: .apps, keys: "bottom bar tab bar tabs icons names labels navigation نیچے ٹیب") { $0.sheet(.tabBar) },
@@ -221,7 +216,7 @@ struct ResultSection: Sendable, Identifiable {
 // ---------- Finding ----------
 
 func searchEverything(
-    _ query: String, _ entries: [AppEntry], _ quran: QuranText?, _ texts: QuranSearch.Texts?, _ allah: [AsmaName], _ nabi: [AsmaName]
+    _ query: String, _ entries: [AppEntry], _ quran: QuranText?, _ texts: QuranSearch.Texts?, _ allah: [AsmaName]
 ) -> [ResultSection] {
     let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
     let numbers = QuranNumberQuery.parse(q) ?? surahNameAndAyah(q, quran)
@@ -262,8 +257,6 @@ func searchEverything(
     if !q.isEmpty && (numbers == nil || number != nil) {
         let a = AsmaSearch.search(allah, q)
         if !a.isEmpty { out.append(ResultSection(Bi("Asma ul Husna ﷻ", "اسماء الحسنیٰ ﷻ"), a.prefix(6).map { .name($0) }, total: a.count)) }
-        let n = AsmaSearch.search(nabi, q)
-        if !n.isEmpty { out.append(ResultSection(Bi("Asma un Nabi ﷺ", "اسماء النبی ﷺ"), n.prefix(6).map { .name($0) }, total: n.count)) }
     }
 
     if let featureSection {
@@ -344,8 +337,8 @@ struct SettingsHit: Identifiable {
 /// The Settings tab's search: its settings only, found in loose spellings ("notifcation",
 /// "langauge"); when the words together find nothing, what each finds on its own.
 @MainActor
-func settingsHits(_ query: String, asmaUnNabi: Bool) -> [SettingsHit] {
-    let entries = appEntries(asmaUnNabi: asmaUnNabi).filter { $0.place.en.hasPrefix("Settings") }
+func settingsHits(_ query: String) -> [SettingsHit] {
+    let entries = appEntries().filter { $0.place.en.hasPrefix("Settings") }
     func scored(_ q: String) -> [(AppEntry, Int)] {
         entries.map { ($0, Fuzzy.score(q, $0.title.en, $0.title.ur, $0.keys)) }.filter { $0.1 >= 64 }
     }

@@ -86,9 +86,8 @@ struct SearchTests {
 
     // MARK: - The 99 names
 
-    func load(_ file: String, nabi: Bool) -> [AsmaName] { try! AsmaName.load(from: Paths.raw.appendingPathComponent(file), nabi: nabi) }
-    var allah: [AsmaName] { load("asma_ul_husna.json", nabi: false) }
-    var nabi: [AsmaName] { load("asma_un_nabi.json", nabi: true) }
+    func load(_ file: String) -> [AsmaName] { try! AsmaName.load(from: Paths.raw.appendingPathComponent(file)) }
+    var allah: [AsmaName] { load("asma_ul_husna.json") }
     func first(_ list: [AsmaName], _ query: String) -> Int? { AsmaSearch.search(list, query).first?.number }
 
     @Test func spellingsOfTheName() {
@@ -99,13 +98,11 @@ struct SearchTests {
         #expect(first(allah, "lateif") == 30)
         #expect(first(allah, "rahman") == 1)
         #expect(first(allah, "rahim") == 2)
-        #expect(first(nabi, "muhamad") == 1)
     }
 
     @Test func arabicAndUrduLetters() {
         #expect(first(allah, "لطیف") == 30)
         #expect(first(allah, "اللطيف") == 30)
-        #expect(first(nabi, "محمد") == 1)
     }
 
     @Test func numbers() {
@@ -117,7 +114,6 @@ struct SearchTests {
         #expect(first(allah, "merciful") == 2)
         #expect(first(allah, "mercifull") == 2)
         #expect(first(allah, "مہربان") == 1)
-        #expect(first(nabi, "lamp") == 54)
     }
 
     @Test func nothingForNonsense() {

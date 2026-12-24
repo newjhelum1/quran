@@ -6,12 +6,12 @@ import UIKit
 enum Route: Hashable {
     case prayerTimes
     case hijriCalendar
-    case asmaList(nabi: Bool)
+    case asmaList
     case asmaDetail(refs: [String], index: Int)
     case namaz(tab: Int)
     case namazGuide
     case wudu
-    case ayahPicture(surah: Int?, ayah: Int?, asma: Int?, nabi: Bool)
+    case ayahPicture(surah: Int?, ayah: Int?, asma: Int?)
     case pictureSurahPicker
     case pictureAyahPicker
     case sixteenLine

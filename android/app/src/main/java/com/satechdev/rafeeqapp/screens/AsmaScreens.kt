@@ -116,7 +116,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import kotlin.math.absoluteValue
 
-/** One of Allah's 99 names, or one of the Prophet's ﷺ ([nabi]). */
+/** One of Allah's 99 names. */
 data class AsmaName(
     val number: Int,
     val name: String,
@@ -124,71 +124,67 @@ data class AsmaName(
     val meaning: String,
     val desc: String,
     val urduMeaning: String,
-    val nabi: Boolean = false,
 ) {
     /** Favourites and routes refer to a name by this: "a12", "n5". */
-    val ref get() = ref(nabi, number)
+    val ref get() = "a$number"
 
     fun meaning(urdu: Boolean) = if (urdu && urduMeaning.isNotEmpty()) urduMeaning else meaning
 
     /** Flutter's asmaUlHusnaUrduDescription in Urdu, the English description otherwise. */
     fun description(urdu: Boolean) = when {
         !urdu -> desc
-        nabi || urduMeaning.isEmpty() -> ""
+        urduMeaning.isEmpty() -> ""
         else -> "یہ اللہ تعالیٰ کا صفاتی نام ہے۔ اللہ تعالیٰ $urduMeaning ہے۔"
     }
 
     companion object {
-        fun ref(nabi: Boolean, number: Int) = (if (nabi) "n" else "a") + number
     }
 }
 
 /**
- * res/raw/asma_ul_husna.json (scripts/asma_to_native.py) and res/raw/asma_un_nabi.json,
+ * res/raw/asma_ul_husna.json (scripts/asma_to_native.py),
  * each read once.
  */
 object AsmaStore {
     @Volatile private var allah: List<AsmaName>? = null
-    @Volatile private var nabi: List<AsmaName>? = null
 
-    fun cached(nabi: Boolean) = if (nabi) this.nabi else allah
+    fun cached() = allah
 
-    suspend fun get(context: Context, nabi: Boolean = false): List<AsmaName> = cached(nabi) ?: withContext(Dispatchers.IO) {
-        val raw = if (nabi) R.raw.asma_un_nabi else R.raw.asma_ul_husna
+    suspend fun get(context: Context): List<AsmaName> = allah ?: withContext(Dispatchers.IO) {
+        val raw = R.raw.asma_ul_husna
         val json = JSONArray(context.resources.openRawResource(raw).bufferedReader().use { it.readText() })
         List(json.length()) { i ->
             json.getJSONObject(i).run {
-                AsmaName(getInt("number"), getString("name"), getString("transliteration"), getString("meaning"), getString("desc"), getString("urduMeaning"), nabi)
+                AsmaName(getInt("number"), getString("name"), getString("transliteration"), getString("meaning"), getString("desc"), getString("urduMeaning"))
             }
         }
-    }.also { if (nabi) this.nabi = it else allah = it }
+    }.also { allah = it }
 
-    /** The name a ref ("a12", "n5") points to, once both lists are read. */
+    /** The name a ref ("a12") points to, once the list is read. */
     fun find(ref: String): AsmaName? {
-        val list = cached(ref.startsWith("n")) ?: return null
+        val list = cached()?.takeIf { ref.startsWith("a") } ?: return null
         return ref.drop(1).toIntOrNull()?.let { list.getOrNull(it - 1) }
     }
 }
 
-/** Both lists, Allah's first; null until read. */
+/** The 99 names; null until read. */
 @Composable
-private fun rememberAllNames(): Pair<List<AsmaName>, List<AsmaName>>? {
+private fun rememberAllNames(): List<AsmaName>? {
     val context = LocalContext.current
-    fun now() = AsmaStore.cached(false)?.let { a -> AsmaStore.cached(true)?.let { n -> a to n } }
-    var names by remember { mutableStateOf(now()) }
-    LaunchedEffect(Unit) { if (names == null) names = AsmaStore.get(context, false) to AsmaStore.get(context, true) }
+    var names by remember { mutableStateOf(AsmaStore.cached()) }
+    LaunchedEffect(Unit) { if (names == null) names = AsmaStore.get(context) }
     return names
 }
 
 // ---------- List ----------
 
 /**
- * Allah's 99 names or the Prophet's ﷺ ([nabi]): the grid of names, and their
+ * Allah's 99 names: the grid of names, and their
  * favourites in a second tab (after the 99 Names app). The cards rise in one
  * after another the first time they appear, and a name flies into its page.
  */
 @Composable
-fun AsmaListScreen(nabi: Boolean) {
+fun AsmaListScreen() {
     val nav = LocalNavigator.current
     val p = palette
     val scope = rememberCoroutineScope()
@@ -196,8 +192,7 @@ fun AsmaListScreen(nabi: Boolean) {
     var startTab by rememberSaveable { mutableStateOf(0) }
     val pager = rememberPagerState(startTab) { 2 }
     LaunchedEffect(pager.currentPage) { startTab = pager.currentPage }
-    val prefix = AsmaName.ref(nabi, 0).take(1)
-    val favourites = Settings.asmaFavourites.filter { it.startsWith(prefix) }
+    val favourites = Settings.asmaFavourites.filter { it.startsWith("a") }
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
@@ -207,7 +202,7 @@ fun AsmaListScreen(nabi: Boolean) {
 
     Column(Modifier.fillMaxSize().background(p.background)) {
         SearchAppBar(
-            title = if (nabi) tr(R.string.asmaunnabi) else tr(R.string.asmaulhusna) + " ﷻ",
+            title = tr(R.string.asmaulhusna) + " ﷻ",
             searching = searching,
             query = query,
             onQuery = { query = it },
@@ -227,7 +222,7 @@ fun AsmaListScreen(nabi: Boolean) {
             return@Column
         }
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
-            val all = if (page == 0) (if (nabi) names.second else names.first) else favourites.mapNotNull(AsmaStore::find)
+            val all = if (page == 0) names else favourites.mapNotNull(AsmaStore::find)
             val list = remember(all, query) { AsmaSearch.search(all, query) }
             when {
                 list.isNotEmpty() -> NameGrid(list, if (page == 0) "all" else "fav")
@@ -436,7 +431,7 @@ fun AsmaDetailScreen(route: Route.AsmaDetail) {
             Spacer(Modifier.width(40.dp))
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { Progress(pager.currentPage + 1, list.size) }
             Box(
-                Modifier.size(44.dp).pressable({ nav.push(Route.AyahPicture(asma = name.number, nabi = name.nabi)) }, scale = .85f),
+                Modifier.size(44.dp).pressable({ nav.push(Route.AyahPicture(asma = name.number)) }, scale = .85f),
                 contentAlignment = Alignment.Center,
             ) { AppIcon(Glyph.CupertinoShare, p.title, 22.dp) }
             HeartButton(Settings.isAsmaFavourite(name.ref)) { Settings.toggleAsmaFavourite(name.ref) }
@@ -509,7 +504,7 @@ private fun AsmaPage(item: AsmaName, heroKey: String?) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Txt(
-                tr(if (item.nabi) R.string.asmaunnabi else R.string.asmaulhusna) + "  ·  " + localNumber(item.number),
+                tr(R.string.asmaulhusna) + "  ·  " + localNumber(item.number),
                 style(12.5.sp, p.accent, FontWeight.Bold),
             )
             // A soft light behind the name, breathing in once as the page opens.

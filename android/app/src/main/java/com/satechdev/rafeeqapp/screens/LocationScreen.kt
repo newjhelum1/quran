@@ -80,6 +80,7 @@ import com.satechdev.rafeeqapp.ui.Txt
 import com.satechdev.rafeeqapp.ui.palette
 import com.satechdev.rafeeqapp.ui.pressable
 import com.satechdev.rafeeqapp.ui.style
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
 /**
@@ -105,8 +106,8 @@ internal object LocationDraft {
 }
 
 /** Automatic or manual location, in the app's sheet; anywhere can open it. */
-fun showLocationSheet(nav: com.satechdev.rafeeqapp.Navigator) {
-    if (!LocationDraft.updatingManual) LocationDraft.reset()
+fun showLocationSheet(nav: com.satechdev.rafeeqapp.Navigator, keepDraft: Boolean = false) {
+    if (!keepDraft && !LocationDraft.updatingManual) LocationDraft.reset()
     Sheets.show { LocationSheetContent(nav) }
 }
 
@@ -120,7 +121,8 @@ private fun LocationSheetContent(nav: com.satechdev.rafeeqapp.Navigator) {
     fun open(route: Route) {
         LocationDraft.returning = route == Route.CountryPicker
         Sheets.close()
-        scope.launch {
+        // Not in the sheet's own scope, which ends with it before the list would open.
+        MainScope().launch {
             delay(300)
             nav.push(route)
         }
@@ -314,7 +316,7 @@ fun CountryPickerScreen() {
         // Back to the location sheet, for the city.
         if (LocationDraft.returning) {
             LocationDraft.returning = false
-            showLocationSheet(nav)
+            showLocationSheet(nav, keepDraft = true)
         }
     }
 }
@@ -324,7 +326,6 @@ fun CityPickerScreen() {
     val nav = LocalNavigator.current
     val context = LocalContext.current
     val strings = LocalStrings.current
-    val scope = rememberCoroutineScope()
     var attempt by remember { mutableStateOf(0) }
     var country by remember { mutableStateOf(LocationDraft.country) }
     var cities by remember { mutableStateOf<Loaded<List<String>>>(Loaded.Loading) }
@@ -348,7 +349,8 @@ fun CityPickerScreen() {
         LocationDraft.city = city
         LocationDraft.updatingManual = true
         nav.pop()
-        scope.launch {
+        // Not in this page's own scope, which ends with it before the city is found.
+        MainScope().launch {
             val updated = runCatching { LocationService.setManual(context.applicationContext, chosen, city) }.getOrDefault(false)
             if (updated) Analytics.event("settings_location_to_manual")
             LocationDraft.updatingManual = false

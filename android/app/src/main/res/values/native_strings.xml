@@ -184,7 +184,6 @@
     <string name="durationM">%1$sm</string>
     <string name="insightsSame">Same</string>
     <string name="insightsSince">Insights began counting on %1$s, when it came to Rafeeq. Your time in the app before then isn\'t included.</string>
-    <string name="exploreAsmaUnNabi">Asma\'un Nabi</string>
     <string name="prayerTimesFooter">Tap a time to set its reminder.</string>
     <string name="reminderOn">Reminder on</string>
     <string name="reminderOff">Reminder off</string>

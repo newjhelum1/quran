@@ -37,7 +37,7 @@ struct AsmaDetailScreen: View {
                 let favourite = RafeeqCore.Settings.shared.isAsmaFavourite(name.ref)
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button(tr("share"), systemImage: "square.and.arrow.up") {
-                        nav.push(.ayahPicture(surah: nil, ayah: nil, asma: name.number, nabi: name.nabi))
+                        nav.push(.ayahPicture(surah: nil, ayah: nil, asma: name.number))
                     }
                     Button(tr("asmaTabFavourites"), systemImage: favourite ? "heart.fill" : "heart") {
                         RafeeqCore.Settings.shared.toggleAsmaFavourite(name.ref)

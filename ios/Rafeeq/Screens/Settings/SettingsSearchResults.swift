@@ -4,11 +4,10 @@ import SwiftUI
 /// name. Nothing found shows the system's empty view.
 struct SettingsSearchResults: View {
     let query: String
-    let asmaUnNabi: Bool
     let go: SearchGo
 
     var body: some View {
-        let hits = settingsHits(query, asmaUnNabi: asmaUnNabi)
+        let hits = settingsHits(query)
         if hits.isEmpty {
             ContentUnavailableView(tr("noResultsFound"), systemImage: "magnifyingglass")
                 .listRowBackground(Color.clear)

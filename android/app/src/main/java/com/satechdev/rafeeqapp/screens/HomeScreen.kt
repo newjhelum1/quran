@@ -673,15 +673,13 @@ private fun RollingLabel(value: String, content: @Composable (String) -> Unit) {
 class ExploreEntry(val id: String, val label: Int, val icon: Glyph)
 
 /** Explore's items, in order. Customize Home lists the same ones. */
-fun exploreCatalog(): List<ExploreEntry> = listOfNotNull(
+fun exploreCatalog(): List<ExploreEntry> = listOf(
     ExploreEntry("quran", R.string.quran, Glyph.QuranSolid),
     ExploreEntry("prayerTimes", R.string.prayerTimes, Glyph.Mosque),
     ExploreEntry("dailyPrayerLabel", R.string.dailyPrayerLabel, Glyph.MenuBookRounded),
     ExploreEntry("qibla", R.string.qibla, Glyph.KaabaSolid),
     ExploreEntry("homeCalendar", R.string.homeCalendar, Glyph.IslamicCalendar),
     ExploreEntry("homeAllahsNames", R.string.homeAllahsNames, Glyph.AllahSolid),
-    // Hidden until the list is verified; switched on from Remote Config (data/Features.kt).
-    if (Features.asmaUnNabi) ExploreEntry("homeProphetsNames", R.string.homeProphetsNames, Glyph.MuhammadSolid) else null,
     ExploreEntry("homeAyahPicture", R.string.homeAyahPicture, Glyph.PhotoOnRectangle),
     ExploreEntry("sixteenLineQuran", R.string.sixteenLineQuran, Glyph.QuranBookSolid),
 )
@@ -697,8 +695,7 @@ private fun ExploreGrid() {
         "dailyPrayerLabel" -> nav.push(Route.Namaz())
         "qibla" -> nav.tab = 2
         "homeCalendar" -> nav.push(Route.HijriCalendar)
-        "homeAllahsNames" -> nav.push(Route.AsmaList(nabi = false))
-        "homeProphetsNames" -> nav.push(Route.AsmaList(nabi = true))
+        "homeAllahsNames" -> nav.push(Route.AsmaList)
         "homeAyahPicture" -> nav.push(Route.AyahPicture())
         else -> nav.push(Route.SixteenLine)
     }

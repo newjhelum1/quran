@@ -9,7 +9,7 @@ import UIKit
  * them and writes "ack". Commands:
  *   size W H       the window's size, in points
  *   tab home|quran|qibla|settings
- *   push <route>   prayerTimes, hijri, asma, nabi, namaz, wudu, reader <surah>, sixteen, picture,
+ *   push <route>   prayerTimes, hijri, asma, namaz, wudu, reader <surah>, sixteen, picture,
  *                  version, insights, notifications, quranSettings, feedback
  *   pop | root
  *   theme light|dark|system
@@ -166,13 +166,12 @@ enum DevDriver {
         switch args[1] {
         case "prayerTimes": return .prayerTimes
         case "hijri": return .hijriCalendar
-        case "asma": return .asmaList(nabi: false)
-        case "nabi": return .asmaList(nabi: true)
+        case "asma": return .asmaList
         case "namaz": return .namaz(tab: number ?? 0)
         case "wudu": return .wudu
         case "reader": return .quranReader(surah: number ?? 1, ayah: nil, juz: nil)
         case "sixteen": return .sixteenLine
-        case "picture": return .ayahPicture(surah: nil, ayah: nil, asma: nil, nabi: false)
+        case "picture": return .ayahPicture(surah: nil, ayah: nil, asma: nil)
         case "version": return .version
         case "insights": return .insights
         case "notifications": return .notificationSettings
